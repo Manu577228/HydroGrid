@@ -19,11 +19,11 @@ https://github.com/user-attachments/assets/1e6c2099-6455-421f-bc94-253c6927e29b
 
 [**View the Arcade walkthrough**](https://app.arcade.software/share/videos/MP7xitoNReNRFvuzHRsM)
 
-### 2. Internet Archive — Project Presentation
+### 2. HydroGrid — Project Presentation
 
 Discover the motivation behind HydroGrid, its core capabilities, and its development for the Build with Codex challenge by GeeksforGeeks.
 
-<iframe src="https://archive.org/embed/nova-hydro-grid" width="640" height="360" frameborder="0" allowfullscreen></iframe>
+https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
 
 [**Watch the project presentation on Internet Archive**](https://archive.org/details/nova-hydro-grid)
 

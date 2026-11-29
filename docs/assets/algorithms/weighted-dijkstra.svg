@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="title description">
+  <title id="title">Weighted Dijkstra with a flooded road</title>
+  <desc id="description">Bidirectional graph from the depot S through junctions A and B to incident T. S to A costs 2 minutes, S to B costs 3, A to B costs 2, B to T costs 4, and A to T is closed by flooding. The shortest open route is S to B to T in 7 minutes.</desc>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #172554 }
+    .heading { font-size: 23px; font-weight: 750 }
+    .subtitle { font-size: 15px; fill: #475569 }
+    .node { font-size: 23px; font-weight: 750; text-anchor: middle }
+    .label { font-size: 14px; font-weight: 650; text-anchor: middle }
+    .weight { font-size: 15px; font-weight: 700; text-anchor: middle }
+    .road { fill: none; stroke-linecap: round; stroke-width: 4 }
+  </style>
+  <rect x="0.5" y="0.5" width="719" height="359" rx="19" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text class="heading" x="29" y="37">Road weights and flood closure</text>
+  <text class="subtitle" x="29" y="61">Roads are bidirectional. Each weight is an estimated travel time.</text>
+
+  <path class="road" d="M118 179 L335 116 M360 132 V230" stroke="#6366f1"/>
+  <path class="road" d="M385 116 L602 179" stroke="#b91c1c" stroke-dasharray="9 8"/>
+  <path class="road" d="M118 195 L335 248 M385 248 L602 195" stroke="#047857" style="stroke-width:6"/>
+
+  <rect x="211" y="133" width="57" height="26" rx="13" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text class="weight" x="239.5" y="151" style="fill:#4338ca">2 min</text>
+  <rect x="331.5" y="166" width="57" height="26" rx="13" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text class="weight" x="360" y="184" style="fill:#4338ca">2 min</text>
+  <rect x="424" y="131" width="141" height="30" rx="15" fill="#fee2e2" stroke="#fca5a5"/>
+  <text class="weight" x="494.5" y="151" style="fill:#b91c1c">2 min · Closed</text>
+  <rect x="211" y="208" width="57" height="26" rx="13" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text class="weight" x="239.5" y="226" style="fill:#047857">3 min</text>
+  <rect x="452" y="208" width="57" height="26" rx="13" fill="#d1fae5" stroke="#6ee7b7"/>
+  <text class="weight" x="480.5" y="226" style="fill:#047857">4 min</text>
+
+  <circle cx="92" cy="187" r="26" fill="#cffafe" stroke="#0e7490" stroke-width="2.5"/>
+  <text class="node" x="92" y="195">S</text>
+  <text class="label" x="92" y="231">Depot</text>
+  <circle cx="360" cy="107" r="26" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text class="node" x="360" y="115">A</text>
+  <circle cx="360" cy="255" r="26" fill="#d1fae5" stroke="#047857" stroke-width="2.5"/>
+  <text class="node" x="360" y="263">B</text>
+  <circle cx="628" cy="187" r="26" fill="#d1fae5" stroke="#047857" stroke-width="2.5"/>
+  <text class="node" x="628" y="195">T</text>
+  <text class="label" x="628" y="231">Incident</text>
+
+  <rect x="29" y="302" width="662" height="37" rx="10" fill="#d1fae5"/>
+  <text x="45" y="326" font-size="16" font-weight="700" style="fill:#065f46">Shortest open route</text>
+  <text x="675" y="326" font-size="16" font-weight="750" text-anchor="end" style="fill:#065f46">S → B → T · 3 + 4 = 7 min</text>
+</svg>

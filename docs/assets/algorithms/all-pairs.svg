@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="870" viewBox="0 0 720 870" role="img" aria-labelledby="title description">
+  <title id="title">All-pairs rescue routing with one blocked road</title>
+  <desc id="description">The open two-way roads are S–A at 2 minutes, A–B at 2 minutes, S–B at 3 minutes, and B–T at 4 minutes. A–T would take 2 minutes but is closed. The matrix shows all shortest travel times after the closure, including 7 minutes from S to T via B. Both simulation policies look up that same stored route.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #172554; }
+    .title { font-size: 34px; font-weight: 750; }
+    .heading { font-size: 25px; font-weight: 750; }
+    .detail { font-size: 20px; fill: #475569; }
+    .label { font-size: 20px; font-weight: 700; }
+    .node, .cell { font-size: 24px; font-weight: 750; text-anchor: middle; }
+    .open { stroke: #4338ca; stroke-width: 4; }
+    .route { stroke: #047857; stroke-width: 6; }
+    .blocked { stroke: #b91c1c; stroke-width: 4; stroke-dasharray: 10 7; }
+    .cyan { fill: #0e7490; }
+    .indigo { fill: #4338ca; }
+    .green { fill: #047857; }
+    .red { fill: #b91c1c; }
+  </style>
+
+  <rect width="720" height="870" rx="24" fill="#f8fafc"/>
+  <text x="32" y="51" class="title">All-pairs route precomputation</text>
+  <text x="32" y="80" class="detail">One flood scenario, one route table shared by both replays.</text>
+
+  <rect x="20" y="100" width="680" height="278" rx="18" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="42" y="139" class="heading">Two-way exercise roads</text>
+  <g fill="none" stroke-linecap="round">
+    <path d="M110 204H360M360 204V303" class="open"/>
+    <path d="M110 204L360 303 610 204" class="route"/>
+    <path d="M360 204H610" class="blocked"/>
+    <path d="m475 194 20 20m0-20-20 20" stroke="#b91c1c" stroke-width="4.5"/>
+  </g>
+  <g class="label" text-anchor="middle">
+    <text x="236" y="189" class="indigo">2 min</text>
+    <text x="486" y="189" class="red">2 min · closed</text>
+    <text x="225" y="278" class="green">3 min</text>
+    <text x="403" y="257" class="indigo">2 min</text>
+    <text x="497" y="278" class="green">4 min</text>
+  </g>
+  <g stroke-width="2.5">
+    <circle cx="110" cy="204" r="25" fill="#cffafe" stroke="#0e7490"/>
+    <circle cx="360" cy="204" r="25" fill="#e0e7ff" stroke="#4338ca"/>
+    <circle cx="360" cy="303" r="25" fill="#d1fae5" stroke="#047857"/>
+    <circle cx="610" cy="204" r="25" fill="#d1fae5" stroke="#047857"/>
+  </g>
+  <g class="node">
+    <text x="110" y="212" class="cyan">S</text>
+    <text x="360" y="212" class="indigo">A</text>
+    <text x="360" y="311" class="green">B</text>
+    <text x="610" y="212" class="green">T</text>
+  </g>
+  <text x="42" y="350" class="label green">Open detour from S to T</text>
+  <text x="678" y="350" class="label green" text-anchor="end">S → B → T · 3 + 4 = 7 min</text>
+
+  <rect x="20" y="396" width="680" height="330" rx="18" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="42" y="433" class="heading">Shortest travel times after the closure</text>
+  <text x="42" y="460" class="detail">Each row is an origin. Each column is a destination.</text>
+  <rect x="42" y="480" width="636" height="48" rx="8" fill="#e0f2fe"/>
+  <rect x="42" y="528" width="156" height="176" fill="#ecfeff"/>
+  <rect x="198" y="572" width="480" height="44" fill="#f8fafc"/>
+  <rect x="198" y="660" width="480" height="44" fill="#f8fafc"/>
+  <rect x="558" y="528" width="120" height="44" fill="#d1fae5"/>
+  <path d="M42 528H678M42 572H678M42 616H678M42 660H678M42 704H678M198 528V704M318 528V704M438 528V704M558 528V704" fill="none" stroke="#cbd5e1"/>
+  <rect x="561" y="531" width="114" height="38" rx="7" fill="none" stroke="#047857" stroke-width="2"/>
+  <g class="cell">
+    <g class="cyan">
+      <text x="120" y="512" class="label cyan">Minutes</text>
+      <text x="258" y="512" class="cyan">S</text>
+      <text x="378" y="512" class="cyan">A</text>
+      <text x="498" y="512" class="cyan">B</text>
+      <text x="618" y="512" class="cyan">T</text>
+      <text x="120" y="558" class="cyan">S</text>
+      <text x="120" y="602" class="cyan">A</text>
+      <text x="120" y="646" class="cyan">B</text>
+      <text x="120" y="690" class="cyan">T</text>
+    </g>
+    <text x="258" y="558">0</text>
+    <text x="378" y="558">2</text>
+    <text x="498" y="558">3</text>
+    <text x="618" y="558" class="green">7</text>
+    <text x="258" y="602">2</text>
+    <text x="378" y="602">0</text>
+    <text x="498" y="602">2</text>
+    <text x="618" y="602">6</text>
+    <text x="258" y="646">3</text>
+    <text x="378" y="646">2</text>
+    <text x="498" y="646">0</text>
+    <text x="618" y="646">4</text>
+    <text x="258" y="690">7</text>
+    <text x="378" y="690">6</text>
+    <text x="498" y="690">4</text>
+    <text x="618" y="690">0</text>
+  </g>
+
+  <rect x="20" y="744" width="680" height="106" rx="18" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="42" y="784" class="heading green">Same lookup in FIFO and HydroGrid</text>
+  <text x="42" y="818" class="label green">Unit at S, incident at T · reachable via B · 7 min</text>
+</svg>

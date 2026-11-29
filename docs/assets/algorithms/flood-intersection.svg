@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="421" viewBox="0 0 760 421" role="img" aria-labelledby="title desc">
+  <title id="title">Flood polygon F01 crosses exercise road R05</title>
+  <desc id="desc">At intensity 30, Canal overflow is the only active flood polygon. R04 from N05 to N06 stays outside it. R05 from N06 to N07 crosses the polygon boundary twice, so R05 is the only road blocked.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 H 0 V 32" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+    </pattern>
+    <style>
+      text { font-family: system-ui, -apple-system, sans-serif; fill: #172554; }
+      .heading { font-size: 28px; font-weight: 750; }
+      .subheading, .label { font-size: 17px; }
+      .label, .result { font-weight: 700; }
+      .result { font-size: 20px; }
+      .open { fill: #047857; }
+      .blocked { fill: #b91c1c; }
+      .zone { fill: #0e7490; }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="758" height="419" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="28" y="42" class="heading">Which roads intersect the flood zone?</text>
+  <text x="28" y="72" class="subheading">Seeded exercise graph · Flood intensity 30</text>
+
+  <rect x="26" y="91" width="708" height="238" rx="15" fill="#ffffff" stroke="#cbd5e1"/>
+  <rect x="27" y="92" width="706" height="236" rx="14" fill="url(#grid)"/>
+  <text x="711" y="117" class="label" text-anchor="end">N ↑</text>
+
+  <polygon points="522,290 609,308 618,230 579,212 528,224" fill="#a5f3fc" fill-opacity="0.82" stroke="#0e7490" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 568 170 V 194 L 579 212" fill="none" stroke="#0e7490" stroke-width="2"/>
+  <text x="568" y="139" class="label zone" text-anchor="middle">F01 · Canal overflow</text>
+  <text x="568" y="160" class="subheading zone" text-anchor="middle">Active flood polygon</text>
+
+  <path d="M 72 254 L 384 224" fill="none" stroke="#047857" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 384 224 L 690 278" fill="none" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 526 249 L 614 265" fill="none" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="525.726" cy="249.011" r="7" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
+  <circle cx="614.009" cy="264.59" r="7" fill="#ffffff" stroke="#b91c1c" stroke-width="3"/>
+  <path d="M 521 255 L 499 288 H 486" fill="none" stroke="#b91c1c" stroke-width="2"/>
+  <text x="480" y="293" class="label blocked" text-anchor="end">Boundary crossings</text>
+
+  <g fill="#ffffff" stroke="#172554" stroke-width="3">
+    <circle cx="72" cy="254" r="7"/>
+    <circle cx="384" cy="224" r="7"/>
+    <circle cx="690" cy="278" r="7"/>
+  </g>
+  <text x="72" y="281" class="label" text-anchor="middle">N05</text>
+  <text x="384" y="204" class="label" text-anchor="middle">N06</text>
+  <text x="690" y="306" class="label" text-anchor="middle">N07</text>
+  <text x="207" y="224" class="label open" text-anchor="middle">R04</text>
+  <text x="659" y="252" class="label blocked" text-anchor="middle">R05</text>
+
+  <rect x="26" y="346" width="346" height="53" rx="11" fill="#dcfce7" stroke="#86efac"/>
+  <circle cx="47" cy="372.5" r="5" fill="#047857"/>
+  <text x="62" y="379" class="result open">R04 stays open</text>
+  <rect x="388" y="346" width="346" height="53" rx="11" fill="#fee2e2" stroke="#fca5a5"/>
+  <path d="M 406 368 L 415 377 M 415 368 L 406 377" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="428" y="379" class="result blocked">Dijkstra skips R05</text>
+</svg>

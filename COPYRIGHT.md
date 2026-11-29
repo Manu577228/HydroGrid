@@ -2,6 +2,6 @@
 
 HydroGrid was created and built by **Manu Bharadwaj**. [GitHub profile](https://github.com/Manu577228)
 
-**Copyright © 2026 Manu Bharadwaj. All rights reserved** in the original HydroGrid source code, documentation, and project materials for which Manu Bharadwaj holds copyright.
+**Copyright © 2026 Manu Bharadwaj.** The original HydroGrid source code, documentation, and project materials for which Manu Bharadwaj holds copyright are available under the [MIT License](LICENSE), subject to the separate terms below.
 
-The repository is public for viewing and project review. Third-party software, data, services, and assets remain subject to their respective terms. The creator supplied the portrait for display in this repository. [Third-party attribution](docs/attribution.md) · [GitHub repository licensing](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+Third-party software, data, services, and assets remain subject to their respective terms. The creator supplied the [README portrait](docs/assets/manu-bharadwaj.png) for display in this repository only. [Third-party attribution](docs/attribution.md)

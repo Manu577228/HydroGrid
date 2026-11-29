@@ -614,7 +614,7 @@ flowchart LR
 
 ## Copyright and credits
 
-**© 2026 Manu Bharadwaj. All rights reserved** in the original HydroGrid project materials he owns. [Copyright notice](COPYRIGHT.md)
+**© 2026 Manu Bharadwaj.** HydroGrid’s original code, documentation, and project assets are available under the [MIT License](LICENSE). You can use, modify, and share them, including commercially, while keeping the copyright and license notices. The creator portrait has separate display permission. [Copyright and asset notices](COPYRIGHT.md)
 
 OpenStreetMap contributors supply the bounded street extract under ODbL. Open-Meteo, NDMA SACHET, and Bengaluru Traffic Police via IUDX retain their respective terms. The landing artwork is an illustration. [Source attribution and acknowledgments](docs/attribution.md)
 

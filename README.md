@@ -162,114 +162,66 @@ HydroGrid combines graph algorithms, data structures, computational geometry, an
 
 ### Visual guide to every algorithm
 
-Each large, full-width Mermaid diagram below is rendered directly by GitHub (no tiny screenshots). **Blue** shows inputs or graph structure, **green** shows chosen paths or outputs, **amber** shows logic/state, and **red** shows rejected or prohibited options. Illustrations use small, invented examples to explain the implementation; they are not live geographic or rescue measurements.
+The worked examples use small illustrative graphs and seeded exercise data. Each follows a concrete input through to the result.
 
 #### 1. State-augmented Dijkstra — Bengaluru street routing
 
-```mermaid
-flowchart LR
-    S(["Start landmark A"]) --> B["B<br/>2 km"]
-    S --> C["C<br/>4 km"]
-    B --> D["D<br/>+2 km"]
-    C --> D
-    D --> T(["Destination E<br/>+3 km"])
-    S -. "Search state: vertex + active turn prefixes" .-> R["Restriction state"]
-    R -. "Reject prohibited edge sequences" .-> D
-    classDef start fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:3px
-    classDef route fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
-    classDef note fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
-    class S start
-    class B,D,T route
-    class R note
-```
+![Directed street graph from A to E. The 700 m route via B completes a prohibited turn, and the shortest legal route goes via C and D for 800 m.](docs/assets/algorithms/street-dijkstra.svg)
 
-**How HydroGrid uses it**
+In this invented street network, the goal is to travel from **A to E**. Arrow labels give the directed edge index and its length. The prohibited edge sequences are `[0, 1, 4]`, `[0, 6]`, and `[1, 5]`. Each queued candidate carries its junction, accumulated metres, matching restriction prefixes and predecessor.
 
-- **Used for:** selecting a shortest-distance path between landmarks on the bounded OpenStreetMap-derived, directed Bengaluru street snapshot.
-- **How it works:** each queue entry stores `(current vertex, cumulative metres, active forbidden-turn prefixes, predecessor)`. An edge is skipped when extending a restriction prefix completes a forbidden turn.
-- **Why the extra state matters:** reaching junction D with different preceding edges can permit different outgoing turns. The algorithm therefore keys its best distance by both the vertex and the active restriction prefixes.
-- **Result:** the reconstructed landmark-to-landmark polyline and distance in metres, or `null` when no legal path exists. **Diagram is illustrative**, not a real Bengaluru road map.
-- **Code:** [`findStreetRoute`](frontend/src/geography.ts).
+| Candidate removed from the min-heap | Active prefixes on arrival | What the router does |
+| --- | --- | --- |
+| A · 0 m | None | Queue B at 200 m via edge 0 and C at 300 m via edge 2. |
+| B · 200 m | `[0]` | Queue D at 400 m via edge 1. Reject B → F because edge 6 completes `[0, 6]`. |
+| C · 300 m | None | Queue D at 500 m via edge 3 with no active prefixes. This is a distinct search state at D. |
+| D · 400 m | `[0, 1]`, `[1]` | Reject D → E because edge 4 completes `[0, 1, 4]`. Reject D → F because edge 5 completes `[1, 5]`. |
+| D · 500 m | None | Queue E at 800 m via edge 4 and F at 900 m via edge 5. Both edges are legal for this arrival at D. |
+| E · 800 m | None | Stop and follow the predecessors back through D, C and A. Return A → C → D → E and 800 m. |
+
+HydroGrid uses the junction and active prefix IDs together to look up the best distance. Keeping the 500 m arrival at D lets the router find the legal route. The browser uses this search on the bounded, OpenStreetMap-derived Bengaluru snapshot. [`findStreetRoute`](frontend/src/geography.ts)
 
 #### 2. Trie (prefix tree) — prohibited turn sequences
 
-```mermaid
-flowchart TB
-    X["Forbidden edge sequences"] --> R(("Root"))
-    R --> E12["edge 12"]
-    E12 --> E28["edge 28"]
-    E28 --> E35["edge 35<br/>FORBIDDEN"]
-    R --> E16["edge 16"]
-    E16 --> E42["edge 42<br/>FORBIDDEN"]
-    C["Candidate traverses 12 → 28 → 35"] --> Q["Prefix matched: reject edge 35"]
-    E35 -.-> Q
-    classDef prefix fill:#dbeafe,stroke:#2563eb,color:#1e40af,stroke-width:2px
-    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:3px
-    classDef note fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px
-    class R,E12,E28,E16 prefix
-    class E35,E42,Q bad
-    class X,C note
-```
+![Prefix tree for the same street graph. The paths 0–6, 0–1–4 and 1–5 end in red forbidden nodes. Both prefixes, 0–1 and 1, are active after taking edges 0 and 1.](docs/assets/algorithms/restriction-trie.svg)
 
-**How HydroGrid uses it**
+The trie stores **edge indices**. In the street example above, `[0, 1, 4]` and `[0, 6]` share the branch for edge 0. The final node for each prohibited sequence is marked forbidden.
 
-- **Used for:** encoding one-edge and multi-edge forbidden turns from the street snapshot without checking every restriction from scratch at every step.
-- **How it works:** `graphFor` inserts sequences of *edge indices* into a prefix tree, marks terminal nodes as forbidden, and retains matching suffix-prefix states while exploring a route.
-- **Result:** the street router rejects an edge only when it completes a prohibited sequence. Edge numbers are **illustrative**.
-- **Code:** [`graphFor` and turn-prefix expansion](frontend/src/geography.ts).
+- **Follow edge 0 from A to B.** Start prefix `[0]` from the root.
+- **Follow edge 1 from B to D.** Extend `[0]` to `[0, 1]` and start `[1]` from the root. Both match suffixes of the route so far.
+- **Try edge 4 from D.** The `[1]` prefix drops because it has no edge-4 child. The other prefix extends to `[0, 1, 4]`, so the candidate is rejected. Trying edge 5 from the same state would complete `[1, 5]` and also be rejected.
+- **Reach D on edges 2 and 3 instead.** Neither edge starts a prefix, so the active set stays empty. Edge 4 starts no prefix either and can be taken to E.
+
+The router repeats this lookup for each candidate edge, carrying forward matching prefixes and starting any new prefix keyed by that edge. [`graphFor` and `findStreetRoute`](frontend/src/geography.ts)
 
 #### 3. Binary min-heap — selecting the next best street candidate
 
-```mermaid
-flowchart TB
-    A["Heap root<br/>A: 2 km"] --> B["B: 4 km"]
-    A --> C["C: 3 km"]
-    B --> D["D: 9 km"]
-    B --> E["E: 7 km"]
-    C --> F["F: 6 km"]
-    C --> G["G: 8 km"]
-    P["Insert lower-distance candidate<br/>bubble upward"] -.-> A
-    A -. "Remove minimum; sift down" .-> O["Next candidate explored: A"]
-    classDef root fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
-    classDef node fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef note fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px
-    class A,O root
-    class B,C,D,E,F,G node
-    class P note
-```
+![Three binary heap trees show a starting root of 300 m, a 350 m candidate rising above its 400 m parent, and a new 350 m root after extracting 300 m.](docs/assets/algorithms/min-heap.svg)
 
-**How HydroGrid uses it**
+The example uses accumulated distances in **metres** as the heap keys. The tree and its array show the same candidates in level order.
 
-- **Used for:** prioritizing the lowest accumulated-distance candidate inside the TypeScript street-routing Dijkstra search.
-- **How it works:** `enqueue` bubbles a candidate upward; `dequeue` removes the root and sifts the last entry down. Both operations take `O(log n)` for `n` queued entries.
-- **Result:** the next candidate for relaxation is always the one with the smallest queued distance. This heap is separate from the Java router's standard `PriorityQueue`.
-- **Code:** [`enqueue` / `dequeue`](frontend/src/geography.ts).
+| Operation | Array and result |
+| --- | --- |
+| Start | `[300, 500, 400, 900, 700]`. The root is 300 m. |
+| Insert 350 m | Append at index 5. Move it above its 400 m parent at index 2, then stop below the 300 m root. The array is `[300, 500, 350, 900, 700, 400]`. |
+| Extract the minimum | Return 300 m and use the last entry, 400 m, to fill the root vacancy. Compare the root’s children, 500 m and 350 m. Promote the smaller child and place 400 m in its vacated slot. The array is now `[350, 500, 400, 900, 700]`. |
+
+The custom TypeScript **min-heap** inserts and extracts in worst-case `O(log n)` time for `n` queued candidates. After extraction, Dijkstra checks that the candidate still matches the state’s best known distance before expanding its outgoing edges. [`enqueue`, `dequeue` and `findStreetRoute`](frontend/src/geography.ts)
 
 #### 4. Weighted Dijkstra — flood-aware rescue routing
 
-```mermaid
-flowchart LR
-    A(["Depot A"]) -- "2 min" --> B["Junction B"]
-    B -- "2 min" --> D(["Incident D"])
-    A -- "3 min" --> C["Junction C"]
-    C -- "3 min" --> D
-    B -. "Flooded: CLOSED" .-> C
-    L["Open path A → B → D = 4 min"] --- D
-    classDef start fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:3px
-    classDef clear fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
-    classDef blocked fill:#fee2e2,stroke:#dc2626,color:#991b1b,stroke-width:2px
-    class A start
-    class B,D,L clear
-    class C start
-```
+![Bidirectional road graph. The flooded A–T road is closed, so the shortest open route from S to T goes through B and takes 7 minutes.](docs/assets/algorithms/weighted-dijkstra.svg)
 
-**How HydroGrid uses it**
+The depot is S and the incident is T. Each road costs `distanceKm × 60 / speedKph` minutes. A 1.5 km road at 30 km/h, for example, gives S–B a cost of 3 minutes. Flooding closes A–T in both directions.
 
-- **Used for:** routing a rescue unit to a synthetic exercise incident while excluding roads intersecting active flood zones.
-- **How it works:** Java Dijkstra relaxes every unblocked road with weight `distanceKm × 60 / speedKph`; a `PriorityQueue` orders arrival times and a predecessor map reconstructs the chosen road sequence.
-- **Result:** reachable flag, road/node path, distance in kilometres, and estimated travel minutes; an isolated destination is reported unreachable.
-- **Note:** edge times and closure in this diagram are illustrative, not live road conditions.
-- **Code:** [`RoadNetwork.route`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java).
+| Extract from the min-priority queue | Check the neighboring roads | Queue after the step, lowest time first |
+| --- | --- | --- |
+| S at 0 min | Set A to 2 and B to 3, both via S. | A (2), B (3) |
+| A at 2 min | Skip closed A–T. The route via A reaches B in 4 minutes, so B keeps its 3-minute time. | B (3) |
+| B at 3 min | Set T to `3 + 4 = 7` via B. Neither S nor A gets a better time. | T (7) |
+| T at 7 min | Stop and follow predecessors T, B, S. | Empty |
+
+Reverse the predecessor chain to get **S → B → T in 7 minutes**. Before the closure, S → A → T took 4 minutes. If the queue empties before reaching T, HydroGrid returns an unreachable result with an empty path. [`RoadNetwork.route`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java)
 
 #### 5. Greedy constrained resource allocation — choosing a rescue unit
 
@@ -301,102 +253,40 @@ flowchart TB
 
 #### 6. All-pairs route precomputation — fair policy replay
 
-```mermaid
-flowchart LR
-    G["Same exercise graph<br/>same blocked roads"] --> P["Run Dijkstra for every<br/>ordered node pair"]
-    P --> M["Reusable route table<br/>A→A A→B A→C<br/>B→A B→B B→C<br/>C→A C→B C→C"]
-    M --> F["FIFO policy"]
-    M --> H["HydroGrid policy"]
-    F --> X["Compare responses"]
-    H --> X
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef table fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px
-    classDef result fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    class G,P input
-    class M table
-    class F,H,X result
-```
+![Four two-way roads connect S, A, B, and T after A–T closes. The table shows shortest times for all ordered pairs, highlighting S to T via B in 7 minutes. Both policies use that result.](docs/assets/algorithms/all-pairs.svg)
 
-**How HydroGrid uses it**
+1. **Fix the closures.** In the four-node example, the scenario blocks `A–T` before route computation. Dijkstra skips that road, so `S → B → T` takes `3 + 4 = 7 min` and `A → B → T` takes `2 + 4 = 6 min`.
+2. **Store each ordered pair.** The simulator calls `engine.route(from, to, blockedRoadIds)` for all `4 × 4 = 16` origin–destination pairs, including same-node routes at zero minutes. Each `Route` stores reachability, path and travel time. The matrix displays the travel times.
+3. **Reuse the routes in both replays.** When either policy considers a unit at `S` for an incident at `T`, `routes.get("S").get("T")` returns the stored 7-minute route via `B`. If `B–T` is also closed, the recomputed `S → T` entry has `reachable=false`, and both replays skip that candidate.
 
-- **Used for:** computing routes once per simulation scenario and feeding the same routes to the FIFO baseline and HydroGrid policy.
-- **How it works:** `routes` calls `engine.route(from, to, blockedRoadIds)` for each ordered pair of graph nodes; replay looks up the stored `Route` instead of rerunning Dijkstra on every dispatch.
-- **Result:** shared travel feasibility and times across both policies, keeping routing differences out of the policy comparison.
-- **Precision:** this is repeated single-pair Dijkstra, **not Floyd–Warshall**.
-- **Code:** [`DispatchSimulation.routes`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
+[Route precomputation and replay](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java) · [Dijkstra and route reconstruction](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java)
 
 #### 7. Line–polygon intersection — identifying flooded roads
 
-```mermaid
-flowchart LR
-    A["Road segment<br/>start → end"] --> T{"Crosses polygon edge<br/>or endpoint inside?"}
-    F["Active flood-zone polygon"] --> T
-    T -- "Yes" --> B["Mark road blocked"]
-    T -- "No" --> C["Keep road traversable"]
-    B --> D["Dijkstra skips blocked edge"]
-    C --> E["Dijkstra may relax edge"]
-    classDef geo fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef no fill:#fee2e2,stroke:#dc2626,color:#991b1b,stroke-width:2px
-    classDef yes fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    class A,F,T geo
-    class B,D no
-    class C,E yes
-```
+![Map of three exercise nodes and the active F01 flood polygon. R04 stays outside the polygon, while R05 crosses its boundary twice and is blocked.](docs/assets/algorithms/flood-intersection.svg)
 
-**How HydroGrid uses it**
+1. At flood intensity **30**, the exercise activates only **F01 (Canal overflow)**. In the map, `R04` connects `N05` to `N06` and `R05` connects `N06` to `N07`.
+2. `R04` has no point in common with F01 and stays open. Both endpoints of `R05` are outside F01, but the line enters and leaves the polygon, so `R05` is blocked.
+3. The blocked-road set for the full exercise graph at this intensity is **`{R05}`**. Dijkstra skips that road when it evaluates neighbors.
 
-- **Used for:** converting active synthetic flood polygons into a set of exercise road IDs that routing must avoid.
-- **How it works:** Java checks segment intersections with polygon edges and whether a road endpoint lies inside the polygon; the PostGIS-backed graph uses `ST_Intersects(road.path, zone.footprint)`.
-- **Result:** an explicit blocked-road set handed to the rescue routing engine. Roads touching a flood zone can be excluded.
-- **Code:** [`RoadNetwork.blockedRoads`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java) · [`SpatialGraph`](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java).
+The exercise database uses `ST_Intersects` on the road geometry and flood footprint. The simulation checks each polygon boundary segment for intersection, then checks whether either road endpoint lies inside. Boundary contact alone is sufficient. [`SpatialGraph`](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java) · [`RoadNetwork.blockedRoads`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java)
 
 #### 8. Geospatial nearest-neighbor lookup — snap SOS to a graph node
 
-```mermaid
-flowchart TB
-    P(["Reported GPS coordinate"]) --> G["PostGIS: geography nearest-neighbor<br/>ORDER BY position::geography &lt;-&gt; point"]
-    G --> A["Node A: nearest"]
-    G -. "Compare other nodes" .-> B["Node B"]
-    G -. "Compare other nodes" .-> C["Node C"]
-    A --> S(["Return graph node ID<br/>for downstream routing"])
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef winner fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
-    classDef other fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-width:2px
-    class P,G input
-    class A,S winner
-    class B,C other
-```
+![Nearby exercise graph nodes around a sample SOS. N06 is closest at 311 m, followed by N07 at 813 m and N02 at 1,055 m. The snap selects N06.](docs/assets/algorithms/nearest-node.svg)
 
-**How HydroGrid uses it**
+A practice report at **12.9800° N, 77.6120° E** becomes a WGS 84 point with longitude first in `ST_MakePoint`. PostGIS ranks all 16 exercise nodes by spherical distance from this point. The closest three are **N06 (Market Cross), ≈311 m**, **N07 (Canal Bridge), ≈813 m**, and **N02 (North Junction), ≈1,055 m**.
 
-- **Used for:** mapping a practice report's latitude/longitude to an exercise road-graph node before matching and routing.
-- **How it works:** a PostgreSQL/PostGIS geography nearest-neighbor `ORDER BY … <-> …, id LIMIT 1` query chooses the closest stored node with a deterministic ID tie-break.
-- **Result:** one graph node representing the input point; it is an approximation, not a guarantee of road access.
-- **Code:** [`SpatialGraph.nearest`](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java).
+The query orders by `position::geography <-> point`, then by node ID to break ties, and returns one row with `LIMIT 1`. **N06** becomes the report's graph endpoint for routing and unit matching. [`SpatialGraph.nearest`](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java) · [PostGIS distance operator](https://postgis.net/docs/geometry_distance_knn.html)
 
 #### 9. Haversine formula — geographic waypoint distances
 
-```mermaid
-flowchart LR
-    A(["Waypoint A<br/>lat₁, lon₁"]) --> D["Convert coordinate differences<br/>from degrees to radians"]
-    B(["Waypoint B<br/>lat₂, lon₂"]) --> D
-    D --> H["Haversine / central angle<br/>Earth radius × angle"]
-    H --> R(["Approximate great-circle km"])
-    R --> E["Synthetic road length<br/>= great-circle km × 1.12"]
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef calc fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
-    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
-    class A,B input
-    class D,H,E calc
-    class R output
-```
+![Earth cross-section with radii to N06 and N07, their enlarged central angle, and the green great-circle arc. The arc is about 1.123 km and yields a 1.258 km synthetic road length after the bend allowance.](docs/assets/algorithms/haversine.svg)
 
-**How HydroGrid uses it**
-
-- **Used for:** estimating straight-surface great-circle distances between the synthetic network's latitude/longitude waypoints.
-- **How it works:** latitude and longitude deltas are converted to radians; the haversine expression calculates the central angle, scaled using Earth's approximate diameter of 12,742 km.
-- **Result:** approximate kilometres. When creating exercise roads, HydroGrid multiplies this figure by `1.12` to allow for bends; this is **not measured road geometry**.
-- **Code:** [`RoadNetwork.greatCircleKm` / `addRoad`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java).
+1. Start with **N06 (12.9806° N, 77.6092° E)** and **N07 (12.9788° N, 77.6194° E)**. Convert the latitude and longitude differences to radians. `Δφ ≈ −0.0000314159 rad` and `Δλ ≈ 0.000178024 rad`.
+2. With `φ₁` and `φ₂` in radians, compute `a = sin²(Δφ/2) + cos(φ₁) cos(φ₂) sin²(Δλ/2) ≈ 7.77014 × 10⁻⁹`. The central angle is `θ = 2 asin(√a) ≈ 0.000176297 rad`.
+3. Multiply by Earth’s modeled radius. `6,371 km × θ ≈ 1.123187 km` along the sphere. HydroGrid combines the factor of two and radius in `12_742 × asin(√a)`.
+4. For exercise road **R05**, apply the bend allowance to the unrounded distance and round to three decimals. `round(1.123186628… × 1.12, 3) = 1.258 km`. [`RoadNetwork.greatCircleKm` and `addRoad`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java)
 
 #### 10. Dynamic priority scheduling — triage changes over time
 

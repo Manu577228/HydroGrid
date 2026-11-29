@@ -1,4 +1,4 @@
-![HydroGrid 2.0 — Every SOS Counts](docs/assets/hydrogrid-banner.svg)
+![HydroGrid 2.0 — Every SOS Counts](docs/assets/readme-gifs/banner.gif)
 
 # HydroGrid — Real-Time Disaster Response and Rescue Coordination Platform
 
@@ -53,17 +53,19 @@ Free hosting may need about a minute to wake before the first step. The extended
 
 ## Product showcase
 
+Short walkthroughs from HydroGrid’s practice workspace.
+
 | Operations dashboard | Command center |
 | --- | --- |
-| ![Dark-theme exercise dashboard with seeded incident counts and severity charts](docs/screenshots/dashboard-preview.webp) | ![Command center with an incident queue, simulated flood map, and dispatch details](docs/screenshots/command.webp) |
+| ![Practice dashboard walkthrough shows incident and fleet totals, the exercise map, and the critical incident queue.](docs/assets/readme-gifs/dashboard.gif) | ![Command center walkthrough selects a ranked SOS, inspects the route, and reviews the River 02 recommendation.](docs/assets/readme-gifs/command.gif) |
 | Time-window metrics and committed exercise activity. | Review priorities, route availability, and unit fit before dispatch. |
 
 | Offline SOS | Dispatch simulation |
 | --- | --- |
-| ![Practice SOS outbox showing a saved report while the browser is offline](docs/screenshots/sos-queued.webp) | ![Simulation lab comparing FIFO and HydroGrid on a shared synthetic scenario](docs/screenshots/simulation-comparison.webp) |
+| ![Practice SOS is saved on the device, appears as queued offline, and is ready for delivery after reconnect.](docs/assets/readme-gifs/sos-offline.gif) | ![Simulation lab shows the scenario seed, playback controls, and a FIFO versus HydroGrid comparison for the exercise run.](docs/assets/readme-gifs/simulation.gif) |
 | IndexedDB preserves the practice report until delivery. | Inspect coverage, elapsed response, utilization, and unserved reports. |
 
-<img src="docs/screenshots/practice-sos-mobile.png" width="230" alt="Light-theme practice SOS on mobile with short reporting steps and a delivery status" />
+<img src="docs/assets/readme-gifs/sos-mobile.gif" width="300" alt="Mobile practice SOS walkthrough shows selecting hazard and urgency, choosing a landmark, and adding people, depth, and conditions." />
 
 [Full screenshot gallery, including light and dark themes](docs/showcase.md)
 
@@ -81,6 +83,11 @@ The project contribution is the integration of those decisions into a small, rep
 
 ## Disaster response intelligence loop
 
+![A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/readme-gifs/response-workflow.gif)
+
+<details>
+<summary>Detailed response workflow</summary>
+
 ```mermaid
 flowchart LR
     A["Practice SOS<br/>Choose an exercise location"] --> B["IndexedDB outbox<br/>Retry with the same request ID"]
@@ -93,6 +100,8 @@ flowchart LR
     F --> H
     G --> H
 ```
+
+</details>
 
 A browser can use a manual practice location or, with permission, use GPS to suggest a nearby fictional site. The separate private field workspace can share a real device fix with authorized participants. Simulations generate independent scenario inputs. [Data and operator boundaries](docs/operations.md)
 
@@ -108,6 +117,11 @@ A browser can use a manual practice location or, with permission, use GPS to sug
 ### Offline SOS synchronization
 
 The browser records the report and its identifier before sending. If connectivity fails before the receipt comes back, a later attempt uses the same identifier. The server can return the existing incident, and the browser records delivery once it receives that receipt.
+
+![The browser saves ID demo-42 offline, retries the same ID after reconnect, and marks the report sent after it receives a receipt.](docs/assets/readme-gifs/offline-sync.gif)
+
+<details>
+<summary>Detailed synchronization sequence</summary>
 
 ```mermaid
 sequenceDiagram
@@ -129,6 +143,8 @@ sequenceDiagram
         end
     end
 ```
+
+</details>
 
 [Offline and concurrency workflows](docs/workflows/README.md) · [Offline browser regression](e2e/tests/browser.spec.mjs) · [Data retention and session scope](docs/security.md)
 
@@ -162,11 +178,13 @@ HydroGrid combines graph algorithms, data structures, computational geometry, an
 
 ### Visual guide to every algorithm
 
-The worked examples use small illustrative graphs and seeded exercise data. Each follows a concrete input through to the result.
+The worked examples use small illustrative graphs and seeded exercise data. Each short animation follows a concrete input through to the result.
 
 #### 1. State-augmented Dijkstra — Bengaluru street routing
 
-![Directed street graph from A to E. The 700 m route via B completes a prohibited turn, and the shortest legal route goes via C and D for 800 m.](docs/assets/algorithms/street-dijkstra.svg)
+![Dijkstra compares two arrivals at D. The 700 m route completes a forbidden turn, so the legal route via C and D wins at 800 m.](docs/assets/readme-gifs/street-dijkstra.gif)
+
+[View static diagram](docs/assets/algorithms/street-dijkstra.svg)
 
 In this invented street network, the goal is to travel from **A to E**. Arrow labels give the directed edge index and its length. The prohibited edge sequences are `[0, 1, 4]`, `[0, 6]`, and `[1, 5]`. Each queued candidate carries its junction, accumulated metres, matching restriction prefixes and predecessor.
 
@@ -183,7 +201,9 @@ HydroGrid uses the junction and active prefix IDs together to look up the best d
 
 #### 2. Trie (prefix tree) — prohibited turn sequences
 
-![Prefix tree for the same street graph. The paths 0–6, 0–1–4 and 1–5 end in red forbidden nodes. Both prefixes, 0–1 and 1, are active after taking edges 0 and 1.](docs/assets/algorithms/restriction-trie.svg)
+![The trie follows edges 0 and 1, keeps prefixes 0–1 and 1 active, and rejects edge 4 when it completes the prohibited sequence 0–1–4.](docs/assets/readme-gifs/restriction-trie.gif)
+
+[View static diagram](docs/assets/algorithms/restriction-trie.svg)
 
 The trie stores **edge indices**. In the street example above, `[0, 1, 4]` and `[0, 6]` share the branch for edge 0. The final node for each prohibited sequence is marked forbidden.
 
@@ -196,7 +216,9 @@ The router repeats this lookup for each candidate edge, carrying forward matchin
 
 #### 3. Binary min-heap — selecting the next best street candidate
 
-![Three binary heap trees show a starting root of 300 m, a 350 m candidate rising above its 400 m parent, and a new 350 m root after extracting 300 m.](docs/assets/algorithms/min-heap.svg)
+![Insert a 350 m candidate, then extract the 300 m root. The 350 m candidate becomes the new root after sifting.](docs/assets/readme-gifs/min-heap.gif)
+
+[View static diagram](docs/assets/algorithms/min-heap.svg)
 
 The example uses accumulated distances in **metres** as the heap keys. The tree and its array show the same candidates in level order.
 
@@ -210,7 +232,9 @@ The custom TypeScript **min-heap** inserts and extracts in worst-case `O(log n)`
 
 #### 4. Weighted Dijkstra — flood-aware rescue routing
 
-![Bidirectional road graph. The flooded A–T road is closed, so the shortest open route from S to T goes through B and takes 7 minutes.](docs/assets/algorithms/weighted-dijkstra.svg)
+![The original 4-minute route uses A–T. After flooding closes A–T, weighted Dijkstra finds a 7-minute detour through B.](docs/assets/readme-gifs/weighted-dijkstra.gif)
+
+[View static diagram](docs/assets/algorithms/weighted-dijkstra.svg)
 
 The depot is S and the incident is T. Each road costs `distanceKm × 60 / speedKph` minutes. A 1.5 km road at 30 km/h, for example, gives S–B a cost of 3 minutes. Flooding closes A–T in both directions.
 
@@ -224,6 +248,11 @@ The depot is S and the incident is T. Each road costs `distanceKm × 60 / speedK
 Reverse the predecessor chain to get **S → B → T in 7 minutes**. Before the closure, S → A → T took 4 minutes. If the queue empties before reaching T, HydroGrid returns an unreachable result with an empty path. [`RoadNetwork.route`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java)
 
 #### 5. Greedy constrained resource allocation — choosing a rescue unit
+
+![A medical SOS for five people filters out a unit without medical gear. M1 scores 7.00 and ranks ahead of M2 at 7.75.](docs/assets/readme-gifs/unit-fit.gif)
+
+<details>
+<summary>Static unit selection diagram</summary>
 
 ```mermaid
 flowchart TB
@@ -243,6 +272,8 @@ flowchart TB
     class N reject
 ```
 
+</details>
+
 **How HydroGrid uses it**
 
 - **Used for:** ranking eligible rescue units for an incident after equipment, availability, route reachability, and seat capacity constraints are satisfied.
@@ -253,7 +284,9 @@ flowchart TB
 
 #### 6. All-pairs route precomputation — fair policy replay
 
-![Four two-way roads connect S, A, B, and T after A–T closes. The table shows shortest times for all ordered pairs, highlighting S to T via B in 7 minutes. Both policies use that result.](docs/assets/algorithms/all-pairs.svg)
+![Close A–T, precompute all 16 route pairs, and reuse the 7-minute route from S to T in both simulation policies.](docs/assets/readme-gifs/all-pairs.gif)
+
+[View static diagram](docs/assets/algorithms/all-pairs.svg)
 
 1. **Fix the closures.** In the four-node example, the scenario blocks `A–T` before route computation. Dijkstra skips that road, so `S → B → T` takes `3 + 4 = 7 min` and `A → B → T` takes `2 + 4 = 6 min`.
 2. **Store each ordered pair.** The simulator calls `engine.route(from, to, blockedRoadIds)` for all `4 × 4 = 16` origin–destination pairs, including same-node routes at zero minutes. Each `Route` stores reachability, path and travel time. The matrix displays the travel times.
@@ -263,7 +296,9 @@ flowchart TB
 
 #### 7. Line–polygon intersection — identifying flooded roads
 
-![Map of three exercise nodes and the active F01 flood polygon. R04 stays outside the polygon, while R05 crosses its boundary twice and is blocked.](docs/assets/algorithms/flood-intersection.svg)
+![R04 lies outside active flood polygon F01. R05 crosses its boundary twice and is blocked.](docs/assets/readme-gifs/flood-intersection.gif)
+
+[View static diagram](docs/assets/algorithms/flood-intersection.svg)
 
 1. At flood intensity **30**, the exercise activates only **F01 (Canal overflow)**. In the map, `R04` connects `N05` to `N06` and `R05` connects `N06` to `N07`.
 2. `R04` has no point in common with F01 and stays open. Both endpoints of `R05` are outside F01, but the line enters and leaves the polygon, so `R05` is blocked.
@@ -273,7 +308,9 @@ The exercise database uses `ST_Intersects` on the road geometry and flood footpr
 
 #### 8. Geospatial nearest-neighbor lookup — snap SOS to a graph node
 
-![Nearby exercise graph nodes around a sample SOS. N06 is closest at 311 m, followed by N07 at 813 m and N02 at 1,055 m. The snap selects N06.](docs/assets/algorithms/nearest-node.svg)
+![The exercise SOS is compared with nearby nodes. N06 is closest at 311 m, so the report snaps to N06.](docs/assets/readme-gifs/nearest-node.gif)
+
+[View static diagram](docs/assets/algorithms/nearest-node.svg)
 
 A practice report at **12.9800° N, 77.6120° E** becomes a WGS 84 point with longitude first in `ST_MakePoint`. PostGIS ranks all 16 exercise nodes by spherical distance from this point. The closest three are **N06 (Market Cross), ≈311 m**, **N07 (Canal Bridge), ≈813 m**, and **N02 (North Junction), ≈1,055 m**.
 
@@ -281,7 +318,9 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 
 #### 9. Haversine formula — geographic waypoint distances
 
-![Earth cross-section with radii to N06 and N07, their enlarged central angle, and the green great-circle arc. The arc is about 1.123 km and yields a 1.258 km synthetic road length after the bend allowance.](docs/assets/algorithms/haversine.svg)
+![Waypoint coordinates give a central angle and a 1.123 km great-circle arc. The bend allowance yields a 1.258 km exercise road length.](docs/assets/readme-gifs/haversine.gif)
+
+[View static diagram](docs/assets/algorithms/haversine.svg)
 
 1. Start with **N06 (12.9806° N, 77.6092° E)** and **N07 (12.9788° N, 77.6194° E)**. Convert the latitude and longitude differences to radians. `Δφ ≈ −0.0000314159 rad` and `Δλ ≈ 0.000178024 rad`.
 2. With `φ₁` and `φ₂` in radians, compute `a = sin²(Δφ/2) + cos(φ₁) cos(φ₂) sin²(Δλ/2) ≈ 7.77014 × 10⁻⁹`. The central angle is `θ = 2 asin(√a) ≈ 0.000176297 rad`.
@@ -289,6 +328,11 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 4. For exercise road **R05**, apply the bend allowance to the unrounded distance and round to three decimals. `round(1.123186628… × 1.12, 3) = 1.258 km`. [`RoadNetwork.greatCircleKm` and `addRoad`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java)
 
 #### 10. Dynamic priority scheduling — triage changes over time
+
+![Report A leads at minute 26. Scores tie at minute 33. At minute 34, report B moves first with 139 points while A stays at 138.](docs/assets/readme-gifs/triage-priority.gif)
+
+<details>
+<summary>Static priority scheduling diagram</summary>
 
 ```mermaid
 flowchart LR
@@ -305,6 +349,8 @@ flowchart LR
     class Q,D result
 ```
 
+</details>
+
 **How HydroGrid uses it**
 
 - **Used for:** calculating explainable urgency and ordering pending rescue incidents in the HydroGrid simulation replay.
@@ -314,6 +360,11 @@ flowchart LR
 - **Code:** [`HydroEngine.triage`](backend/src/main/java/com/hydrogrid/engine/HydroEngine.java) · [`sortByPriority`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
 
 #### 11. Fixed-time-step simulation — tracking the rescue clock
+
+![In the seeded exercise the unit dispatches at minute 5, reaches the report at minute 11, and is available again at minute 21.](docs/assets/readme-gifs/replay-timeline.gif)
+
+<details>
+<summary>Static simulation clock diagram</summary>
 
 ```mermaid
 flowchart LR
@@ -329,6 +380,8 @@ flowchart LR
     class T3,TN,M action
 ```
 
+</details>
+
 **How HydroGrid uses it**
 
 - **Used for:** replaying incident arrivals, offline delivery delays, matching, travel, service and unit re-availability over a fixed 120-minute scenario.
@@ -337,6 +390,11 @@ flowchart LR
 - **Code:** [`DispatchSimulation.replay`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
 
 #### 12. Seeded pseudorandom generation — reproducible scenarios
+
+![Seed 42 generates three incidents and two starting units. FIFO and HydroGrid each replay the same scenario.](docs/assets/readme-gifs/seed-replay.gif)
+
+<details>
+<summary>Static seeded generation diagram</summary>
 
 ```mermaid
 flowchart TB
@@ -356,6 +414,8 @@ flowchart TB
     class A,B stream
     class I,F,H,C output
 ```
+
+</details>
 
 **How HydroGrid uses it**
 
@@ -382,6 +442,11 @@ flowchart TB
 [Engineering details](docs/engineering.md) · [Backend architecture](docs/architecture/backend.md) · [Benchmark methodology and results](docs/benchmarks.md)
 
 ## System architecture
+
+![A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/readme-gifs/system-architecture.gif)
+
+<details>
+<summary>Detailed system architecture</summary>
 
 ```mermaid
 flowchart TB
@@ -417,6 +482,8 @@ flowchart TB
     Git -->|"Runs checks"| CI["GitHub Actions"]
 ```
 
+</details>
+
 - **Explainable ranking and routing.** Severity, incident factors, and waiting time produce a visible score. The engine filters by capacity, equipment, and reachability. PostGIS identifies exercise closures before the routing engine searches available roads.
 - **Durable client retries.** IndexedDB outboxes keep synthetic SOS and mission actions on the device. The server reconciles client-generated IDs against scoped receipts.
 - **Coordinated state changes.** Database locks and constraints protect assignments and shelter capacity. An after-commit event signals clients to refresh scoped state.
@@ -434,6 +501,11 @@ flowchart TB
 
 ### Simulation and policy comparison
 
+![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/readme-gifs/paired-benchmark.gif)
+
+<details>
+<summary>Detailed comparison workflow</summary>
+
 ```mermaid
 flowchart LR
     A["Seed + workload configuration"] --> B["Generate one scenario"]
@@ -443,6 +515,8 @@ flowchart LR
     H --> C
     C --> D["Critical coverage · served totals · latency · utilization"]
 ```
+
+</details>
 
 Three workloads and three seeds gave **nine paired runs**, each with a 120-minute simulation horizon. The policies share the same incident stream, offline delays, hazards, units, and eligibility constraints.
 
@@ -483,12 +557,19 @@ Open [localhost:8080](http://127.0.0.1:8080/). Use another loopback port with `H
 
 ## Complete Software Development Lifecycle — Built with Codex
 
+![The project moves through understand and plan, build and test, review and document, then ship and automate.](docs/assets/readme-gifs/development-lifecycle.gif)
+
+<details>
+<summary>Static development lifecycle</summary>
+
 ```mermaid
 flowchart LR
     U["Understand"] --> P["Plan"] --> B["Build"] --> T["Test"]
     T --> R["Review"] --> D["Document"] --> S["Ship"] --> A["Automate"]
     A -.->|"Evidence and feedback inform the next iteration"| U
 ```
+
+</details>
 
 | Stage | What changed | Codex contribution | Verified outcome |
 | --- | --- | --- | --- |

@@ -160,6 +160,323 @@ HydroGrid combines graph algorithms, data structures, computational geometry, an
 | Fixed-time-step simulation | Models incident arrivals, offline delivery delays, vehicle availability, travel and service duration over 120 minutes. | [DispatchSimulation.java — replay](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java) |
 | Seeded pseudorandom generation | Uses SplittableRandom to generate reproducible incidents and fleet configurations shared by both dispatch policies. | [DispatchSimulation.java — run](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java) |
 
+### Visual guide to every algorithm
+
+Each large, full-width Mermaid diagram below is rendered directly by GitHub (no tiny screenshots). **Blue** shows inputs or graph structure, **green** shows chosen paths or outputs, **amber** shows logic/state, and **red** shows rejected or prohibited options. Illustrations use small, invented examples to explain the implementation; they are not live geographic or rescue measurements.
+
+#### 1. State-augmented Dijkstra — Bengaluru street routing
+
+```mermaid
+flowchart LR
+    S(["Start landmark A"]) --> B["B<br/>2 km"]
+    S --> C["C<br/>4 km"]
+    B --> D["D<br/>+2 km"]
+    C --> D
+    D --> T(["Destination E<br/>+3 km"])
+    S -. "Search state: vertex + active turn prefixes" .-> R["Restriction state"]
+    R -. "Reject prohibited edge sequences" .-> D
+    classDef start fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:3px
+    classDef route fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef note fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    class S start
+    class B,D,T route
+    class R note
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** selecting a shortest-distance path between landmarks on the bounded OpenStreetMap-derived, directed Bengaluru street snapshot.
+- **How it works:** each queue entry stores `(current vertex, cumulative metres, active forbidden-turn prefixes, predecessor)`. An edge is skipped when extending a restriction prefix completes a forbidden turn.
+- **Why the extra state matters:** reaching junction D with different preceding edges can permit different outgoing turns. The algorithm therefore keys its best distance by both the vertex and the active restriction prefixes.
+- **Result:** the reconstructed landmark-to-landmark polyline and distance in metres, or `null` when no legal path exists. **Diagram is illustrative**, not a real Bengaluru road map.
+- **Code:** [`findStreetRoute`](frontend/src/geography.ts).
+
+#### 2. Trie (prefix tree) — prohibited turn sequences
+
+```mermaid
+flowchart TB
+    X["Forbidden edge sequences"] --> R(("Root"))
+    R --> E12["edge 12"]
+    E12 --> E28["edge 28"]
+    E28 --> E35["edge 35<br/>FORBIDDEN"]
+    R --> E16["edge 16"]
+    E16 --> E42["edge 42<br/>FORBIDDEN"]
+    C["Candidate traverses 12 → 28 → 35"] --> Q["Prefix matched: reject edge 35"]
+    E35 -.-> Q
+    classDef prefix fill:#dbeafe,stroke:#2563eb,color:#1e40af,stroke-width:2px
+    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:3px
+    classDef note fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px
+    class R,E12,E28,E16 prefix
+    class E35,E42,Q bad
+    class X,C note
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** encoding one-edge and multi-edge forbidden turns from the street snapshot without checking every restriction from scratch at every step.
+- **How it works:** `graphFor` inserts sequences of *edge indices* into a prefix tree, marks terminal nodes as forbidden, and retains matching suffix-prefix states while exploring a route.
+- **Result:** the street router rejects an edge only when it completes a prohibited sequence. Edge numbers are **illustrative**.
+- **Code:** [`graphFor` and turn-prefix expansion](frontend/src/geography.ts).
+
+#### 3. Binary min-heap — selecting the next best street candidate
+
+```mermaid
+flowchart TB
+    A["Heap root<br/>A: 2 km"] --> B["B: 4 km"]
+    A --> C["C: 3 km"]
+    B --> D["D: 9 km"]
+    B --> E["E: 7 km"]
+    C --> F["F: 6 km"]
+    C --> G["G: 8 km"]
+    P["Insert lower-distance candidate<br/>bubble upward"] -.-> A
+    A -. "Remove minimum; sift down" .-> O["Next candidate explored: A"]
+    classDef root fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef node fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef note fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:2px
+    class A,O root
+    class B,C,D,E,F,G node
+    class P note
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** prioritizing the lowest accumulated-distance candidate inside the TypeScript street-routing Dijkstra search.
+- **How it works:** `enqueue` bubbles a candidate upward; `dequeue` removes the root and sifts the last entry down. Both operations take `O(log n)` for `n` queued entries.
+- **Result:** the next candidate for relaxation is always the one with the smallest queued distance. This heap is separate from the Java router's standard `PriorityQueue`.
+- **Code:** [`enqueue` / `dequeue`](frontend/src/geography.ts).
+
+#### 4. Weighted Dijkstra — flood-aware rescue routing
+
+```mermaid
+flowchart LR
+    A(["Depot A"]) -- "2 min" --> B["Junction B"]
+    B -- "2 min" --> D(["Incident D"])
+    A -- "3 min" --> C["Junction C"]
+    C -- "3 min" --> D
+    B -. "Flooded: CLOSED" .-> C
+    L["Open path A → B → D = 4 min"] --- D
+    classDef start fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:3px
+    classDef clear fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef blocked fill:#fee2e2,stroke:#dc2626,color:#991b1b,stroke-width:2px
+    class A start
+    class B,D,L clear
+    class C start
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** routing a rescue unit to a synthetic exercise incident while excluding roads intersecting active flood zones.
+- **How it works:** Java Dijkstra relaxes every unblocked road with weight `distanceKm × 60 / speedKph`; a `PriorityQueue` orders arrival times and a predecessor map reconstructs the chosen road sequence.
+- **Result:** reachable flag, road/node path, distance in kilometres, and estimated travel minutes; an isolated destination is reported unreachable.
+- **Note:** edge times and closure in this diagram are illustrative, not live road conditions.
+- **Code:** [`RoadNetwork.route`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java).
+
+#### 5. Greedy constrained resource allocation — choosing a rescue unit
+
+```mermaid
+flowchart TB
+    I(["Incident: 5 people<br/>medical assistance"]) --> A{"Unit available<br/>and equipped?"}
+    A -- "No" --> N["Reject"]
+    A -- "Yes" --> B{"Route reachable?"}
+    B -- "No" --> N
+    B -- "Yes" --> C{"Capacity ≥ 5?"}
+    C -- "No" --> N
+    C -- "Yes" --> R["Score: travel minutes<br/>+ 0.35 × spare seats<br/>+ specialist penalties"]
+    R --> W(["Rank ascending<br/>coordinator confirms"])
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef select fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef reject fill:#fee2e2,stroke:#dc2626,color:#991b1b,stroke-width:2px
+    class I,A,B,C input
+    class R,W select
+    class N reject
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** ranking eligible rescue units for an incident after equipment, availability, route reachability, and seat capacity constraints are satisfied.
+- **How it works:** the scoring function adds route travel minutes, `0.35 × spareCapacity`, and penalties for reserving specialist boat/medical capability unnecessarily.
+- **Result:** candidates sorted by score, then travel minutes and unit ID; the coordinator—not the greedy algorithm—approves the dispatch.
+- **Limitation:** local greedy ranking does not solve global fleet assignment optimally.
+- **Code:** [`HydroEngine.match`](backend/src/main/java/com/hydrogrid/engine/HydroEngine.java).
+
+#### 6. All-pairs route precomputation — fair policy replay
+
+```mermaid
+flowchart LR
+    G["Same exercise graph<br/>same blocked roads"] --> P["Run Dijkstra for every<br/>ordered node pair"]
+    P --> M["Reusable route table<br/>A→A A→B A→C<br/>B→A B→B B→C<br/>C→A C→B C→C"]
+    M --> F["FIFO policy"]
+    M --> H["HydroGrid policy"]
+    F --> X["Compare responses"]
+    H --> X
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef table fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px
+    classDef result fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    class G,P input
+    class M table
+    class F,H,X result
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** computing routes once per simulation scenario and feeding the same routes to the FIFO baseline and HydroGrid policy.
+- **How it works:** `routes` calls `engine.route(from, to, blockedRoadIds)` for each ordered pair of graph nodes; replay looks up the stored `Route` instead of rerunning Dijkstra on every dispatch.
+- **Result:** shared travel feasibility and times across both policies, keeping routing differences out of the policy comparison.
+- **Precision:** this is repeated single-pair Dijkstra, **not Floyd–Warshall**.
+- **Code:** [`DispatchSimulation.routes`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
+
+#### 7. Line–polygon intersection — identifying flooded roads
+
+```mermaid
+flowchart LR
+    A["Road segment<br/>start → end"] --> T{"Crosses polygon edge<br/>or endpoint inside?"}
+    F["Active flood-zone polygon"] --> T
+    T -- "Yes" --> B["Mark road blocked"]
+    T -- "No" --> C["Keep road traversable"]
+    B --> D["Dijkstra skips blocked edge"]
+    C --> E["Dijkstra may relax edge"]
+    classDef geo fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef no fill:#fee2e2,stroke:#dc2626,color:#991b1b,stroke-width:2px
+    classDef yes fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    class A,F,T geo
+    class B,D no
+    class C,E yes
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** converting active synthetic flood polygons into a set of exercise road IDs that routing must avoid.
+- **How it works:** Java checks segment intersections with polygon edges and whether a road endpoint lies inside the polygon; the PostGIS-backed graph uses `ST_Intersects(road.path, zone.footprint)`.
+- **Result:** an explicit blocked-road set handed to the rescue routing engine. Roads touching a flood zone can be excluded.
+- **Code:** [`RoadNetwork.blockedRoads`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java) · [`SpatialGraph`](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java).
+
+#### 8. Geospatial nearest-neighbor lookup — snap SOS to a graph node
+
+```mermaid
+flowchart TB
+    P(["Reported GPS coordinate"]) --> G["PostGIS: geography nearest-neighbor<br/>ORDER BY position::geography &lt;-&gt; point"]
+    G --> A["Node A: nearest"]
+    G -. "Compare other nodes" .-> B["Node B"]
+    G -. "Compare other nodes" .-> C["Node C"]
+    A --> S(["Return graph node ID<br/>for downstream routing"])
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef winner fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef other fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-width:2px
+    class P,G input
+    class A,S winner
+    class B,C other
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** mapping a practice report's latitude/longitude to an exercise road-graph node before matching and routing.
+- **How it works:** a PostgreSQL/PostGIS geography nearest-neighbor `ORDER BY … <-> …, id LIMIT 1` query chooses the closest stored node with a deterministic ID tie-break.
+- **Result:** one graph node representing the input point; it is an approximation, not a guarantee of road access.
+- **Code:** [`SpatialGraph.nearest`](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java).
+
+#### 9. Haversine formula — geographic waypoint distances
+
+```mermaid
+flowchart LR
+    A(["Waypoint A<br/>lat₁, lon₁"]) --> D["Convert coordinate differences<br/>from degrees to radians"]
+    B(["Waypoint B<br/>lat₂, lon₂"]) --> D
+    D --> H["Haversine / central angle<br/>Earth radius × angle"]
+    H --> R(["Approximate great-circle km"])
+    R --> E["Synthetic road length<br/>= great-circle km × 1.12"]
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef calc fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    class A,B input
+    class D,H,E calc
+    class R output
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** estimating straight-surface great-circle distances between the synthetic network's latitude/longitude waypoints.
+- **How it works:** latitude and longitude deltas are converted to radians; the haversine expression calculates the central angle, scaled using Earth's approximate diameter of 12,742 km.
+- **Result:** approximate kilometres. When creating exercise roads, HydroGrid multiplies this figure by `1.12` to allow for bends; this is **not measured road geometry**.
+- **Code:** [`RoadNetwork.greatCircleKm` / `addRoad`](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java).
+
+#### 10. Dynamic priority scheduling — triage changes over time
+
+```mermaid
+flowchart LR
+    I["Incident report<br/>severity + people + medical<br/>vulnerability + depth"] --> S["Severity band base<br/>+ bounded factor points"]
+    T["Elapsed waiting minutes"] --> S
+    S --> P["Recalculate score<br/>at current replay minute"]
+    P --> Q["Sort pending incidents<br/>highest score first"]
+    Q --> D(["Try feasible unit dispatch"])
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef score fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px
+    classDef result fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    class I,T input
+    class S,P score
+    class Q,D result
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** calculating explainable urgency and ordering pending rescue incidents in the HydroGrid simulation replay.
+- **How it works:** inferred/reported severity establishes a band; contributions include up to 20 points for people, 25 medical, 15 vulnerable, up to 8 water depth, and up to 30 waiting minutes. Band base is 0/100/200/300.
+- **Result:** pending incidents sort by descending score every replay minute when dispatch is possible, with deterministic FIFO-style tie-breaking.
+- **Comparison:** baseline FIFO uses report availability/creation order rather than dynamic score.
+- **Code:** [`HydroEngine.triage`](backend/src/main/java/com/hydrogrid/engine/HydroEngine.java) · [`sortByPriority`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
+
+#### 11. Fixed-time-step simulation — tracking the rescue clock
+
+```mermaid
+flowchart LR
+    T0["Minute 0<br/>initialize fleet"] --> T1["Minute 1<br/>enqueue delivered SOS"]
+    T1 --> T2["Minute 2<br/>check free units"]
+    T2 --> T3["Minute 3<br/>match and dispatch"]
+    T3 --> TN["… repeat each minute …"]
+    TN --> T119["Minute 119<br/>last decision tick"]
+    T119 --> M["Calculate 120-min<br/>outcome metrics"]
+    classDef time fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef action fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    class T0,T1,T2,T119 time
+    class T3,TN,M action
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** replaying incident arrivals, offline delivery delays, matching, travel, service and unit re-availability over a fixed 120-minute scenario.
+- **How it works:** loop from minute `0` through `119`; add newly delivered incidents, identify available units, optionally reorder pending reports, dispatch eligible pairs, and update the unit's next free minute.
+- **Result:** served/unserved counts, critical coverage, mean response minutes, and fleet utilization. An arrival is counted as served only when it is within the 120-minute horizon.
+- **Code:** [`DispatchSimulation.replay`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
+
+#### 12. Seeded pseudorandom generation — reproducible scenarios
+
+```mermaid
+flowchart TB
+    S(["Scenario seed<br/>e.g. 42"]) --> R["SplittableRandom"]
+    R --> A["Split stream A<br/>incidents, urgency,<br/>arrival and offline delay"]
+    R --> B["Split stream B<br/>unit nodes, capacity,<br/>equipment rotation"]
+    A --> I["Fixed scenario inputs"]
+    B --> I
+    I --> F["FIFO policy replay"]
+    I --> H["HydroGrid policy replay"]
+    F --> C["Compare like-for-like metrics"]
+    H --> C
+    classDef seed fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:3px
+    classDef stream fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    class S,R seed
+    class A,B stream
+    class I,F,H,C output
+```
+
+**How HydroGrid uses it**
+
+- **Used for:** generating identical synthetic incident and unit inputs every time a simulation is run with the same seed and scenario settings.
+- **How it works:** Java `SplittableRandom(seed)` supplies split streams for incident and fleet generation; both policy replays consume the same generated incident list, unit list and precomputed route table.
+- **Result:** repeatable FIFO-versus-HydroGrid experiments whose differences come from scheduling/matching policies, not different random scenarios.
+- **Boundary:** a seed ensures reproducibility, not real-world predictive validity.
+- **Code:** [`DispatchSimulation.run` / `incidents` / `units`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
+
+---
+
 ### Two distinct routing engines
 
 - **Flood-aware rescue routing:** Java Dijkstra minimizes estimated travel minutes (distance in km × 60 / speed in km/h) on a bounded synthetic exercise graph. Blocked edges are excluded and disconnected destinations are reported as unreachable.

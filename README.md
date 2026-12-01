@@ -1,3 +1,17 @@
+<div align="center">
+
+### 🟠 ⚠️ IMPORTANT — FIRST LOAD MAY TAKE 30–60 SECONDS ⚠️
+
+**🟡 PLEASE READ BEFORE OPENING THE LIVE DEMO**
+
+**HydroGrid's backend is hosted on Render and uses a Neon PostgreSQL database. On the first visit after inactivity, the services may need to wake up (a *cold start*), so loading the demo or fetching data can take approximately 30–60 seconds, occasionally longer.**
+
+**🟢 Please keep the page open and give it a moment to load. Once the services are awake, subsequent requests should be faster. This initial delay is expected and does not necessarily mean the application is broken.**
+
+</div>
+
+---
+
 ![HydroGrid 2.0 — Every SOS Counts](docs/assets/readme-gifs/banner.gif)
 
 # HydroGrid — Real-Time Disaster Response and Rescue Coordination Platform

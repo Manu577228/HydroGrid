@@ -11,13 +11,13 @@
 
 ## Product Demo & Video Showcase
 
-### 1. Arcade — Guided Product Walkthrough
+### 1. HydroGrid — Complete Product Demo & Technical Walkthrough
 
-Explore HydroGrid's interface and discover how its disaster-response workflows fit together through a guided product demonstration.
+Watch the narrated, subtitled demonstration covering citizen SOS reporting, offline synchronization, intelligent dispatch, flood-aware routing, simulation, system architecture, and development with OpenAI Codex.
 
-https://github.com/user-attachments/assets/1e6c2099-6455-421f-bc94-253c6927e29b
+**Duration:** 2 minutes 55 seconds · **Quality:** Full HD 1080p · **Audio:** English narration with animated subtitles
 
-[**View the Arcade walkthrough**](https://app.arcade.software/share/videos/MP7xitoNReNRFvuzHRsM)
+[**▶ Watch the complete HydroGrid demo on Google Drive**](https://drive.google.com/file/d/1dgvdvmdpdJ-DFCAghsbnuR1hEwh8Fpt3/view?usp=drivesdk)
 
 ### 2. HydroGrid — Project Presentation
 

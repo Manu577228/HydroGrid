@@ -1,14 +1,3 @@
-> [!CAUTION]
-> ![CAUTION](https://img.shields.io/badge/CAUTION-D32F2F?style=for-the-badge) ![NOTE — BACKEND & DATABASE COLD START](https://img.shields.io/badge/NOTE%20%E2%80%94%20COLD%20START-FFD600?style=for-the-badge&labelColor=FFD600&color=FFD600)
->
-> **HydroGrid uses Render for backend hosting and Neon PostgreSQL for its database.** After inactivity, Render's free-tier service may spin down and Neon's database compute may suspend.
->
-> On the first visit, allow **30 seconds to 1 minute or longer** for the backend to wake up. Database-backed features may take additional time while Neon resumes.
->
-> **Please keep the live demo open and allow extra time for loading.** Requests should generally become faster after the services wake up. These cold-start delays are hosting limitations and do not necessarily indicate an application error.
-
----
-
 ![HydroGrid 2.0 — Every SOS Counts](docs/assets/readme-gifs/banner.gif)
 
 # HydroGrid — Real-Time Disaster Response and Rescue Coordination Platform

@@ -1,14 +1,11 @@
-<div align="center">
-
-### 🟠 ⚠️ IMPORTANT — FIRST LOAD MAY TAKE 30–60 SECONDS ⚠️
-
-**🟡 PLEASE READ BEFORE OPENING THE LIVE DEMO**
-
-**HydroGrid's backend is hosted on Render and uses a Neon PostgreSQL database. On the first visit after inactivity, the services may need to wake up (a *cold start*), so loading the demo or fetching data can take approximately 30–60 seconds, occasionally longer.**
-
-**🟢 Please keep the page open and give it a moment to load. Once the services are awake, subsequent requests should be faster. This initial delay is expected and does not necessarily mean the application is broken.**
-
-</div>
+> [!CAUTION]
+> ![CAUTION](https://img.shields.io/badge/CAUTION-D32F2F?style=for-the-badge) ![NOTE — BACKEND & DATABASE COLD START](https://img.shields.io/badge/NOTE%20%E2%80%94%20COLD%20START-FFD600?style=for-the-badge&labelColor=FFD600&color=FFD600)
+>
+> **HydroGrid uses Render for backend hosting and Neon PostgreSQL for its database.** After inactivity, Render's free-tier service may spin down and Neon's database compute may suspend.
+>
+> On the first visit, allow **30 seconds to 1 minute or longer** for the backend to wake up. Database-backed features may take additional time while Neon resumes.
+>
+> **Please keep the live demo open and allow extra time for loading.** Requests should generally become faster after the services wake up. These cold-start delays are hosting limitations and do not necessarily indicate an application error.
 
 ---
 

@@ -13,11 +13,13 @@
 
 ### 1. HydroGrid — Complete Product Demo & Technical Walkthrough
 
-Watch the narrated, subtitled demonstration covering citizen SOS reporting, offline synchronization, intelligent dispatch, flood-aware routing, simulation, system architecture, and development with OpenAI Codex.
+Watch the complete HydroGrid demonstration directly below, with narration and colorful animated subtitles. Follow citizen SOS reporting, offline synchronization, intelligent rescue dispatch, flood-aware routing, reproducible simulations, and the full-stack architecture.
 
-**Duration:** 2 minutes 55 seconds · **Quality:** Full HD 1080p · **Audio:** English narration with animated subtitles
+https://github.com/user-attachments/assets/69f9982c-2f3b-43c1-82cd-cf73f5801376
 
-[**▶ Watch the complete HydroGrid demo on Google Drive**](https://drive.google.com/file/d/1dgvdvmdpdJ-DFCAghsbnuR1hEwh8Fpt3/view?usp=drivesdk)
+**Embedded demo:** 2 minutes 55 seconds · Compressed for GitHub · Narrated with animated subtitles
+
+[**Watch the Full HD (1080p) version on Google Drive**](https://drive.google.com/file/d/1dgvdvmdpdJ-DFCAghsbnuR1hEwh8Fpt3/view?usp=drivesdk)
 
 ### 2. HydroGrid — Project Presentation
 

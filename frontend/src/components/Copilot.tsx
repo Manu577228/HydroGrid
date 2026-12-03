@@ -29,7 +29,7 @@ export function Copilot({ offline }: { offline: boolean }) {
       {messages.map((message, index) => <article key={index} style={{ padding: '0.75rem 0' }}>
         <strong>{message.question}</strong>
         <p style={{ whiteSpace: 'pre-wrap' }}>{message.reply.answer}</p>
-        <small>{message.reply.mode === 'GEMINI' ? 'Gemini-assisted' : 'Deterministic engine'} · {new Date(message.reply.generatedAt).toLocaleTimeString()}</small>
+        <small>{message.reply.mode === 'GEMINI' ? (message.reply.model ?? 'Gemini-assisted') : 'Deterministic engine'} · {new Date(message.reply.generatedAt).toLocaleTimeString()}</small>
       </article>)}
       {chat.isPending && <p>Preparing advisory response…</p>}
     </div>

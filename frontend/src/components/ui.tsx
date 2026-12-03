@@ -1,3 +1,28 @@
+/*
+ *  ╔══════════════════════════════════════════════════════════════════╗
+ *  ║                                                                  ║
+ *  ║              ███╗   ███╗ █████╗ ███╗   ██╗██╗   ██╗              ║
+ *  ║              ████╗ ████║██╔══██╗████╗  ██║██║   ██║              ║
+ *  ║              ██╔████╔██║███████║██╔██╗ ██║██║   ██║              ║
+ *  ║              ██║╚██╔╝██║██╔══██║██║╚██╗██║██║   ██║              ║
+ *  ║              ██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╔╝              ║
+ *  ║              ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝               ║
+ *  ║                                                                  ║
+ *  ║                            HYDRO GRID                            ║
+ *  ║                                                                  ║
+ *  ╠══════════════════════════════════════════════════════════════════╣
+ *  ║                                                                  ║
+ *  ║  AUTHOR     : Manu Bharadwaj                                     ║
+ *  ║  GITHUB     : https://github.com/Manu577228                      ║
+ *  ║  YOUTUBE    : https://www.youtube.com/@code-with-Bharadwaj       ║
+ *  ║  PORTFOLIO  : https://manu-bharadwaj-portfolio.vercel.app/       ║
+ *  ║  DEPLOYMENT : https://hydrogrid-response.vercel.app/             ║
+ *  ║                                                                  ║
+ *  ║  © 2026 Manu Bharadwaj. All rights reserved.                     ║
+ *  ║                                                                  ║
+ *  ╚══════════════════════════════════════════════════════════════════╝
+ */
+
 import * as Dialog from '@radix-ui/react-dialog'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { clsx, type ClassValue } from 'clsx'

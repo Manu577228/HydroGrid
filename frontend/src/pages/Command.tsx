@@ -37,6 +37,7 @@ import { Button, cn, Empty, equipmentLabel, ErrorNotice, hazardLabels, Loading, 
 import { useNetwork } from '../network'
 import type { Incident, Severity } from '../types'
 import './workflows.css'
+import './command.css'
 
 function Metric({ icon, label, value, detail, tone }: { icon: ReactNode; label: string; value: ReactNode; detail: string; tone?: string }) {
   return <article className="panel metric-card"><div className="metric-top"><span>{label}</span><span className={cn('metric-icon', tone)}>{icon}</span></div><strong>{value}</strong><small>{detail}</small></article>
@@ -112,7 +113,7 @@ export function CommandPage() {
     setSelectedId(id)
   }
 
-  return <>
+  return <div className="command-workspace">
     <PageTitle icon={<Crosshair size={24} aria-hidden="true" />} title="Command center" description="Choose an SOS to review its urgency and send an available rescue team." actions={<>
       <Link to="/simulation" className="button button-outline button-normal"><FlaskConical size={16} /> Simulation lab</Link>
       <Link to="/sos" className="button button-primary button-normal"><Siren size={16} /> New SOS</Link>
@@ -124,7 +125,7 @@ export function CommandPage() {
       <Metric label="Shelter spaces" value={shelters.data ? shelters.data.reduce((spaces, shelter) => spaces + shelter.available, 0) : '—'} icon={<HousePlus size={18} />} detail="Available for admission" tone="metric-purple" />
     </div>
     {offline && <div className="notice"><Activity size={17} /> No connection. Live operations resume when HydroGrid is reachable.</div>}
-    <Copilot offline={offline} />
+    <div className="command-context"><span><Activity size={15}/> Synthetic exercise workspace</span><span>{graph.data ? `${graph.data.blockedRoadIds.length} blocked roads · ${graph.data.intensity}% flood intensity` : "Hazard snapshot pending"}</span></div>
     <div className="command-top">
       <section className="panel command-map-panel">
         <PanelTitle icon={<MapPinned size={17} />} title="Operating map" detail="Flood zones, closed roads, and rescue teams" actions={<span className={cn('connection-status', live && 'connection-live')}><i />{live ? 'Live' : offline ? 'Offline' : 'Connecting'}</span>} />
@@ -132,7 +133,7 @@ export function CommandPage() {
         <div className="panel-footer"><Layers size={15} /> <span>{graph.data ? graph.data.blockedRoadIds.length + ' roads blocked at ' + graph.data.intensity + '% flood intensity' : 'Synthetic routes'}.</span><Link to="/simulation" className="text-link">Adjust hazard <ArrowRight size={14} /></Link></div>
       </section>
       <section className="panel incidents-panel">
-        <PanelTitle icon={<ClipboardList size={17} />} title="Incident queue" detail="Highest priority reports appear first" />
+        <PanelTitle icon={<ClipboardList size={17} />} title="Incident queue" detail={`${filtered.length} of ${all.length} reports · Highest priority first`} />
         <div className="command-toolbar">
           <label className="field-label"><span><Search size={14} aria-hidden="true" /> Find report</span><input type="search" placeholder="ID or location" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           <label className="field-label">Status<select aria-label="Filter incidents" value={filter} onChange={(event) => setFilter(event.target.value)}>
@@ -147,7 +148,7 @@ export function CommandPage() {
           </select></label>
         </div>
         <div className="incident-list" aria-label="Incident queue">
-          {filtered.map((item) => <IncidentRow key={item.id} incident={item} selected={selected?.id === item.id} onClick={() => setSelectedId(item.id)} />)}
+          {filtered.map((item) => <IncidentRow key={item.id} incident={item} location={graph.data?.nodes.find(node => node.id === item.nodeId)?.label ?? item.nodeId} selected={selected?.id === item.id} onClick={() => setSelectedId(item.id)} />)}
           {!filtered.length && (offline ? <Empty>Incident reports will load when connected.</Empty> : incidents.isError ? <ErrorNotice error={incidents.error} /> : incidents.isPending ? <Loading label="Loading incidents" /> : <Empty>No reports match this filter.</Empty>)}
         </div>
         {selected && <div className="panel-footer">
@@ -220,6 +221,7 @@ export function CommandPage() {
         <ErrorNotice error={timeline.error} />
       </div>}
     </section>}
+    <Copilot offline={offline} />
     <Modal open={Boolean(dispatchTarget)} onOpenChange={(open) => { if (!open && !dispatch.isPending) setDispatchTarget(undefined) }}
       title="Confirm exercise dispatch" description={dispatchTarget ? 'Assign ' + dispatchTarget.label + ' to this report?' : 'Confirm the selected assignment.'}>
       <ErrorNotice error={dispatch.error} />
@@ -238,12 +240,12 @@ export function CommandPage() {
         <div className="modal-actions"><Button variant="outline" onClick={() => setOverrideOpen(false)}>Cancel</Button><Button type="submit" disabled={triage.isPending || offline}>Save severity</Button></div>
       </form>
     </Modal>
-  </>
+  </div>
 }
 
-function IncidentRow({ incident, selected, onClick }: { incident: Incident; selected: boolean; onClick: () => void }) {
-  return <button type="button" className={cn('incident-row', selected && 'incident-selected')} aria-pressed={selected} onClick={onClick}>
-    <span className="incident-row-main"><span className="incident-row-title">{incident.summary}</span><span className="incident-row-meta"><MapPin size={13} />{incident.nodeId}<span>·</span><UserRound size={13} />{incident.people}<span>·</span>{incident.score} pts</span></span>
-    <span className="incident-row-end"><SeverityBadge severity={incident.severity} /><ChevronRight size={15} /></span>
+function IncidentRow({ incident, location, selected, onClick }: { incident: Incident; location: string; selected: boolean; onClick: () => void }) {
+  return <button type="button" className={cn('incident-row', 'command-severity-' + incident.severity.toLowerCase(), selected && 'incident-selected')} aria-pressed={selected} onClick={onClick}>
+    <span className="incident-row-main"><span className="incident-row-title">{incident.summary}</span><span className="incident-row-meta"><MapPin size={13} />{location}<span>·</span><UserRound size={13} />{incident.people}<span>·</span>{incident.score} pts</span></span>
+    <span className="incident-row-end"><SeverityBadge severity={incident.severity} /><StatusBadge status={incident.status} /><ChevronRight size={15} /></span>
   </button>
 }

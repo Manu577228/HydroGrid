@@ -160,6 +160,46 @@ class HydroGridIntegrationTest {
     }
 
     @Test
+    void outboxRetriesFailedBrokerHandoffWithoutRecordingPrematureReceipt() {
+        UUID session = UUID.randomUUID();
+        token(session, "COORDINATOR");
+        UUID entity = UUID.randomUUID();
+        String instance = "qa-" + UUID.randomUUID();
+        var broker = org.mockito.Mockito.mock(org.springframework.messaging.simp.SimpMessagingTemplate.class);
+        var registry = org.mockito.Mockito.mock(SimpUserRegistry.class);
+        org.mockito.Mockito.when(registry.getUserCount()).thenReturn(1);
+        var relay = new com.hydrogrid.config.LiveUpdates(jdbc, broker, registry, instance);
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+        tx.executeWithoutResult(status -> liveUpdates.publish(session, "QA_RETRY", entity));
+        UUID event = jdbc.sql("SELECT id FROM realtime_outbox WHERE entity_id = :entity")
+                .param("entity", entity).query(UUID.class).single();
+        var update = new com.hydrogrid.api.Models.Update(event, "QA_RETRY", entity);
+        String topic = "/topic/updates/" + session;
+        org.mockito.Mockito.doThrow(new IllegalStateException("test broker unavailable"))
+                .doNothing().when(broker).convertAndSend(topic, update);
+
+        // Earlier fixture events may occupy the first batch. Drain until the
+        // deliberately failing handoff is reached.
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> {
+            for (int batch = 0; batch < 100; batch++) relay.relay();
+        }).isInstanceOf(IllegalStateException.class).hasMessage("test broker unavailable");
+        assertThat(jdbc.sql("""
+                SELECT count(*) FROM realtime_delivery_receipts
+                WHERE event_id = :event AND instance_id = :instance
+                """).param("event", event).param("instance", instance).query(Long.class).single()).isZero();
+
+        // Reconstruct the relay with the same identity to exercise restart recovery.
+        var restarted = new com.hydrogrid.config.LiveUpdates(jdbc, broker, registry, instance);
+        restarted.relay();
+        restarted.relay();
+        org.mockito.Mockito.verify(broker, org.mockito.Mockito.times(2)).convertAndSend(topic, update);
+        assertThat(jdbc.sql("""
+                SELECT count(*) FROM realtime_delivery_receipts
+                WHERE event_id = :event AND instance_id = :instance
+                """).param("event", event).param("instance", instance).query(Long.class).single()).isEqualTo(1L);
+    }
+
+    @Test
     void healthRemainsPublicAndMetricsRequireDedicatedAuthorization() {
         for (String path : List.of("/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness")) {
             var probe = http.getForEntity(path, JsonNode.class);

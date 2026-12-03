@@ -15,6 +15,7 @@ import java.util.Optional;
 
 @Component
 class GeminiCopilot {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GeminiCopilot.class);
     private final ObjectMapper json;
     private final String key;
     private final String model;
@@ -33,6 +34,7 @@ class GeminiCopilot {
         if (key.isBlank() || !model.matches("[a-zA-Z0-9_-]{1,100}") || !slots.tryAcquire()) {
             return Optional.empty();
         }
+        long started = System.nanoTime();
         try {
             String prompt = "Summarize this synthetic flood exercise snapshot in at most 120 words. "
                     + "Use only supplied facts. Do not invent routes, capacity or incident details. "
@@ -48,15 +50,27 @@ class GeminiCopilot {
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) return Optional.empty();
+            if (response.statusCode() != 200) {
+                log.warn("Gemini advisory fallback: provider HTTP {}", response.statusCode());
+                return Optional.empty();
+            }
             JsonNode candidate = json.readTree(response.body()).path("candidates").path(0);
-            if (!"STOP".equals(candidate.path("finishReason").asText())) return Optional.empty();
+            if (!"STOP".equals(candidate.path("finishReason").asText())) {
+                log.warn("Gemini advisory fallback: incomplete generation");
+                return Optional.empty();
+            }
             String answer = candidate.path("content").path("parts").path(0).path("text").asText("").strip();
-            return answer.isEmpty() || answer.length() > 2000 ? Optional.empty() : Optional.of(answer);
+            if (answer.isEmpty() || answer.length() > 2000) {
+                log.warn("Gemini advisory fallback: invalid response length");
+                return Optional.empty();
+            }
+            log.info("Gemini advisory generated in {} ms", (System.nanoTime() - started) / 1_000_000);
+            return Optional.of(answer);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (Exception ex) {
+            log.warn("Gemini advisory fallback: {}", ex.getClass().getSimpleName());
             return Optional.empty();
         } finally {
             slots.release();

@@ -1,0 +1,15 @@
+.responder-workspace{display:grid;gap:16px;min-width:0}
+.responder-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.responder-overview>.panel{display:flex;align-items:center;gap:10px;padding:14px;min-width:0}
+.responder-overview svg{flex:none;color:var(--muted)}
+.responder-overview span{display:grid;gap:5px;font-size:.78rem;color:var(--muted)}
+.responder-overview strong{font-size:1.65rem;color:var(--text);font-variant-numeric:tabular-nums}
+.responder-map-layout{margin:0;min-width:0}
+.responder-map-layout>.panel{min-width:0}
+.responder-workspace .mission-row{min-height:72px;gap:8px;overflow-wrap:anywhere}
+.responder-workspace .mission-row>div{min-width:0}
+.responder-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:46%}
+.responder-workspace .mission-row:focus-visible{outline:2px solid #0891b2;outline-offset:-3px}
+.responder-detail .mission-progress{padding:12px 0}
+.responder-detail .responder-action{min-height:48px}
+@media(max-width:568px){.responder-workspace{gap:12px}.responder-overview{gap:6px}.responder-overview>.panel{padding:10px;align-items:flex-start;flex-direction:column;gap:6px}.responder-overview strong{font-size:1.35rem}.responder-overview span{font-size:.72rem}.responder-map-layout{display:flex;flex-direction:column-reverse}.responder-detail .mission-row{flex-wrap:wrap}.responder-detail .mission-row .button{min-height:44px}.responder-badges{max-width:45%}}

@@ -65,6 +65,10 @@ final class DispatchSimulation {
     }
 
     Simulation run(ScenarioInput scenario) {
+        return run(scenario, false);
+    }
+
+    Simulation run(ScenarioInput scenario, boolean batchPolicy) {
         validate(scenario);
         SplittableRandom random = new SplittableRandom(scenario.seed());
         List<Node> nodes = engine.graph().nodes();
@@ -78,7 +82,7 @@ final class DispatchSimulation {
                 floodZones.stream().map(FloodZone::id).toList());
         Run baseline = replay(incidents, units, routes, false);
         Run hydroGrid = replay(incidents, units, routes, true);
-        Run fleet = replayFleet(incidents, units, routes);
+        Run fleet = batchPolicy ? replayBatch(incidents, units, routes) : replayFleet(incidents, units, routes);
         return new Simulation(scenario, summary, baseline.metrics(), hydroGrid.metrics(), incidents, units,
                 baseline.dispatches(), hydroGrid.dispatches(), fleet.metrics(), fleet.dispatches());
     }
@@ -224,6 +228,49 @@ final class DispatchSimulation {
                 }
                 iterator.remove();
             }
+        }
+        return new Run(metrics.finish(incidents, units.size()), List.copyOf(dispatches));
+    }
+
+    // Experimental policy: same seeded inputs, horizon, service times and metrics.
+    private Run replayBatch(List<SimIncident> incidents, List<SimUnit> units,
+                            Map<String, Map<String, Route>> routes) {
+        var fleet = new LinkedHashMap<String, UnitState>();
+        for (SimUnit unit : units) fleet.put(unit.id(), new UnitState(unit));
+        var pending = new ArrayList<SimIncident>();
+        var dispatches = new ArrayList<Dispatch>();
+        var metrics = new MetricTotals();
+        var planner = new FleetBatchPlanner(engine);
+        int next = 0;
+        for (int minute = 0; minute < HORIZON_MINUTES; minute++) {
+            while (next < incidents.size() && incidents.get(next).availableMinute() <= minute)
+                pending.add(incidents.get(next++));
+            var available = availableUnits(fleet, minute);
+            if (available.isEmpty() || pending.isEmpty()) continue;
+            sortByPriority(pending, minute);
+            final int now = minute;
+            var requests = pending.stream().map(i -> new FleetBatchPlanner.Request(
+                    i.id(), i.nodeId(), i.input(now))).toList();
+            var byId = new HashMap<String, SimIncident>();
+            for (var incident : pending) byId.put(incident.id(), incident);
+            var assigned = new java.util.HashSet<String>();
+            for (var assignment : planner.plan(requests, available, (from, to) -> routes.get(from).get(to))) {
+                var incident = byId.get(assignment.incidentId());
+                int lastArrival = minute;
+                for (var allocation : assignment.plan().allocations()) {
+                    var dispatch = fleet.get(allocation.unitId()).assign(incident, allocation.route(), minute, allocation.people());
+                    dispatches.add(dispatch);
+                    metrics.busyMinutes += Math.min(dispatch.availableAgainMinute(), HORIZON_MINUTES) - minute;
+                    lastArrival = Math.max(lastArrival, dispatch.arrivalMinute());
+                }
+                if (lastArrival <= HORIZON_MINUTES) {
+                    metrics.served++;
+                    metrics.totalResponseMinutes += lastArrival - incident.createdMinute();
+                    if ("CRITICAL".equals(incident.severity())) metrics.criticalServed++;
+                }
+                assigned.add(incident.id());
+            }
+            pending.removeIf(i -> assigned.contains(i.id()));
         }
         return new Run(metrics.finish(incidents, units.size()), List.copyOf(dispatches));
     }

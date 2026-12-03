@@ -60,7 +60,12 @@ async function scan({ width, theme, routes }) {
       await page.getByRole('heading', { level: 1 }).waitFor();
       await page.locator('html[data-theme="' + theme + '"]').waitFor({ state: 'attached' });
       if (route === 'dashboard') await page.getByRole('heading', { name: 'Severity distribution' }).waitFor();
-      if (route === 'command') await page.getByRole('button', { name: 'Review selected report' }).waitFor();
+      if (route === 'command') {
+        await page.getByRole('button', { name: 'Review selected report' }).waitFor();
+        const fleet = page.getByRole('region', { name: 'Global fleet advisory' });
+        await fleet.getByRole('button', { name: 'Calculate fleet plan' }).click();
+        await fleet.getByText('Reports covered', { exact: true }).waitFor();
+      }
       if (route === 'shelters') await page.getByRole('heading', { name: 'Shelter map' }).waitFor();
       if (route === 'simulation' && expandedWidths.has(width)) {
         await page.getByRole('button', { name: 'Run simulation' }).click();

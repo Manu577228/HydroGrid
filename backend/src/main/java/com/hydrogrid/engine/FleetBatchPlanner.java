@@ -21,12 +21,18 @@ public final class FleetBatchPlanner {
         this.engine = Objects.requireNonNull(engine);
         optimizer = new MultiUnitOptimizer(engine);
     }
-    public record Request(String id, String node, IncidentInput incident) {}
+    public record Request(String id, String node, IncidentInput incident, boolean critical) {
+        public Request(String id, String node, IncidentInput incident) {
+            this(id, node, incident, incident.immediateDanger() || incident.depthCm() >= 100);
+        }
+    }
     public record Assignment(String incidentId, MultiUnitOptimizer.Plan plan) {}
 
     public List<Assignment> plan(List<Request> requests, List<UnitInput> units, Set<String> blockedRoads,
                                  HydroEngine engine) {
-        return plan(requests, units, (from, to) -> engine.route(from, to, blockedRoads));
+        var cache = new HashMap<String, Map<String, Route>>();
+        return plan(requests, units, (from, to) -> cache.computeIfAbsent(from, k -> new HashMap<>())
+                .computeIfAbsent(to, k -> engine.route(from, to, blockedRoads)));
     }
 
     List<Assignment> plan(List<Request> requests, List<UnitInput> units,
@@ -64,7 +70,7 @@ public final class FleetBatchPlanner {
                 .thenComparingDouble(State::arrivalSum);
         for (var request : window) {
             var next = new ArrayList<State>();
-            boolean critical = "CRITICAL".equals(engine.triage(request.incident()).severity());
+            boolean critical = request.critical() || "CRITICAL".equals(engine.triage(request.incident()).severity());
             for (var state : beam) {
                 var initial = optimizer.plan(request.node(), request.incident(), state.available(), routes);
                 if (!initial.feasible()) {

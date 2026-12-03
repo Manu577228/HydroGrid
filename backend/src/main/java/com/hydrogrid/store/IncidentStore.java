@@ -516,6 +516,41 @@ public class IncidentStore {
                 graph.snapshot(sessions.intensity(session)).blockedRoadIds());
     }
 
+    public record FleetAdvisory(Instant generatedAt, int pending, int considered, int availableUnits,
+                                int omittedIncidents, List<String> unplannedIncidentIds,
+                                List<com.hydrogrid.engine.FleetBatchPlanner.Assignment> assignments) {}
+
+    /** Consistent, workspace-scoped advice only. No reservation or dispatch. */
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public FleetAdvisory fleetAdvisory(UUID session) {
+        Instant now = Instant.now();
+        var pending = db.sql(INCIDENT_SELECT + " AND i.status = 'REPORTED' AND i.assigned_unit_id IS NULL"
+                        + " AND NOT EXISTS (SELECT 1 FROM incident_unit_assignments a WHERE a.session_id = i.session_id AND a.incident_id = i.id)")
+                .param("session", session).query(IncidentStore::readIncident).list().stream()
+                .map(i -> view(i, now))
+                .sorted(Comparator.comparingInt(Incident::score).reversed()
+                        .thenComparing(Incident::createdAt).thenComparing(Incident::id)).toList();
+        var available = units(session).stream().filter(u -> "AVAILABLE".equals(u.status()))
+                .map(u -> new UnitInput(u.id().toString(), u.nodeId(), u.capacity(), u.equipment(), true)).toList();
+        if (available.size() > 40) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Fleet advisory supports at most 40 available units");
+        }
+        var requests = pending.stream().limit(250).map(i -> new com.hydrogrid.engine.FleetBatchPlanner.Request(
+                i.id().toString(), i.nodeId(), new IncidentInput(i.people(), i.medical(), i.vulnerable(),
+                i.depthCm(), i.immediateDanger(), i.hazard().name(),
+                (int) Math.clamp(Duration.between(i.createdAt(), now).toMinutes(), 0, 30)),
+                "CRITICAL".equals(i.severity()))).toList();
+        var engine = graph.engine();
+        var assignments = new com.hydrogrid.engine.FleetBatchPlanner(engine).plan(requests, available,
+                graph.snapshot(sessions.intensity(session)).blockedRoadIds(), engine);
+        var planned = assignments.stream().map(com.hydrogrid.engine.FleetBatchPlanner.Assignment::incidentId)
+                .collect(java.util.stream.Collectors.toSet());
+        var unplanned = requests.stream().map(com.hydrogrid.engine.FleetBatchPlanner.Request::id)
+                .filter(id -> !planned.contains(id)).toList();
+        return new FleetAdvisory(now, pending.size(), requests.size(), available.size(),
+                pending.size() - requests.size(), unplanned, assignments);
+    }
+
     private Match matches(UUID session, StoredIncident incident, int intensity) {
         List<UnitInput> candidates = units(session).stream().map(unit -> new UnitInput(
                 unit.id().toString(), unit.nodeId(), unit.capacity(), unit.equipment(),

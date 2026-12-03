@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
 
 ---
 
-**Every SOS Counts.** Practice the path from a citizen’s offline SOS to triage, dispatch, responder updates, and shelter admission. Then replay the same flood scenario under two dispatch policies and inspect the trade-offs.
+**Every SOS Counts.** Practice the path from a citizen’s offline SOS to triage, dispatch, responder updates, and shelter admission. Then replay the same flood scenario under multiple dispatch policies and inspect the trade-offs.
 
 [![HydroGrid checks on the submission branch](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml/badge.svg?branch=submission-final-audit)](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Asubmission-final-audit)
 
@@ -42,6 +42,38 @@ https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
 HydroGrid is an accountable disaster-response prototype for citizens, coordinators, responders, and shelter operators. A practice report survives interrupted connectivity. A coordinator can inspect its priority, compare equipped units and open routes, then approve a dispatch. Responders and shelter operators record separate milestones, which the dashboard and audit history reflect after commit. **Rescue operations in the exercise are synthetic.** Live Bengaluru shows independently sourced geographic and environmental information. For an emergency in India, use the official 112 service. [Emergency Response Support System](https://112.gov.in/)
 
 **On this page** · [Try the exercise](#experience-hydrogrid-in-90-seconds) · [See the product](#product-showcase) · [Follow its workflows](#disaster-response-intelligence-loop) · [Understand the system](#system-architecture) · [Compare policies](#scientific-benchmark) · [Run locally](#run-the-demo) · [Review the full lifecycle](#complete-software-development-lifecycle--built-with-codex)
+
+## HydroGrid 3.0 — engineering upgrade
+
+The 3.0 development baseline extends the existing exercise without changing its human-confirmed dispatch workflow or production hosting topology.
+
+| Upgrade | Implementation and observed evidence |
+| --- | --- |
+| Distributed real-time updates | PostgreSQL transactional outbox, per-instance broker receipts and workspace-scoped STOMP. Two local application containers passed abrupt replica termination, restart, state reconciliation and resumed delivery. |
+| Fleet intelligence | Bounded beam search for global advisory allocation. Nine paired simulations covered 138/141 critical reports and 654/930 reports overall, versus 138 and 648 for the initial 3.0 multi-unit policy. |
+| Command center | Coordinator-only fleet advisory shows proposed units, capacity, arrival estimates and unplanned reports. No units are reserved automatically. |
+| Grounded Copilot | Global fleet coverage is calculated from a local read-only workspace snapshot; private allocation facts are not sent to the AI provider. |
+| Observability | Optional local Prometheus, Grafana and Jaeger stack with protected management access. |
+| Performance | Local k6 runs observed 76,209 HTTP requests with zero failures; 100 virtual users reached 219.64 requests/s and 28.17 ms workload p95. |
+
+These are synthetic simulation and isolated local test results, not real emergency outcomes or production capacity guarantees. The existing production dispatcher is unchanged. Database failover and exactly-once client delivery are not claimed.
+
+[Measured release evidence](docs/3.0-release-evidence.md) · [Engineering roadmap](HYDROGRID_ROADMAP.md) · [Local monitoring](docs/monitoring.md)
+
+```mermaid
+flowchart LR
+    UI["Command center / Copilot"] --> API["Scoped REST API"]
+    API --> P["Read-only fleet advisory"]
+    P --> DB[("PostgreSQL / PostGIS")]
+    API -->|"Confirmed writes"| DB
+    DB --> O["Transactional outbox"]
+    O --> A["Instance A relay"]
+    O --> B["Instance B relay"]
+    A --> S["Scoped STOMP invalidation"]
+    B --> S
+    S --> UI
+    UI -->|"Reconnect / refresh"| API
+```
 
 ## Experience HydroGrid in 90 Seconds
 

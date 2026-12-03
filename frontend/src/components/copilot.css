@@ -94,6 +94,24 @@
   overflow-wrap: anywhere;
 }
 .copilot-author { font-weight: 730; }
+.copilot-answer-text { white-space: pre-line; }
+.copilot-answer-section { display: grid; gap: 7px; }
+.copilot-answer-section h3 { color: var(--text); font-size: .85rem; font-weight: 735; }
+.copilot-answer-section > .text-link { justify-self: start; }
+.copilot-data-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+.copilot-data-list > li, .copilot-context {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.copilot-reference-facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: .75rem; color: var(--muted); }
+.copilot-context { font-size: .8rem; }
 .copilot-advice {
   padding: 8px 10px;
   border-inline-start: 3px solid var(--accent);
@@ -112,5 +130,6 @@
   .copilot-body { padding: 0 12px 12px; }
   .copilot-suggestions button { min-height: 40px; }
   .copilot-composer :is(input, button) { min-height: 44px; }
+  .copilot-data-list .button, .copilot-context .button { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .copilot-spinner { animation: none; } }

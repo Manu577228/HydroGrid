@@ -9,9 +9,9 @@ disposable and separate from production.
 
 | Phase | Status | Evidence and remaining work |
 | --- | --- | --- |
-| 0. Repository reconciliation | Reconciled | Both UI branches are ancestors of `main`. The frontend build, all 40 backend tests and the combined release health probe passed at baseline. Browser verification continues in Linux Chromium. |
-| 1. UI and workflows | In progress | Exercise shell, Command, Copilot, responder, SOS, shelter, incident, simulation and analytics gaps are under review. Verify with local Chromium at desktop, tablet and mobile widths. |
-| 2. Copilot | Pending | Extend workspace-scoped deterministic explanations and structured reference links. Bound provider latency and retain the validated Groq review selection. |
+| 0. Repository reconciliation | Verified | Both UI branches are ancestors of `main`. The frontend build, 40 backend tests, 17 Linux Chromium tests, and combined release health passed at baseline. |
+| 1. UI and workflows | Implemented | The combined image passed 24 browser tests. Desktop, tablet and handset screenshots informed field layout corrections. The expanded axe matrix is running. |
+| 2. Copilot | Implemented | Scoped incident references, follow-up and allocation explanations are wired end to end. Maven passed 45 tests. Combined-image Copilot checks are running. |
 | 3. Observability | Pending | Add protected Actuator metrics, structured request logging and a local telemetry stack. Verify application, persistence and exercise metrics. |
 | 4. Distributed systems | Pending | Replace process-local event delivery with durable, scoped invalidation. Verify multiple instances, concurrency and recovery before tuning. |
 | 5. Performance | Pending | Run an isolated load profile for the exercise flows and record measured throughput, latency, errors and failure recovery. |
@@ -35,6 +35,7 @@ disposable and separate from production.
 
 Keep REST same-origin, STOMP workspace-scoped and migrations forward-only.
 Preserve the current Vercel, Render Singapore and Neon production topology.
-Groq receives bounded review choices with deterministic numeric facts.
+Groq receives a fixed topic and two approved review choices. Workspace
+facts and calculations stay inside the deterministic backend.
 The AI has read-only access to the exercise and a coordinator confirms
 dispatch in the existing workflow.

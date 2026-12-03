@@ -81,6 +81,21 @@ The hosted exercise normalizes summary text and snaps the position to the seeded
 | `GET /api/dashboard/incidents?page=1&severity=HIGH&sort=NEWEST` | C. Positive `page`, optional `q` up to 100 characters, and optional `severity`, `hazard`, `status`, ISO-8601 `start` and `end` with at most a seven-day interval. Sort accepts `PRIORITY`, `NEWEST`, `OLDEST` and `PEOPLE`. | `200 {"items":[...],"total":1,"page":1,"pages":1}`. Each page carries at most 20 records. |
 | `GET /api/dashboard/incidents/<id>` | C. Exercise-scoped detail. | `200 {"id":"<id>","severity":"HIGH","status":"REPORTED","reasons":[...],...}` or 404 for a record outside the workspace. |
 
+## Exercise Copilot
+
+All Copilot endpoints require an owned exercise coordinator JWT. Each request reads current workspace data. Use the existing dispatch and shelter APIs for coordinator-confirmed changes.
+
+| Request | Scope and response |
+| --- | --- |
+| `GET /api/copilot/briefing` | Deterministic workspace snapshot of priority reports, available units and seats, blocked roads and remaining shelter admission places. |
+| `GET /api/copilot/summary` | The workspace briefing, a review narrative, and the response `mode`. The optional `model` identifies Groq when a provider choice passed validation. |
+| `GET /api/copilot/incidents/<id>` | Returns `incidentId`, `severity`, `score`, `people`, `feasible`, `allocations` and `advisory`. Each proposed allocation includes `unitId`, `people` and estimated `travelMinutes` on the current exercise road network. Currently unreachable plans and assigned or resolved reports return empty allocations. An unknown or out-of-workspace ID returns 404. |
+| `POST /api/copilot/chat` | Accepts a `question` of 1–300 characters and optional `contextTopic` of up to 30 characters and `contextIncidentId` from the preceding reply. A UUID can also be included directly in the question. Returns `answer`, `generatedAt`, `mode`, `references` and optional `topic`, `model`, `incidentId`, `reviewSuggestion` and `allocation`. Each reference contains `incidentId`, `severity`, `score`, `people`, `medical`, `vulnerable` and `immediateDanger`. |
+
+Start with a question about current priorities, then use a returned `references[].incidentId` in `contextIncidentId` for incident-specific questions. For a follow-up, send the last returned `topic` and `incidentId` with the new question. `allocation` uses the same deterministic response as the individual incident endpoint. `shelterPlaces` is the sum of each shelter’s capacity minus its reservations and admissions. Checking in a reserved group leaves available places unchanged.
+
+The backend calculates counts, triage and route feasibility. Groq receives a fixed topic and approved options and can select one review suggestion. The provider payload excludes raw questions, incident descriptions, workspace identifiers and credentials. The API falls back to `DETERMINISTIC` when the provider is unavailable or its selection fails validation. Unsupported prompts return deterministic topic guidance. [Privacy boundaries](security.md)
+
 ## Citizen accounts
 
 Account mutations require the exact `Origin` of the app, HTTPS outside loopback, and a same-origin `Sec-Fetch-Site` when present. Account POST bodies and profile PATCH use JSON. Refresh and logout can send an empty JSON body. Successful auth returns a 10-minute access token and, where applicable, a rotating `hydrogrid-account-refresh` cookie scoped to `/api/account`.

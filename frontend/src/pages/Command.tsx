@@ -226,7 +226,7 @@ export function CommandPage() {
         <ErrorNotice error={timeline.error} />
       </div>}
     </section>}
-    <Copilot offline={offline} controlRef={copilotControl} />
+    <Copilot offline={offline} controlRef={copilotControl} selectedIncidentId={selected?.id} units={units.data} />
     <Modal open={Boolean(dispatchTarget)} onOpenChange={(open) => { if (!open && !dispatch.isPending) setDispatchTarget(undefined) }}
       title="Confirm exercise dispatch" description={dispatchTarget ? 'Assign ' + dispatchTarget.label + ' to this report?' : 'Confirm the selected assignment.'}>
       <ErrorNotice error={dispatch.error} />

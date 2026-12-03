@@ -1,7 +1,11 @@
 package com.hydrogrid.api;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import java.net.URI;
@@ -9,35 +13,66 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 
 @Component
 class GroqCopilot {
-    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GroqCopilot.class);
+    private static final Logger log = LoggerFactory.getLogger(GroqCopilot.class);
+    private static final URI COMPLETIONS = URI.create("https://api.groq.com/openai/v1/chat/completions");
+    private static final Duration BUDGET = Duration.ofSeconds(5);
+    private static final Duration ATTEMPT_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration COOLDOWN = Duration.ofSeconds(30);
+    private static final Pattern VALID_MODEL = Pattern.compile("[a-zA-Z0-9][a-zA-Z0-9_./-]{0,99}");
     private final ObjectMapper json;
     private final String key;
-    private final String model;
-    private final String fallbackModel;
-    private final java.util.concurrent.ConcurrentHashMap<String, Long> cooldowns = new java.util.concurrent.ConcurrentHashMap<>();
-    private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(4)).build();
-    private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(2);
+    private final List<String> models;
+    private final Transport transport;
+    private final Duration budget;
+    private final Map<String, Long> cooldowns = new ConcurrentHashMap<>();
+    private final Semaphore slots = new Semaphore(2);
 
+    @Autowired
     GroqCopilot(ObjectMapper json, @Value("${GROQ_API_KEY:}") String key,
-                  @Value("${GROQ_MODEL:openai/gpt-oss-120b}") String model,
-                  @Value("${GROQ_FALLBACK_MODEL:}") String fallbackModel) {
+                @Value("${GROQ_MODEL:openai/gpt-oss-120b}") String model,
+                @Value("${GROQ_FALLBACK_MODEL:}") String fallbackModel) {
+        this(json, key, model, fallbackModel, httpTransport(), BUDGET);
+    }
+
+    GroqCopilot(ObjectMapper json, String key, String model, String fallbackModel,
+                Transport transport, Duration budget) {
         this.json = json;
         this.key = key.strip();
         String configured = model.strip();
-        this.model = configured.isBlank() ? "openai/gpt-oss-120b" : configured;
-        this.fallbackModel = fallbackModel.strip();
-        log.info("Groq configuration: keyPresent={}, model={}, fallback={}", !this.key.isBlank(), this.model, this.fallbackModel);
+        this.models = List.of(configured.isBlank() ? "openai/gpt-oss-120b" : configured, fallbackModel.strip())
+                .stream().distinct().filter(name -> VALID_MODEL.matcher(name).matches()).toList();
+        this.transport = transport;
+        this.budget = budget;
     }
 
-    static String requestBody(ObjectMapper json, String prompt, String model) throws com.fasterxml.jackson.core.JsonProcessingException {
-        var body = new java.util.LinkedHashMap<String, Object>();
+    @FunctionalInterface
+    interface Transport {
+        CompletableFuture<HttpResponse<String>> send(HttpRequest request);
+    }
+
+    private static Transport httpTransport() {
+        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
+                .followRedirects(HttpClient.Redirect.NEVER).build();
+        return request -> client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String requestBody(ObjectMapper json, String prompt, String model) throws JsonProcessingException {
+        var body = new LinkedHashMap<String, Object>();
         body.put("model", model);
         body.put("messages", List.of(Map.of("role", "user", "content", prompt)));
         body.put("max_completion_tokens", 2048);
@@ -45,54 +80,50 @@ class GroqCopilot {
         return json.writeValueAsString(body);
     }
 
-    static Optional<String> extractAnswer(ObjectMapper json, String body) throws com.fasterxml.jackson.core.JsonProcessingException {
-        JsonNode choice = json.readTree(body).path("choices").path(0);
+    static Optional<String> extractAnswer(ObjectMapper json, String body) throws JsonProcessingException {
+        if (body == null || body.length() > 32_768) return Optional.empty();
+        JsonNode choices = json.readTree(body).path("choices");
+        if (!choices.isArray() || choices.size() != 1) return Optional.empty();
+        JsonNode choice = choices.path(0);
         if (!"stop".equals(choice.path("finish_reason").asText())) return Optional.empty();
         String answer = choice.path("message").path("content").asText("").strip();
-        return answer.isEmpty() || answer.length() > 2000 ? Optional.empty() : Optional.of(answer);
+        return "A".equals(answer) || "B".equals(answer) ? Optional.of(answer) : Optional.empty();
     }
 
-    Optional<Advisory> selectReview(Object aggregate) {
-        if (key.isBlank()) {
-            log.warn("Groq advisory fallback: API key missing");
-            return Optional.empty();
-        }
-        if (!model.matches("[a-zA-Z0-9][a-zA-Z0-9_./-]{0,99}")) {
-            log.warn("Groq advisory fallback: invalid model configuration");
-            return Optional.empty();
-        }
-        if (!slots.tryAcquire()) {
-            log.warn("Groq advisory fallback: concurrency limit reached");
-            return Optional.empty();
-        }
+    Optional<Advisory> selectReview(String topic, List<String> options) {
+        if (key.isBlank() || models.isEmpty() || options.size() != 2) return Optional.empty();
+        if (!slots.tryAcquire()) return Optional.empty();
         try {
-            String prompt = "Choose the more relevant review suggestion for this synthetic flood exercise snapshot. "
-                    + "Return exactly A or B, no explanation. Do not generate new recommendations. Data: "
-                    + json.writeValueAsString(aggregate);
-            long deadline = System.nanoTime() + Duration.ofSeconds(42).toNanos();
-            for (String selected : new java.util.LinkedHashSet<>(List.of(model, fallbackModel))) {
-                if (!selected.matches("[a-zA-Z0-9][a-zA-Z0-9_./-]{0,99}")) continue;
-                if (cooldowns.getOrDefault(selected, 0L) > System.currentTimeMillis()) continue;
-                for (int attempt = 0; attempt < 2; attempt++) {
-                    long remaining = deadline - System.nanoTime();
-                    if (remaining < Duration.ofSeconds(2).toNanos()) return Optional.empty();
-                    var result = generate(selected, prompt, Duration.ofNanos(Math.min(remaining, Duration.ofSeconds(15).toNanos())));
+            long deadline = System.nanoTime() + budget.toNanos();
+            String prompt = "Choose the more relevant of two approved review suggestions for the stated topic. "
+                    + "Return exactly A or B. "
+                    + json.writeValueAsString(Map.of("topic", topic, "A", options.getFirst(), "B", options.getLast()));
+            long now = System.nanoTime();
+            var availableModels = models.stream().filter(name -> {
+                Long until = cooldowns.get(name);
+                return until == null || now - until >= 0;
+            }).toList();
+            int attemptsPerModel = availableModels.size() == 1 ? 2 : 1;
+            for (String selected : availableModels) {
+                for (int attempt = 1; attempt <= attemptsPerModel; attempt++) {
+                    if (deadline - System.nanoTime() <= 0) return Optional.empty();
+                    var result = generate(selected, prompt, deadline);
                     if (result.answer().isPresent()) return result.answer();
                     if (result.status() == 401 || result.status() == 403 || result.status() == 400) return Optional.empty();
                     if (!retryable(result.status())) break;
-                    if (attempt == 0) Thread.sleep(250 + java.util.concurrent.ThreadLocalRandom.current().nextInt(250));
-                    else {
-                        cooldowns.put(selected, System.currentTimeMillis() + 30_000);
-                        log.warn("Groq circuit open: model={}, cooldownSeconds=30", selected);
+                    if (attempt == attemptsPerModel || deadline - System.nanoTime() <= Duration.ofMillis(150).toNanos()) {
+                        cooldowns.put(selected, System.nanoTime() + COOLDOWN.toNanos());
+                        break;
                     }
+                    Thread.sleep(150);
                 }
             }
             return Optional.empty();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return Optional.empty();
-        } catch (Exception ex) {
-            log.warn("Groq advisory fallback: {}", ex.getClass().getSimpleName());
+        } catch (JsonProcessingException ex) {
+            log.warn("Groq review request could not be encoded");
             return Optional.empty();
         } finally {
             slots.release();
@@ -106,30 +137,32 @@ class GroqCopilot {
     record Advisory(String model, String text) {}
     private record Attempt(int status, Optional<Advisory> answer) {}
 
-    private Attempt generate(String selected, String prompt, Duration timeout) throws Exception {
+    private Attempt generate(String selected, String prompt, long deadline) throws JsonProcessingException, InterruptedException {
         long started = System.nanoTime();
+        var request = HttpRequest.newBuilder(COMPLETIONS)
+                .timeout(Duration.ofNanos(Math.max(1, Math.min(deadline - started, ATTEMPT_TIMEOUT.toNanos()))))
+                .header("Authorization", "Bearer " + key)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(requestBody(json, prompt, selected))).build();
+        if (deadline - System.nanoTime() <= 0) return new Attempt(503, Optional.empty());
+        var pending = transport.send(request);
         try {
-            String body = requestBody(json, prompt, selected);
-            var request = HttpRequest.newBuilder(URI.create("https://api.groq.com/openai/v1/chat/completions"))
-                    .timeout(timeout)
-                    .header("Authorization", "Bearer " + key)
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body)).build();
-            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            long remaining = Math.min(deadline - System.nanoTime(), ATTEMPT_TIMEOUT.toNanos());
+            if (remaining <= 0) throw new TimeoutException();
+            var response = pending.get(remaining, TimeUnit.NANOSECONDS);
             if (response.statusCode() != 200) {
-                log.warn("Groq advisory fallback: model={}, HTTP {}, latencyMs={}", selected, response.statusCode(), (System.nanoTime() - started) / 1_000_000);
+                log.debug("Groq review returned HTTP {}, latencyMs={}", response.statusCode(), (System.nanoTime() - started) / 1_000_000);
                 return new Attempt(response.statusCode(), Optional.empty());
             }
-            var answer = extractAnswer(json, response.body());
-            if (answer.isEmpty()) {
-                log.warn("Groq advisory fallback: incomplete or invalid response");
-                return new Attempt(200, Optional.empty());
-            }
-            log.info("Groq advisory generated: model={}, latencyMs={}", selected, (System.nanoTime() - started) / 1_000_000);
-            return new Attempt(200, Optional.of(new Advisory(selected, answer.get())));
-        } catch (java.io.IOException ex) {
-            log.warn("Groq transport failure: model={}, type={}", selected, ex.getClass().getSimpleName());
+            return new Attempt(200, extractAnswer(json, response.body()).map(answer -> new Advisory(selected, answer)));
+        } catch (TimeoutException | ExecutionException | CancellationException ex) {
+            pending.cancel(true);
             return new Attempt(503, Optional.empty());
+        } catch (JsonProcessingException ex) {
+            return new Attempt(200, Optional.empty());
+        } catch (InterruptedException ex) {
+            pending.cancel(true);
+            throw ex;
         }
     }
 }

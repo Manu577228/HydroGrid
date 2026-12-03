@@ -244,5 +244,6 @@ public final class HydroEngine {
 
     public record Simulation(ScenarioInput scenario, SimulationSummary summary, Metrics baseline, Metrics hydroGrid,
                              List<SimIncident> incidents, List<SimUnit> units, List<Dispatch> baselineDispatches,
-                             List<Dispatch> hydroGridDispatches) {}
+                             List<Dispatch> hydroGridDispatches, Metrics hydroGrid3,
+                             List<Dispatch> hydroGrid3Dispatches) {}
 }

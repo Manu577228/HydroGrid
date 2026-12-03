@@ -75,6 +75,10 @@ HYDROGRID_PORT=8088 docker compose -p hydrogrid-audit down
 
 Keep production configuration in the platform secret store. Use `HYDROGRID_DB_PASSWORD` to select a local Compose database password before first initialization, and a stable `HYDROGRID_JWT_SECRET` of at least 32 UTF-8 bytes only when local signing must survive a restart. See [deployment configuration](deployment.md) and [private operations setup](operations.md).
 
+## Local observability
+
+Use the [monitoring Compose overlay](monitoring.md) to collect application metrics and traces and open the HydroGrid Grafana dashboards.
+
 ## Troubleshooting
 
 | Symptom | Check |

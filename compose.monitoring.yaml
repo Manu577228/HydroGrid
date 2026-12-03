@@ -1,0 +1,55 @@
+services:
+  app:
+    environment:
+      HYDROGRID_ACTUATOR_EXPOSURE: health,prometheus
+      HYDROGRID_MONITORING_TOKEN: ${HYDROGRID_MONITORING_TOKEN:?Set HYDROGRID_MONITORING_TOKEN}
+      MANAGEMENT_SERVER_PORT: "9091"
+      MANAGEMENT_OTLP_TRACING_EXPORT_ENABLED: "true"
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+
+  prometheus:
+    image: prom/prometheus:v3.13.3
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:${HYDROGRID_PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    secrets:
+      - hydrogrid_monitoring_token
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/hydrogrid_grafana_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    ports:
+      - "127.0.0.1:${HYDROGRID_GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    secrets:
+      - hydrogrid_grafana_password
+
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:${HYDROGRID_JAEGER_PORT:-16686}:16686"
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+secrets:
+  hydrogrid_monitoring_token:
+    environment: HYDROGRID_MONITORING_TOKEN
+  hydrogrid_grafana_password:
+    environment: HYDROGRID_GRAFANA_PASSWORD

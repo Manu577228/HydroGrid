@@ -1,9 +1,6 @@
 # HydroGrid 3.0 engineering roadmap
 
-Active branch `codex/hydrogrid-3-roadmap`, based on `main` at
-`e49639cb96ad4d568fb51f65abb594b5fb00fe92`. Local verification uses
-isolated synthetic exercise sessions. Field and agency fixture data are
-disposable and separate from production.
+Current integrated baseline: `41200c7` (PR #56, CI #322 passed). Local verification uses isolated synthetic exercise sessions. Field and agency fixture data are disposable and separate from production. See [3.0 release evidence](docs/3.0-release-evidence.md) for measured results and limitations.
 
 ## Phase status
 
@@ -11,12 +8,12 @@ disposable and separate from production.
 | --- | --- | --- |
 | 0. Repository reconciliation | Verified | Both UI branches are ancestors of `main`. The frontend build, 40 backend tests, 17 Linux Chromium tests, and combined release health passed at baseline. |
 | 1. UI and workflows | Verified | The combined image passed 24 browser tests and 160 Chromium/axe scans at 320–1920 px across both themes. Desktop, tablet and handset screenshots informed field layout corrections. |
-| 2. Copilot | Verified with local fallback | Scoped incident references, follow-up and allocation explanations are wired end to end. Maven passed 45 tests and four combined-image Copilot checks passed. Groq transport behavior used test doubles. |
-| 3. Observability | In progress | Actuator, request logging, OTel, HTTP histograms, and exercise metrics are implemented. Local scrape, tracing, and dashboards are under verification. |
-| 4. Distributed systems | Pending | Replace process-local event delivery with durable, scoped invalidation. Verify multiple instances, concurrency and recovery before tuning. |
-| 5. Performance | Pending | Run an isolated load profile for the exercise flows and record measured throughput, latency, errors and failure recovery. |
+| 2. Copilot | Verified within test scope | Global fleet coverage, scoped references and follow-ups are integrated; main CI #315 passed. Global fleet calculations remain local and read-only. |
+| 3. Observability | Local stack verified | Prometheus, Grafana and Jaeger started locally. Management access checks pass; dashboard screenshots and end-to-end trace evidence remain pending. |
+| 4. Distributed systems | Verified within test scope | PostgreSQL outbox, independent receipts, rollback/retry and two-container SIGKILL recovery passed. REST reconciliation remains authoritative; database failover is not tested. |
+| 5. Performance | Verified within test scope | 76,209 local HTTP requests, zero observed failures; 100 VUs reached 219.64 requests/s at 28.17 ms p95. Read-only synthetic workload, not production capacity. |
 | 6. Security and quality | Pending | Review authorization, browser storage, dependency advisories, concurrency, inputs and AI payloads. Add focused regression coverage. |
-| 7. Showcase | Pending | Update setup, diagrams, API and data documentation, benchmark evidence, screenshots and case study to match this branch. |
+| 7. Showcase | In progress | Release evidence and recovery procedure merged in PR #56. Final documentation, screenshots and authorized deployment verification remain. |
 
 ## Repository reconciliation
 

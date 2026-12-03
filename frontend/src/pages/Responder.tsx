@@ -77,7 +77,7 @@ export function ResponderPage() {
   const missionQueue = queue.filter((action) => (action.payload as { incidentId: string }).incidentId === selected?.id)
   const pending = missionQueue.filter((action) => action.status === 'pending')
   const failed = missionQueue.slice().reverse().find((action) => action.status === 'failed')
-  const shownStatus = pending.length ? (pending[pending.length - 1].payload as { status: IncidentStatus }).status : selected?.status
+  const shownStatus = !multi && pending.length ? (pending[pending.length - 1].payload as { status: IncidentStatus }).status : selected?.status
   const next = shownStatus ? nextStatus[shownStatus] : undefined
   const currentStage = milestones.findIndex(({ status }) => status === shownStatus)
 
@@ -91,12 +91,12 @@ export function ResponderPage() {
   }
 
   async function updateUnit(unitId: string, status: IncidentStatus) {
-    if (!selected || offline || saving) return
+    if (!selected || saving) return
     setSaving(true)
     setError(undefined)
     try {
-      await api.unitStatus(selected.id, unitId, crypto.randomUUID(), status)
-      await Promise.all([assignments.refetch(), queryClient.invalidateQueries({ queryKey: ['incidents'] }), queryClient.invalidateQueries({ queryKey: ['units'] })])
+      await queueMission(selected.id, status, unitId)
+      if (!offline) await queryClient.invalidateQueries({ queryKey: ['unit-assignments', selected.id] })
     } catch (problem) { setError(problem) }
     finally { setSaving(false) }
   }
@@ -131,13 +131,13 @@ export function ResponderPage() {
         </div>
         {multi && <section aria-label="Fleet assignments">
           <h3>Individual rescue units</h3>
-          {offline && <p>Connect to update fleet missions. Offline fleet updates are not supported yet.</p>}
+          {offline && <p>Fleet updates are queued on this device and synchronized when connected. Previously loaded assignments are required.</p>}
           <ErrorNotice error={assignments.error} />
           {!offline && assignments.isPending && <Loading label="Loading fleet assignments" />}
           {assignments.data?.map(a => <div key={a.unitId} className="mission-row">
             <div><button type="button" aria-pressed={assignment?.unitId === a.unitId} onClick={() => setSelectedUnitId(a.unitId)}>{units.data?.find(u => u.id === a.unitId)?.name ?? a.unitId}</button>
               <small>{a.allocatedPeople} people · {statusLabels[a.status]}</small></div>
-            {nextStatus[a.status] && <Button disabled={offline || saving} onClick={() => void updateUnit(a.unitId, nextStatus[a.status]!)}>{nextLabels[a.status]}</Button>}
+            {nextStatus[a.status] && <Button disabled={saving || missionQueue.some(action => action.status !== 'sent' && (action.payload as { unitId?: string }).unitId === a.unitId)} onClick={() => void updateUnit(a.unitId, nextStatus[a.status]!)}>{nextLabels[a.status]}</Button>}
           </div>)}
         </section>}
         <div className="mission-progress" role="group" aria-label="Mission milestones">

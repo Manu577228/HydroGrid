@@ -64,8 +64,10 @@ export function synchronize() {
       try {
         setSending(action.clientId)
         await database.actions.update(action.clientId, { attempts: (action.attempts ?? 0) + 1 })
+        const mission = action.payload as { incidentId: string; status: IncidentStatus; unitId?: string }
         const result = action.kind === 'report'
           ? await api.report(action.payload as IncidentInput)
+          : mission.unitId ? await api.unitStatus(mission.incidentId, mission.unitId, action.clientId, mission.status)
           : await api.status(
             (action.payload as { incidentId: string }).incidentId,
             action.clientId,
@@ -113,13 +115,13 @@ export async function queueReport(input: Omit<IncidentInput, 'clientId'>, localN
   return clientId
 }
 
-export async function queueMission(incidentId: string, status: IncidentStatus) {
+export async function queueMission(incidentId: string, status: IncidentStatus, unitId?: string) {
   const clientId = uuid()
   await database.actions.add({
     clientId,
     session: getSession(),
     kind: 'mission',
-    payload: { incidentId, status },
+    payload: { incidentId, status, ...(unitId ? { unitId } : {}) },
     createdAt: Date.now(),
     status: 'pending',
   })

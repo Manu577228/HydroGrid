@@ -6,14 +6,19 @@ import java.util.function.BiFunction;
 
 /**
  * Bounded read-only batch heuristic. Preserve supplied priority order;
- * compare the ordinary greedy plan with alternatives excluding one of
- * its units. Prefer alternatives that allow more subsequent incidents
- * to be fully covered without delaying the current incident.
+ * use a bounded beam across feasible alternatives, preferring critical
+ * coverage, total coverage, then lower summed last-arrival times.
+ * Never delay a critical incident relative to its fastest plan; allow
+ * up to two minutes of slack for other incidents in this experiment.
  * This is not a globally optimal solver or a reservation.
  */
 public final class FleetBatchPlanner {
+    private static final int BEAM_WIDTH = 8;
+    private static final int LOOKAHEAD = 8;
     private final MultiUnitOptimizer optimizer;
+    private final HydroEngine engine;
     public FleetBatchPlanner(HydroEngine engine) {
+        this.engine = Objects.requireNonNull(engine);
         optimizer = new MultiUnitOptimizer(engine);
     }
     public record Request(String id, String node, IncidentInput incident) {}
@@ -40,38 +45,55 @@ public final class FleetBatchPlanner {
             var request = requests.get(i);
             var initial = optimizer.plan(request.node(), request.incident(), available, routes);
             if (!initial.feasible()) continue;
-            var best = initial;
-            // Bound lookahead to the next eight priority-ordered incidents.
-            var later = requests.subList(i + 1, Math.min(requests.size(), i + 9));
-            int bestCoverage = coverage(later, remaining(available, initial), routes);
-            for (var allocation : initial.allocations()) {
-                var subset = available.stream().filter(u -> !u.id().equals(allocation.unitId())).toList();
-                var candidate = optimizer.plan(request.node(), request.incident(), subset, routes);
-                if (!candidate.feasible() || arrival(candidate) > arrival(initial)
-                        || candidate.allocations().size() > initial.allocations().size()) continue;
-                int score = coverage(later, remaining(available, candidate), routes);
-                if (score > bestCoverage) {
-                    best = candidate;
-                    bestCoverage = score;
-                }
-            }
+            var best = select(requests.subList(i, Math.min(requests.size(), i + LOOKAHEAD + 1)),
+                    available, routes);
             assignments.add(new Assignment(request.id(), best));
             available = remaining(available, best);
         }
         return List.copyOf(assignments);
     }
 
-    private int coverage(List<Request> later, ArrayList<UnitInput> available,
-                         BiFunction<String, String, Route> routes) {
-        int count = 0;
-        for (var request : later) {
-            var plan = optimizer.plan(request.node(), request.incident(), available, routes);
-            if (plan.feasible()) {
-                count++;
-                available = remaining(available, plan);
+    private record State(ArrayList<UnitInput> available, MultiUnitOptimizer.Plan first,
+                         int critical, int covered, double arrivalSum) {}
+
+    private MultiUnitOptimizer.Plan select(List<Request> window, ArrayList<UnitInput> units,
+                                           BiFunction<String, String, Route> routes) {
+        var beam = List.of(new State(units, null, 0, 0, 0));
+        var ranking = Comparator.comparingInt(State::critical).reversed()
+                .thenComparing(Comparator.comparingInt(State::covered).reversed())
+                .thenComparingDouble(State::arrivalSum);
+        for (var request : window) {
+            var next = new ArrayList<State>();
+            boolean critical = "CRITICAL".equals(engine.triage(request.incident()).severity());
+            for (var state : beam) {
+                var initial = optimizer.plan(request.node(), request.incident(), state.available(), routes);
+                if (!initial.feasible()) {
+                    next.add(state);
+                    continue;
+                }
+                var candidates = new LinkedHashSet<MultiUnitOptimizer.Plan>();
+                candidates.add(initial);
+                for (var allocation : initial.allocations()) {
+                    var subset = state.available().stream()
+                            .filter(u -> !u.id().equals(allocation.unitId())).toList();
+                    var candidate = optimizer.plan(request.node(), request.incident(), subset, routes);
+                    if (candidate.feasible()
+                            && arrival(candidate) <= arrival(initial) + (critical ? 0 : 2)
+                            && candidate.allocations().size() <= initial.allocations().size())
+                        candidates.add(candidate);
+                }
+                for (var candidate : candidates) {
+                    next.add(new State(remaining(state.available(), candidate),
+                            state.first() == null ? candidate : state.first(),
+                            state.critical() + (critical ? 1 : 0), state.covered() + 1,
+                            state.arrivalSum() + arrival(candidate)));
+                }
             }
+            // Stable sorting preserves deterministic candidate generation order on ties.
+            next.sort(ranking);
+            beam = List.copyOf(next.subList(0, Math.min(BEAM_WIDTH, next.size())));
         }
-        return count;
+        return beam.getFirst().first();
     }
 
     private static ArrayList<UnitInput> remaining(List<UnitInput> units, MultiUnitOptimizer.Plan plan) {

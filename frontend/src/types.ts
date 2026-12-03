@@ -114,6 +114,8 @@ export type Simulation = {
   units: SimulationUnit[]
   baselineDispatches: SimulationDispatch[]
   hydroGridDispatches: SimulationDispatch[]
+  hydroGrid3?: SimulationMetrics
+  hydroGrid3Dispatches?: SimulationDispatch[]
 }
 export type QueueRecord = {
   localNote?: string

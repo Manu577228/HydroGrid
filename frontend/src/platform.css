@@ -415,3 +415,11 @@
 @keyframes platform-skeleton { to { background-position: -200% 0; } }
 @media(max-width: 1160px) { .platform-current-role { display: none; } }
 :root[data-theme] .toggle-row { color: var(--accent); }
+
+/* Mobile navigation keeps theme and sign-out controls reachable on narrow screens. */
+.platform-drawer-preferences, .platform-drawer-account { display: grid; gap: 8px; padding: 12px 5px; border-top: 1px solid var(--line); }
+.platform-drawer-preferences > strong, .platform-drawer-account > strong { font-size: .74rem; color: var(--muted); }
+.platform-drawer-theme { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.platform-drawer-choice { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 42px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface-raised); font-size: .73rem; cursor: pointer; }
+.platform-drawer-choice[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); }
+.platform-drawer-account .platform-nav-link { width: 100%; font: inherit; text-align: left; cursor: pointer; }

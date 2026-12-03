@@ -24,10 +24,12 @@ class GeminiCopilot {
     private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(2);
 
     GeminiCopilot(ObjectMapper json, @Value("${GEMINI_API_KEY:}") String key,
-                  @Value("${GEMINI_MODEL:}") String model) {
+                  @Value("${GEMINI_MODEL:gemini-2.5-flash}") String model) {
         this.json = json;
         this.key = key;
-        this.model = model.strip();
+        String configured = model.strip();
+        if (configured.startsWith("models/")) configured = configured.substring(7);
+        this.model = configured.isBlank() ? "gemini-2.5-flash" : configured;
         log.info("Gemini configuration: keyPresent={}, modelValid={}", !key.isBlank(), this.model.matches("[a-zA-Z0-9_-]{1,100}"));
     }
 

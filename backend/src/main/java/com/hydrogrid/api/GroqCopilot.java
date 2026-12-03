@@ -52,7 +52,7 @@ class GroqCopilot {
         return answer.isEmpty() || answer.length() > 2000 ? Optional.empty() : Optional.of(answer);
     }
 
-    Optional<Advisory> summarize(Object aggregate) {
+    Optional<Advisory> selectReview(Object aggregate) {
         if (key.isBlank()) {
             log.warn("Groq advisory fallback: API key missing");
             return Optional.empty();
@@ -66,9 +66,8 @@ class GroqCopilot {
             return Optional.empty();
         }
         try {
-            String prompt = "Give one or two concise operational review suggestions for this synthetic flood exercise, at most 70 words. "
-                    + "Use only supplied facts. Do not invent routes, capacity or incident details. "
-                    + "Do not repeat the supplied counts. Do not issue dispatch orders. Do not repeat the human review disclaimer; the application adds it. Data: "
+            String prompt = "Choose the more relevant review suggestion for this synthetic flood exercise snapshot. "
+                    + "Return exactly A or B, no explanation. Do not generate new recommendations. Data: "
                     + json.writeValueAsString(aggregate);
             long deadline = System.nanoTime() + Duration.ofSeconds(42).toNanos();
             for (String selected : new java.util.LinkedHashSet<>(List.of(model, fallbackModel))) {

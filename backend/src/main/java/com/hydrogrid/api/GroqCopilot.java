@@ -66,9 +66,9 @@ class GroqCopilot {
             return Optional.empty();
         }
         try {
-            String prompt = "Summarize this synthetic flood exercise snapshot in at most 120 words. "
+            String prompt = "Give one or two concise operational review suggestions for this synthetic flood exercise, at most 70 words. "
                     + "Use only supplied facts. Do not invent routes, capacity or incident details. "
-                    + "Do not issue dispatch orders. State that human review is required. Data: "
+                    + "Do not repeat the supplied counts. Do not issue dispatch orders. Do not repeat the human review disclaimer; the application adds it. Data: "
                     + json.writeValueAsString(aggregate);
             long deadline = System.nanoTime() + Duration.ofSeconds(42).toNanos();
             for (String selected : new java.util.LinkedHashSet<>(List.of(model, fallbackModel))) {

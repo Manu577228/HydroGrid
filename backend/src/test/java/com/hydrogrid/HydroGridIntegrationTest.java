@@ -110,8 +110,54 @@ class HydroGridIntegrationTest {
     @Autowired
     MeterRegistry metrics;
 
+    @Autowired
+    org.springframework.jdbc.core.simple.JdbcClient jdbc;
+
+    @Autowired
+    org.springframework.transaction.PlatformTransactionManager transactions;
+
+    @Autowired
+    com.hydrogrid.config.LiveUpdates liveUpdates;
+
     @LocalServerPort
     int port;
+
+    @Test
+    void outboxRollsBackAndDeliversIndependentlyToEachReplica() {
+        UUID session = UUID.randomUUID();
+        token(session, "COORDINATOR");
+        UUID entity = UUID.randomUUID();
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+        tx.executeWithoutResult(status -> {
+            liveUpdates.publish(session, "QA_ROLLBACK", entity);
+            status.setRollbackOnly();
+        });
+        assertThat(jdbc.sql("SELECT count(*) FROM realtime_outbox WHERE entity_id = :entity")
+                .param("entity", entity).query(Long.class).single()).isZero();
+
+        var brokerA = org.mockito.Mockito.mock(org.springframework.messaging.simp.SimpMessagingTemplate.class);
+        var brokerB = org.mockito.Mockito.mock(org.springframework.messaging.simp.SimpMessagingTemplate.class);
+        var registry = org.mockito.Mockito.mock(SimpUserRegistry.class);
+        org.mockito.Mockito.when(registry.getUserCount()).thenReturn(1);
+        var a = new com.hydrogrid.config.LiveUpdates(jdbc, brokerA, registry, "qa-" + UUID.randomUUID());
+        var b = new com.hydrogrid.config.LiveUpdates(jdbc, brokerB, registry, "qa-" + UUID.randomUUID());
+        tx.executeWithoutResult(status -> liveUpdates.publish(session, "QA_COMMIT", entity));
+        var event = jdbc.sql("SELECT id FROM realtime_outbox WHERE entity_id = :entity")
+                .param("entity", entity).query(UUID.class).single();
+        var update = new com.hydrogrid.api.Models.Update(event, "QA_COMMIT", entity);
+        String topic = "/topic/updates/" + session;
+        // Drain any earlier fixture events as well as the event under test.
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
+            a.relay();
+            b.relay();
+            org.mockito.Mockito.verify(brokerA).convertAndSend(topic, update);
+            org.mockito.Mockito.verify(brokerB).convertAndSend(topic, update);
+        });
+        a.relay();
+        b.relay();
+        org.mockito.Mockito.verify(brokerA, org.mockito.Mockito.times(1)).convertAndSend(topic, update);
+        org.mockito.Mockito.verify(brokerB, org.mockito.Mockito.times(1)).convertAndSend(topic, update);
+    }
 
     @Test
     void healthRemainsPublicAndMetricsRequireDedicatedAuthorization() {

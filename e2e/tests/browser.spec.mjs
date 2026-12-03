@@ -126,14 +126,19 @@ test('the mobile navigation reaches HydroGrid’s exercise and public pages', as
   }
 });
 
-test('the simulation UI shows measured outcomes and replays both policies', async ({ page }) => {
+test('the simulation UI shows measured outcomes and replays all three policies', async ({ page }) => {
   await page.goto('/#/simulation');
   await page.getByRole('button', { name: 'Run simulation' }).click();
   const comparison = page.getByRole('region', { name: 'Dispatch strategy comparison' });
   await expect(comparison.getByRole('columnheader', { name: 'FIFO' })).toBeVisible();
-  await expect(comparison.getByRole('columnheader', { name: 'HydroGrid' })).toBeVisible();
+  await expect(comparison.getByRole('columnheader', { name: 'HydroGrid 2.0', exact: true })).toBeVisible();
+  await expect(comparison.getByRole('columnheader', { name: 'HydroGrid 3.0', exact: true })).toBeVisible();
   await expect(comparison.getByRole('row', { name: /Critical incidents served/ })).toContainText('14 / 14');
-  await page.getByRole('combobox', { name: 'Playback strategy' }).selectOption('baseline');
+  const strategy = page.getByRole('combobox', { name: 'Playback strategy' });
+  for (const value of ['hydroGrid3', 'hydroGrid', 'baseline']) {
+    await strategy.selectOption(value);
+    await expect(strategy).toHaveValue(value);
+  }
   await page.getByRole('button', { name: 'Play scenario' }).click();
   await expect(page.getByRole('button', { name: 'Pause playback' })).toBeVisible();
   await expect.poll(async () => Number(await page.getByRole('slider', { name: /Playback minute/ }).inputValue()))

@@ -79,13 +79,12 @@ function Navigation({ close }: { close?: () => void }) {
 function ThemeSwitch({ preference, selectTheme }: ReturnType<typeof useTheme>) {
   const Icon = themeChoices.find((choice) => choice.value === preference)?.icon ?? Monitor
   return <details className="platform-menu"
-    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
     onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
     <summary className="platform-icon-button" aria-label="Theme" title="Theme"><Icon size={17} aria-hidden="true" /></summary>
     <div className="platform-flyout">
       <strong>Appearance</strong>
       {themeChoices.map(({ icon: Choice, label, value }) => <button type="button" className="platform-menu-item" key={value} aria-pressed={preference === value}
-        onClick={(event) => { selectTheme(value); event.currentTarget.closest('details')?.querySelector('summary')?.focus(); closeFlyout(event) }}>
+        onClick={(event) => { selectTheme(value); closeFlyout(event) }}>
         <Choice size={16} aria-hidden="true" /> {label}{preference === value && <span className="platform-selected-dot" aria-hidden="true" />}
       </button>)}
     </div>
@@ -94,7 +93,6 @@ function ThemeSwitch({ preference, selectTheme }: ReturnType<typeof useTheme>) {
 
 function WorkspaceSwitch() {
   return <details className="platform-menu platform-workspace"
-    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
     onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
     <summary>
       <div className="platform-workspace-mark"><MapPinned size={17} aria-hidden="true" /></div>
@@ -118,7 +116,6 @@ function AccountMenu({ exercise }: { exercise: boolean }) {
   const [notice, setNotice] = useState('')
   const signedIn = account.status === 'signedIn'
   return <details className="platform-menu platform-account"
-    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
     onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
     <summary className="platform-icon-button" aria-label="Account menu" title="Account menu">
       {signedIn && account.profile?.displayName ? <span className="platform-account-initial">{account.profile.displayName[0].toUpperCase()}</span> : <UserRound size={17} aria-hidden="true" />}
@@ -149,7 +146,6 @@ function NetworkIndicator({ pending }: { pending: number }) {
   const Icon = offline ? WifiOff : Wifi
   const label = offline ? 'Offline' : live ? 'Live updates' : 'Connecting'
   return <details className="platform-menu platform-network"
-    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
     onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
     <summary className={cn('platform-network-trigger', offline && 'platform-network-offline')} aria-label={label + ', connection and sync'} title={label}>
       <Icon size={15} aria-hidden="true" /><span>{label}</span>{pending > 0 && <small>{pending}</small>}
@@ -165,12 +161,14 @@ function NetworkIndicator({ pending }: { pending: number }) {
 
 export function Shell({ children }: PropsWithChildren) {
   const location = useLocation()
-  const { status } = useAccount()
+  const account = useAccount()
+  const { status } = account
+  const navigate = useNavigate()
   const [drawerPath, setDrawerPath] = useState<string>()
   const mobileOpen = drawerPath === location.pathname
   const setMobileOpen = (open: boolean) => setDrawerPath(open ? location.pathname : undefined)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const [compact, setCompact] = useState(() => localStorage.getItem('hydrogrid-sidebar') === 'compact')
+  const [compact, setCompact] = useState(() => { try { return localStorage.getItem('hydrogrid-sidebar') === 'compact' } catch { return false } })
   const [focus, setFocus] = useState(false)
   const focusTrigger = useRef<HTMLButtonElement>(null)
   const theme = useTheme()
@@ -185,6 +183,20 @@ export function Shell({ children }: PropsWithChildren) {
   const commandView = location.pathname === '/command'
   const role = location.pathname === '/sos' ? 'Citizen'
     : location.pathname === '/responder' ? 'Responder' : location.pathname === '/shelters' ? 'Shelter manager' : 'Coordinator'
+
+  useEffect(() => {
+    // Safari does not reliably focus tapped buttons. Close menus only on an
+    // actual outside pointer interaction, never on a focus transition.
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return
+      const target = event.target
+      document.querySelectorAll<HTMLDetailsElement>('details.platform-menu[open]').forEach(menu => {
+        if (!menu.contains(target)) menu.open = false
+      })
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [])
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -245,8 +257,28 @@ export function Shell({ children }: PropsWithChildren) {
             <Dialog.Close asChild><Button variant="ghost" size="icon" aria-label="Close navigation"><X size={19} /></Button></Dialog.Close>
           </div>
           <Navigation close={() => setMobileOpen(false)} />
-          {status === 'signedIn' ? <Link className="platform-nav-link" to="/profile"><Settings size={16} /> Account settings</Link> :
-            <Link className="platform-nav-link" to="/login"><UserRound size={16} /> Sign in</Link>}
+          <div className="platform-drawer-preferences">
+            <strong>Appearance</strong>
+            <div className="platform-drawer-theme" role="group" aria-label="Appearance">
+              {themeChoices.map(({ icon: Icon, label, value }) => <button key={value} type="button"
+                aria-pressed={theme.preference === value} className="platform-drawer-choice"
+                onClick={() => theme.selectTheme(value)}><Icon size={16} aria-hidden="true" /> {label}</button>)}
+            </div>
+          </div>
+          <div className="platform-drawer-account">
+            <strong>Account</strong>
+            {status === 'signedIn' ? <>
+              <Link className="platform-nav-link" to="/profile" onClick={() => setMobileOpen(false)}><Settings size={16} /> Account settings</Link>
+              <button type="button" className="platform-nav-link" onClick={() => {
+                setMobileOpen(false)
+                navigate('/', { replace: true })
+                void account.signOut().catch(() => {
+                  // Local access is already removed; server revocation may need a retry.
+                  window.alert('Signed out on this device, but the server could not confirm logout. Reconnect and sign out again.')
+                })
+              }}><LogOut size={16} /> Sign out</button>
+            </> : <Link className="platform-nav-link" to="/login" onClick={() => setMobileOpen(false)}><UserRound size={16} /> Sign in</Link>}
+          </div>
       </Dialog.Content>
     </Dialog.Portal>
     <div className="platform-main">
@@ -286,6 +318,16 @@ export function Shell({ children }: PropsWithChildren) {
           </div>
         </>}
       </header>
+      <div className="platform-mobile-actions" style={{ padding: '8px 12px', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" className="button button-sm" onClick={() => theme.selectTheme(theme.preference === 'light' ? 'dark' : 'light')}>{theme.preference === 'light' ? 'Dark mode' : 'Light mode'}</button>
+        {status === 'signedIn' && <>
+          <Link className="button button-sm" to="/profile">Account settings</Link>
+          <button type="button" className="button button-sm" onClick={() => {
+            void account.signOut().catch(() => window.alert('Server sign-out failed. Please reconnect and try again.'))
+            navigate('/', { replace: true })
+          }}>Sign out</button>
+        </>}
+      </div>
       <main id="main" tabIndex={-1} className={cn('page', home && 'platform-landing')}>{children}</main>
     </div>
     <Suspense fallback={null}>{paletteOpen && <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} pages={searchPages} exercise={!publicView} />}</Suspense>

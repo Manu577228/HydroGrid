@@ -47,11 +47,11 @@ class CopilotController {
     record Explanation(UUID incidentId, String severity, int score, int people, boolean feasible,
                        List<Allocation> allocations, String advisory) {}
 
-    record Summary(String mode, Briefing briefing, String narrative) {}
+    record Summary(String mode, Briefing briefing, String narrative, String model) {}
 
     record ChatRequest(@jakarta.validation.constraints.NotBlank
                        @jakarta.validation.constraints.Size(max = 300) String question) {}
-    record ChatReply(String mode, Instant generatedAt, String answer) {}
+    record ChatReply(String mode, Instant generatedAt, String answer, String model) {}
 
     @PostMapping("/chat")
     public ChatReply chat(@AuthenticationPrincipal Jwt jwt,
@@ -83,12 +83,12 @@ class CopilotController {
                     + "; critical unassigned: " + b.criticalUnassigned() + ". Review the priority queue.";
         } else {
             return new ChatReply("DETERMINISTIC", b.generatedAt(),
-                    "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.");
+                    "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.", null);
         }
         var narrative = gemini.summarize(java.util.Map.of("topic", topic, "facts", facts));
         return new ChatReply(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b.generatedAt(),
-                answer + (narrative.isPresent() ? "\n\nAI commentary (verify against the snapshot): " + narrative.get() : "")
-                        + "\nHuman review required. Exercise only.");
+                answer + (narrative.isPresent() ? "\n\nAI commentary (verify against the snapshot): " + narrative.get().text() : "")
+                        + "\nHuman review required. Exercise only.", narrative.map(GeminiCopilot.Advisory::model).orElse(null));
     }
 
     @GetMapping("/summary")
@@ -104,7 +104,7 @@ class CopilotController {
                 "blockedRoads", b.blockedRoads());
         var narrative = gemini.summarize(aggregate);
         return new Summary(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b,
-                narrative.orElse(b.advisory()));
+                narrative.map(GeminiCopilot.Advisory::text).orElse(b.advisory()), narrative.map(GeminiCopilot.Advisory::model).orElse(null));
     }
 
     @GetMapping("/briefing")

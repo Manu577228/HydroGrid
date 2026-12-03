@@ -133,7 +133,7 @@ export async function request<T>(role: Role, path: string, body?: unknown, timeo
 }
 
 export const api = {
-  copilotChat: (question: string) => request<{ mode: 'GEMINI' | 'DETERMINISTIC'; generatedAt: string; answer: string }>('COORDINATOR', '/copilot/chat', { question }, 60_000),
+  copilotChat: (question: string) => request<{ mode: 'GEMINI' | 'DETERMINISTIC'; generatedAt: string; answer: string; model?: string | null }>('COORDINATOR', '/copilot/chat', { question }, 60_000),
   incidents: (role: Role = 'COORDINATOR') => request<Incident[]>(role, '/incidents'),
   report: (input: IncidentInput) => request<Incident>('CITIZEN', '/incidents', input),
   dispatch: (id: string, unitId?: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/dispatch', { unitId }),

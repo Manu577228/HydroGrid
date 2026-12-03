@@ -23,16 +23,16 @@ class CopilotController {
     private final ShelterStore shelters;
     private final SessionStore sessions;
     private final SpatialGraph graph;
-    private final GeminiCopilot gemini;
+    private final GroqCopilot groq;
     private final org.springframework.transaction.support.TransactionTemplate snapshot;
 
-    CopilotController(IncidentStore incidents, ShelterStore shelters, SessionStore sessions, SpatialGraph graph, GeminiCopilot gemini,
+    CopilotController(IncidentStore incidents, ShelterStore shelters, SessionStore sessions, SpatialGraph graph, GroqCopilot groq,
                       org.springframework.transaction.PlatformTransactionManager transactions) {
         this.incidents = incidents;
         this.shelters = shelters;
         this.sessions = sessions;
         this.graph = graph;
-        this.gemini = gemini;
+        this.groq = groq;
         this.snapshot = new org.springframework.transaction.support.TransactionTemplate(transactions);
         this.snapshot.setReadOnly(true);
         this.snapshot.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
@@ -85,10 +85,10 @@ class CopilotController {
             return new ChatReply("DETERMINISTIC", b.generatedAt(),
                     "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.", null);
         }
-        var narrative = gemini.summarize(java.util.Map.of("topic", topic, "facts", facts));
-        return new ChatReply(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b.generatedAt(),
+        var narrative = groq.summarize(java.util.Map.of("topic", topic, "facts", facts));
+        return new ChatReply(narrative.isPresent() ? "GROQ" : "DETERMINISTIC", b.generatedAt(),
                 answer + (narrative.isPresent() ? "\n\nAI commentary (verify against the snapshot): " + narrative.get().text() : "")
-                        + "\nHuman review required. Exercise only.", narrative.map(GeminiCopilot.Advisory::model).orElse(null));
+                        + "\nHuman review required. Exercise only.", narrative.map(GroqCopilot.Advisory::model).orElse(null));
     }
 
     @GetMapping("/summary")
@@ -102,9 +102,9 @@ class CopilotController {
                 "availableSeats", b.availableSeats(),
                 "shelterPlaces", b.shelterPlaces(),
                 "blockedRoads", b.blockedRoads());
-        var narrative = gemini.summarize(aggregate);
-        return new Summary(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b,
-                narrative.map(GeminiCopilot.Advisory::text).orElse(b.advisory()), narrative.map(GeminiCopilot.Advisory::model).orElse(null));
+        var narrative = groq.summarize(aggregate);
+        return new Summary(narrative.isPresent() ? "GROQ" : "DETERMINISTIC", b,
+                narrative.map(GroqCopilot.Advisory::text).orElse(b.advisory()), narrative.map(GroqCopilot.Advisory::model).orElse(null));
     }
 
     @GetMapping("/briefing")

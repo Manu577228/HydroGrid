@@ -72,7 +72,7 @@ class GeminiCopilot {
         }
     }
 
-    Optional<String> summarize(Object aggregate) {
+    Optional<Advisory> summarize(Object aggregate) {
         if (key.isBlank()) {
             log.warn("Gemini advisory fallback: API key missing");
             return Optional.empty();
@@ -98,8 +98,9 @@ class GeminiCopilot {
                 for (int attempt = 0; attempt < 2; attempt++) {
                     long remaining = deadline - System.nanoTime();
                     if (remaining < Duration.ofSeconds(2).toNanos()) return Optional.empty();
-                    var result = generate(selected, prompt, Duration.ofNanos(Math.min(remaining, Duration.ofSeconds(10).toNanos())));
+                    var result = generate(selected, prompt, Duration.ofNanos(Math.min(remaining, Duration.ofSeconds(12).toNanos())));
                     if (result.answer().isPresent()) return result.answer();
+                    if (result.status() == 401 || result.status() == 403 || result.status() == 400) return Optional.empty();
                     if (!retryable(result.status())) break;
                     if (attempt == 0) Thread.sleep(250 + java.util.concurrent.ThreadLocalRandom.current().nextInt(250));
                     else {
@@ -124,7 +125,8 @@ class GeminiCopilot {
         return status == 429 || status == 500 || status == 502 || status == 503 || status == 504;
     }
 
-    private record Attempt(int status, Optional<String> answer) {}
+    record Advisory(String model, String text) {}
+    private record Attempt(int status, Optional<Advisory> answer) {}
 
     private Attempt generate(String selected, String prompt, Duration timeout) throws Exception {
         long started = System.nanoTime();
@@ -166,7 +168,7 @@ class GeminiCopilot {
                 return new Attempt(200, Optional.empty());
             }
             log.info("Gemini advisory generated: model={}, latencyMs={}", selected, (System.nanoTime() - started) / 1_000_000);
-            return new Attempt(200, Optional.of(answer));
+            return new Attempt(200, Optional.of(new Advisory(selected, answer)));
         } catch (java.io.IOException ex) {
             log.warn("Gemini transport failure: model={}, type={}", selected, ex.getClass().getSimpleName());
             return new Attempt(503, Optional.empty());

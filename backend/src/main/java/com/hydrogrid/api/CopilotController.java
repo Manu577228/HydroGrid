@@ -35,6 +35,7 @@ class CopilotController {
     private static final String SHELTERS = "shelter capacity";
     private static final String ROADS = "road closures";
     private static final String FLEET = "fleet availability";
+    private static final String FLEET_PLAN = "global fleet plan";
     private static final String PRIORITIES = "incident priorities";
     private static final String INCIDENT = "incident explanation";
     private static final Pattern INCIDENT_ID = Pattern.compile(
@@ -84,6 +85,32 @@ class CopilotController {
         UUID session = OperationsController.session(jwt);
         String question = request.question().strip().toLowerCase(Locale.ROOT);
         String topic = chatTopic(question, request.contextTopic());
+        if (FLEET_PLAN.equals(topic)) {
+            // Local facts only; no workspace identifiers or allocation details sent to the provider.
+            var result = Objects.requireNonNull(snapshot.execute(status -> {
+                var plan = incidents.fleetAdvisory(session);
+                var pending = incidents.list(session, false).stream()
+                        .collect(java.util.stream.Collectors.toMap(Incident::id, i -> i));
+                var covered = plan.assignments().stream().map(a -> pending.get(UUID.fromString(a.incidentId())))
+                        .filter(Objects::nonNull).toList();
+                var uncovered = plan.unplannedIncidentIds().stream().map(id -> pending.get(UUID.fromString(id)))
+                        .filter(Objects::nonNull).toList();
+                long criticalCovered = covered.stream().filter(i -> "CRITICAL".equals(i.severity())).count();
+                long criticalUnplanned = uncovered.stream().filter(i -> "CRITICAL".equals(i.severity())).count();
+                var refs = java.util.stream.Stream.concat(uncovered.stream(), covered.stream())
+                        .limit(5).map(CopilotController::priority).toList();
+                int allocatedUnits = plan.assignments().stream().mapToInt(a -> a.plan().allocations().size()).sum();
+                String answer = ("Global fleet advisory: %d of %d considered reports have a complete allocation. "
+                        + "%d of %d available units are proposed. Critical reports covered: %d; critical reports unplanned: %d. "
+                        + "Unplanned reports: %d; outside planning limit: %d. "
+                        + "This is a snapshot, not a reservation or dispatch. Review the command center global fleet advisory for full vehicle allocations.")
+                        .formatted(covered.size(), plan.considered(), allocatedUnits, plan.availableUnits(),
+                                criticalCovered, criticalUnplanned, uncovered.size(), plan.omittedIncidents());
+                return new ChatReply("DETERMINISTIC", plan.generatedAt(), answer + "\nHuman review required. Exercise only.",
+                        null, FLEET_PLAN, null, refs, null, null);
+            }));
+            return result;
+        }
         UUID requested = incidentId(question, topic, request.contextIncidentId());
         if (requested != null) {
             var result = Objects.requireNonNull(snapshot.execute(status -> {
@@ -99,7 +126,7 @@ class CopilotController {
         }
         if (topic == null || INCIDENT.equals(topic)) {
             return new ChatReply("DETERMINISTIC", Instant.now(),
-                    "Ask about incident priorities, fleet availability, shelter capacity or blocked roads. Choose an incident reference to review its allocation.",
+                    "Ask about incident priorities, fleet availability, global fleet planning, shelter capacity or blocked roads. Choose an incident reference to review its allocation.",
                     null, null, null, List.of(), null, null);
         }
         Briefing briefing = Objects.requireNonNull(snapshot.execute(status -> briefingFor(session)));
@@ -112,6 +139,7 @@ class CopilotController {
     }
 
     private static String chatTopic(String question, String context) {
+        if (question.contains("global fleet") || question.contains("fleet plan") || question.contains("fleet coverage")) return FLEET_PLAN;
         if (question.contains("shelter") || question.contains("admission")) return SHELTERS;
         if (SCOPED_FOLLOW_UP.matcher(question).find()) return INCIDENT;
         if (question.contains("road") || question.contains("route") || question.contains("reach")) return ROADS;
@@ -121,7 +149,7 @@ class CopilotController {
                 || question.contains("brief") || question.contains("summary")) return PRIORITIES;
         if (FOLLOW_UP.matcher(question).matches() && context != null) {
             return switch (context) {
-                case SHELTERS, ROADS, FLEET, PRIORITIES, INCIDENT -> context;
+                case SHELTERS, ROADS, FLEET, FLEET_PLAN, PRIORITIES, INCIDENT -> context;
                 default -> null;
             };
         }

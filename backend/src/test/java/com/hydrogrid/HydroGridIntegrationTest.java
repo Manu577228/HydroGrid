@@ -689,6 +689,16 @@ class HydroGridIntegrationTest {
         assertThat(reply.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(reply.getBody().path("mode").asText()).isIn("DETERMINISTIC", "GROQ");
         assertThat(reply.getBody().path("answer").asText()).contains("Available units:", "Human review required");
+        var advisory = get("/api/fleet/advisory", coordinator).getBody();
+        var global = post(path, coordinator, Map.of("question", "global fleet plan"));
+        assertThat(global.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(global.getBody().path("topic").asText()).isEqualTo("global fleet plan");
+        assertThat(global.getBody().path("mode").asText()).isEqualTo("DETERMINISTIC");
+        assertThat(global.getBody().path("answer").asText()).contains(
+                "%d of %d considered reports".formatted(advisory.path("assignments").size(), advisory.path("considered").asInt()),
+                "not a reservation or dispatch");
+        var followUp = post(path, coordinator, Map.of("question", "What next?", "contextTopic", "global fleet plan"));
+        assertThat(followUp.getBody().path("topic").asText()).isEqualTo("global fleet plan");
         var unsupported = post(path, coordinator, Map.of("question", "tell me a joke"));
         assertThat(unsupported.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(unsupported.getBody().path("mode").asText()).isEqualTo("DETERMINISTIC");

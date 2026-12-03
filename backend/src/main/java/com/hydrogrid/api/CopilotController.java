@@ -1,0 +1,76 @@
+package com.hydrogrid.api;
+
+import com.hydrogrid.api.Models.Status;
+import com.hydrogrid.store.IncidentStore;
+import com.hydrogrid.store.ShelterStore;
+import com.hydrogrid.store.SessionStore;
+import com.hydrogrid.store.SpatialGraph;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/copilot")
+@PreAuthorize("hasRole('COORDINATOR')")
+class CopilotController {
+    private final IncidentStore incidents;
+    private final ShelterStore shelters;
+    private final SessionStore sessions;
+    private final SpatialGraph graph;
+
+    CopilotController(IncidentStore incidents, ShelterStore shelters, SessionStore sessions, SpatialGraph graph) {
+        this.incidents = incidents;
+        this.shelters = shelters;
+        this.sessions = sessions;
+        this.graph = graph;
+    }
+
+    record Priority(UUID incidentId, String severity, int score, int people, boolean medical,
+                    boolean vulnerable, boolean immediateDanger) {}
+    record Briefing(String mode, Instant generatedAt, int openIncidents, int unassignedIncidents,
+                    int criticalUnassigned, int availableUnits, int availableSeats,
+                    int shelterPlaces, int blockedRoads, List<Priority> priorities, String advisory) {}
+    record Allocation(String unitId, int people, double travelMinutes) {}
+    record Explanation(UUID incidentId, String severity, int score, int people, boolean feasible,
+                       List<Allocation> allocations, String advisory) {}
+
+    @GetMapping("/briefing")
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Briefing briefing(@AuthenticationPrincipal Jwt jwt) {
+        UUID session = OperationsController.session(jwt);
+        var open = incidents.list(session, false).stream().filter(i -> i.status() != Status.RESOLVED).toList();
+        var pending = open.stream().filter(i -> i.status() == Status.REPORTED).toList();
+        var units = incidents.units(session).stream().filter(u -> "AVAILABLE".equals(u.status())).toList();
+        var priorities = pending.stream().limit(10).map(i -> new Priority(i.id(), i.severity(), i.score(),
+                i.people(), i.medical(), i.vulnerable(), i.immediateDanger())).toList();
+        return new Briefing("DETERMINISTIC", Instant.now(), open.size(), pending.size(),
+                (int) pending.stream().filter(i -> "CRITICAL".equals(i.severity())).count(),
+                units.size(), units.stream().mapToInt(u -> u.capacity()).sum(),
+                shelters.list(session).stream().mapToInt(s -> s.available()).sum(),
+                graph.snapshot(sessions.intensity(session)).blockedRoadIds().size(), priorities,
+                "Exercise snapshot only. Review priority reports and verify conditions before dispatch. Available seats do not imply compatible or reachable capacity.");
+    }
+
+    @GetMapping("/incidents/{id}")
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Explanation explain(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        UUID session = OperationsController.session(jwt);
+        var incident = incidents.detail(session, id);
+        if (incident.status() != Status.REPORTED) {
+            return new Explanation(id, incident.severity(), incident.score(), incident.people(), false,
+                    List.of(), "Incident is already assigned or resolved; review its mission status.");
+        }
+        var plan = incidents.multiUnitPlan(session, id);
+        return new Explanation(id, incident.severity(), incident.score(), incident.people(), plan.feasible(),
+                plan.allocations().stream().map(a -> new Allocation(a.unitId(), a.people(),
+                        a.route().travelMinutes())).toList(),
+                plan.feasible() ? "Advisory plan only. A coordinator must review and confirm through the existing dispatch workflow."
+                        : "No compatible reachable fleet covers the reported headcount in this snapshot. Escalate for coordinator review.");
+    }
+}

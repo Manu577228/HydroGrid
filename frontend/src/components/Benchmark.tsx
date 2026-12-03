@@ -28,6 +28,8 @@ import { ChartNoAxesCombined, Download } from 'lucide-react'
 import type { Simulation, SimulationDispatch, SimulationMetrics } from '../types'
 import { Button, PanelTitle } from './ui'
 
+import './benchmark.css'
+
 export const latestSimulationKey = ['simulation', 'latest']
 
 function formatAverage(value: number | null) { return value === null ? '—' : value.toFixed(1) + ' min' }
@@ -83,6 +85,17 @@ export function Benchmark({ result }: { result: Simulation }) {
   ]
   return <section className="panel benchmark" aria-label="Dispatch strategy comparison">
     <PanelTitle icon={<ChartNoAxesCombined size={18} />} title="Dispatch strategy comparison" detail={'Seed ' + result.scenario.seed + ' · ' + result.scenario.incidents + ' incidents · ' + result.scenario.units + ' units'} actions={<Button variant="outline" size="sm" onClick={() => download(result)}><Download size={15} /> Export JSON</Button>} />
+    <div className="benchmark-strategies">
+      {[{ name: 'FIFO', description: 'Arrival order', metrics: result.baseline, tone: 'fifo' },
+        { name: 'HydroGrid 2.0', description: 'Priority dispatch', metrics: result.hydroGrid, tone: 'priority' },
+        ...(result.hydroGrid3 ? [{ name: 'HydroGrid 3.0', description: 'Fleet allocation', metrics: result.hydroGrid3, tone: 'fleet' }] : [])].map(item => <article key={item.name} className={'benchmark-strategy benchmark-' + item.tone}>
+          <strong>{item.name}</strong><small>{item.description}</small>
+          <span className="benchmark-rate">{item.metrics.criticalIncidents ? percent(item.metrics.criticalServedPercent) : '—'}</span>
+          <small>{item.metrics.criticalServed} / {item.metrics.criticalIncidents} critical incidents served</small>
+          <div className="benchmark-meter" aria-hidden="true"><span style={{width: Math.max(0, Math.min(100, item.metrics.criticalServedPercent)) + '%'}}/></div>
+          <small>{item.metrics.servedIncidents} served · {item.metrics.unservedIncidents} unserved</small>
+        </article>)}
+    </div>
     <div className="benchmark-grid">
       <div className="table-scroll"><table className="data-table benchmark-table"><thead><tr><th scope="col">Metric</th><th scope="col">FIFO</th><th scope="col">HydroGrid 2.0</th>{result.hydroGrid3 && <th scope="col">HydroGrid 3.0</th>}</tr></thead><tbody>
         {metrics.map(({ label, value }) => <tr key={label}><th scope="row">{label}</th><td>{value(result.baseline)}</td><td>{value(result.hydroGrid)}</td>{result.hydroGrid3 && <td>{value(result.hydroGrid3)}</td>}</tr>)}
@@ -103,7 +116,7 @@ export function Benchmark({ result }: { result: Simulation }) {
             <Tooltip formatter={(value) => typeof value === 'number' ? percent(value) : value} cursor={{ fill: '#87b7e318' }} contentStyle={{ background: '#16314b', border: '1px solid #709cc8', borderRadius: 10, color: '#e9f6ff' }} labelStyle={{ color: '#e9f6ff' }} />
             <Legend formatter={(value) => <span style={{ color: '#d8e9fc' }}>{value}</span>} wrapperStyle={{ fontSize: 12, paddingTop: 9 }} />
             <Bar dataKey="FIFO" fill="#b8a9ff" legendType="circle" radius={[5, 5, 0, 0]} isAnimationActive={false} className="benchmark-bar-fifo" />
-            <Bar dataKey="HydroGrid" fill="#7defe1" legendType="circle" radius={[5, 5, 0, 0]} isAnimationActive={false} className="benchmark-bar-hydrogrid" />
+            <Bar dataKey="HydroGrid" name="HydroGrid 2.0" fill="#7defe1" legendType="circle" radius={[5, 5, 0, 0]} isAnimationActive={false} className="benchmark-bar-hydrogrid" />
             {result.hydroGrid3 && <Bar dataKey="Fleet" name="HydroGrid 3.0" fill="#f5c477" radius={[5, 5, 0, 0]} isAnimationActive={false} />}
           </BarChart>
         </ResponsiveContainer>

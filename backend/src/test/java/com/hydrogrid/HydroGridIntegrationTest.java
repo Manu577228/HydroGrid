@@ -452,6 +452,31 @@ class HydroGridIntegrationTest {
     }
 
     @Test
+    void fleetAdvisoryIsReadOnlyAndWorkspaceScoped() {
+        UUID session = UUID.randomUUID();
+        String coordinator = token(session, "COORDINATOR");
+        String incident = createIncident(coordinator);
+        String other = token(UUID.randomUUID(), "COORDINATOR");
+        String foreignIncident = createIncident(other);
+        String path = "/api/fleet/advisory";
+        var beforeUnits = get("/api/units", coordinator).getBody();
+        var beforeAudit = get("/api/audit", coordinator).getBody();
+        var response = get(path, coordinator);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var advisory = response.getBody();
+        assertThat(advisory.path("pending").asInt()).isEqualTo(1);
+        assertThat(advisory.path("considered").asInt()).isEqualTo(1);
+        assertThat(advisory.path("omittedIncidents").asInt()).isZero();
+        assertThat(advisory.path("assignments").size() + advisory.path("unplannedIncidentIds").size()).isEqualTo(1);
+        assertThat(advisory.toString()).contains(incident).doesNotContain(foreignIncident);
+        assertThat(get("/api/units", coordinator).getBody()).isEqualTo(beforeUnits);
+        assertThat(get("/api/audit", coordinator).getBody()).isEqualTo(beforeAudit);
+        assertThat(get(path, token(session, "RESPONDER")).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(http.getForEntity(path, JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(get(path, other).getBody().toString()).contains(foreignIncident).doesNotContain(incident);
+    }
+
+    @Test
     void multiUnitPlanIsScopedAndDoesNotReserveUnits() {
         UUID session = UUID.randomUUID();
         String coordinator = token(session, "COORDINATOR");

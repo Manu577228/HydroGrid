@@ -84,6 +84,35 @@ class OperationsController {
         return incidents.multiUnitPlan(session(jwt), id);
     }
 
+    record MultiUnitConfirmation(
+            @jakarta.validation.constraints.NotNull
+            @jakarta.validation.constraints.Size(min = 2, max = 100)
+            List<@jakarta.validation.constraints.NotNull UUID> unitIds) {}
+
+    @PostMapping("/incidents/{id}/multi-unit-dispatch")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void multiUnitDispatch(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                           @Valid @RequestBody MultiUnitConfirmation confirmation) {
+        incidents.reserveMultiUnit(session(jwt), id, confirmation.unitIds());
+    }
+
+    @GetMapping("/incidents/{id}/unit-assignments")
+    @PreAuthorize("hasAnyRole('COORDINATOR','RESPONDER')")
+    List<IncidentStore.UnitAssignment> unitAssignments(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return incidents.unitAssignments(session(jwt), id);
+    }
+
+    @PostMapping("/incidents/{id}/unit-assignments/{unitId}/status")
+    @PreAuthorize("hasAnyRole('COORDINATOR','RESPONDER')")
+    Incident advanceUnit(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                         @PathVariable UUID unitId, @Valid @RequestBody MissionUpdate update) {
+        if (update.status() == Status.REPORTED || update.status() == Status.ASSIGNED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid unit mission status");
+        }
+        return incidents.advanceUnit(session(jwt), id, unitId, update);
+    }
+
     @GetMapping("/incidents/{id}/recommendations")
     @PreAuthorize("hasRole('COORDINATOR')")
     Match recommendations(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {

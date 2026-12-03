@@ -26,7 +26,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { Client, ReconnectionTimeMode } from '@stomp/stompjs'
 import type {
-  Cluster, Graph, Incident, IncidentInput, IncidentStatus, MultiUnitPlan, Recommendations, Reservation,
+  Cluster, FleetAdvisory, Graph, Incident, IncidentInput, IncidentStatus, MultiUnitPlan, Recommendations, Reservation,
   Role, Route, Scenario, Severity, Shelter, Simulation, TimelineEvent, Unit,
 } from './types'
 
@@ -152,6 +152,7 @@ export type CopilotReply = {
 export type CopilotQuestion = { question: string; contextTopic?: string; contextIncidentId?: string }
 
 export const api = {
+  fleetAdvisory: () => request<FleetAdvisory>('COORDINATOR', '/fleet/advisory'),
   copilotChat: (input: CopilotQuestion) => request<CopilotReply>('COORDINATOR', '/copilot/chat', input, 15_000),
   incidents: (role: Role = 'COORDINATOR') => request<Incident[]>(role, '/incidents'),
   report: (input: IncidentInput) => request<Incident>('CITIZEN', '/incidents', input),

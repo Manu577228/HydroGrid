@@ -467,6 +467,35 @@ class HydroGridIntegrationTest {
                 .filter(incident -> incident.get("groupId").equals(group)).toList()).hasSize(2);
     }
 
+    @Test
+    void copilotIsReadOnlyAndIsolatedByWorkspace() {
+        UUID session = UUID.randomUUID();
+        String coordinator = token(session, "COORDINATOR");
+        String other = token(UUID.randomUUID(), "COORDINATOR");
+        String responder = token(session, "RESPONDER");
+        String briefing = "/api/copilot/briefing";
+        String id = createIncident(coordinator);
+        String detail = "/api/copilot/incidents/" + id;
+        var units = get("/api/units", coordinator).getBody();
+        var before = get("/api/incidents", coordinator).getBody();
+        assertThat(http.getForEntity(briefing, JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(get(briefing, responder).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(get(detail, responder).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(get(detail, other).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        var result = get(briefing, coordinator);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getBody().path("mode").asText()).isEqualTo("DETERMINISTIC");
+        assertThat(result.getBody().path("priorities").toString()).contains(id);
+        assertThat(get(briefing, other).getBody().path("priorities").toString()).doesNotContain(id);
+        var explanation = get(detail, coordinator);
+        assertThat(explanation.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(explanation.getBody().path("incidentId").asText()).isEqualTo(id);
+        assertThat(explanation.getBody().path("people").asInt()).isEqualTo(3);
+        assertThat(get("/api/units", coordinator).getBody()).isEqualTo(units);
+        assertThat(get("/api/incidents", coordinator).getBody().path(0).path("status"))
+                .isEqualTo(before.path(0).path("status"));
+    }
+
     private String createIncident(String token) {
         return post("/api/incidents", token, report(UUID.randomUUID())).getBody().get("id").asText();
     }

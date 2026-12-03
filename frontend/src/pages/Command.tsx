@@ -92,9 +92,14 @@ export function CommandPage() {
   const relatedIncident = related && all.find((item) => item.id !== queryId && related.incidentIds.includes(item.id))
   const refresh = () => client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'simulation' })
   const dispatch = useMutation({ mutationFn: ({ id, unit }: { id: string; unit: string }) => api.dispatch(id, unit), onSuccess: async () => { setDispatchTarget(undefined); setConfirmation('Unit dispatched. The mission is now in the responder console.'); await refresh() } })
+  const fleetDispatch = useMutation({
+    mutationFn: ({ id, unitIds }: { id: string; unitIds: string[] }) => api.multiUnitDispatch(id, unitIds),
+    onSuccess: async () => { setConfirmation('Rescue fleet dispatched.'); await refresh() },
+    onError: async () => { await refresh() },
+  })
   const triage = useMutation({ mutationFn: ({ id, selectedSeverity, reason }: { id: string; selectedSeverity: Severity; reason: string }) => api.triage(id, selectedSeverity, reason), onSuccess: async () => { setOverrideOpen(false); await refresh() } })
   const grouping = useMutation({ mutationFn: api.group, onSuccess: async () => { setConfirmation('Reports grouped. Individual reports and headcounts are preserved.'); await refresh() } })
-  useEffect(() => { setUnitId(''); setConfirmation(''); dispatch.reset(); grouping.reset(); triage.reset() }, [queryId])
+  useEffect(() => { setUnitId(''); setConfirmation(''); dispatch.reset(); fleetDispatch.reset(); grouping.reset(); triage.reset() }, [queryId])
 
   const onSelect = (id: string) => {
     if (!filtered.some((incident) => incident.id === id)) {
@@ -186,6 +191,14 @@ export function CommandPage() {
                   {units.data?.find((unit) => unit.id === allocation.unitId)?.name ?? allocation.unitId} · {allocation.people} people · {allocation.route.travelMinutes.toFixed(1)} min
                 </li>)}</ul>
               </> : <p className="muted small">No complete eligible allocation is available.</p>)}
+              <ErrorNotice error={fleetDispatch.error} />
+              {multiUnitPlan.data?.feasible && multiUnitPlan.data.allocations.length > 1 && !multiUnitPlan.isError &&
+                <Button disabled={fleetDispatch.isPending || multiUnitPlan.isFetching || offline} onClick={() => {
+                  const plan = multiUnitPlan.data
+                  if (plan && window.confirm('Dispatch ' + plan.allocations.length + ' rescue units for ' + plan.requested + ' people?')) {
+                    fleetDispatch.mutate({ id: selected.id, unitIds: plan.allocations.map(a => a.unitId) })
+                  }
+                }}>Confirm fleet dispatch</Button>}
               <Button disabled={multiUnitPlan.isFetching} onClick={() => void multiUnitPlan.refetch()}>Refresh plan</Button>
             </section>}
           </> : <div className="route-summary">

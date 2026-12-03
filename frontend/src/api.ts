@@ -94,6 +94,7 @@ async function call<T>(url: string, options: RequestInit = {}): Promise<T> {
     const data = await response.json().catch(() => null)
     throw new ApiError(response.status, data?.detail ?? data?.message ?? data?.error ?? 'Request failed (' + response.status + ').')
   }
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
@@ -136,6 +137,9 @@ export const api = {
   dispatch: (id: string, unitId?: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/dispatch', { unitId }),
   status: (id: string, clientId: string, status: IncidentStatus) => request<Incident>('RESPONDER', '/incidents/' + id + '/status', { clientId, status }),
   triage: (id: string, severity: Severity, reason: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/triage', { severity, reason }),
+  multiUnitDispatch: (id: string, unitIds: string[]) => request<void>('COORDINATOR', '/incidents/' + id + '/multi-unit-dispatch', { unitIds }),
+  unitAssignments: (id: string) => request<{ unitId: string; allocatedPeople: number; status: IncidentStatus }[]>('RESPONDER', '/incidents/' + id + '/unit-assignments'),
+  unitStatus: (id: string, unitId: string, clientId: string, status: IncidentStatus) => request<Incident>('RESPONDER', '/incidents/' + id + '/unit-assignments/' + unitId + '/status', { clientId, status }),
   multiUnitPlan: (id: string) => request<MultiUnitPlan>('COORDINATOR', '/incidents/' + id + '/multi-unit-plan'),
   recommendations: (id: string) => request<Recommendations>('COORDINATOR', '/incidents/' + id + '/recommendations'),
   timeline: (id: string) => request<TimelineEvent[]>('COORDINATOR', '/incidents/' + id + '/timeline'),

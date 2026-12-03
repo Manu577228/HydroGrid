@@ -25,6 +25,7 @@
 
 import { ArrowRight, BusFront, CircleCheck, ClipboardCheck, MapPin, Navigation, Radio, Route as RouteIcon, Users, WifiOff } from 'lucide-react'
 import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, getSession } from '../api'
 import { OperatingMap } from '../components/Map'
@@ -56,10 +57,20 @@ export function ResponderPage() {
   const [error, setError] = useState<unknown>()
   const [saving, setSaving] = useState(false)
   const [searchParams] = useSearchParams()
-  const missions = (incidents.data ?? []).filter((incident) => incident.assignedUnitId || incident.status === 'RESOLVED')
+  const missions = (incidents.data ?? []).filter((incident) => incident.status !== 'REPORTED')
   const requestedId = selectedId ?? searchParams.get('mission')
   const selected = missions.find((incident) => incident.id === requestedId) ?? missions.find((incident) => incident.status !== 'RESOLVED') ?? missions[0]
-  const unit = units.data?.find((entry) => entry.id === selected?.assignedUnitId)
+  const queryClient = useQueryClient()
+  const multi = Boolean(selected && !selected.assignedUnitId)
+  const assignments = useQuery({
+    queryKey: ['unit-assignments', selected?.id],
+    queryFn: () => api.unitAssignments(selected!.id),
+    enabled: multi && !offline,
+    refetchInterval: 15000,
+  })
+  const [selectedUnitId, setSelectedUnitId] = useState<string>()
+  const assignment = assignments.data?.find(a => a.unitId === selectedUnitId) ?? assignments.data?.[0]
+  const unit = units.data?.find((entry) => entry.id === (multi ? assignment?.unitId : selected?.assignedUnitId))
   const from = unit?.nodeId ?? ''
   const to = selected?.nodeId ?? ''
   const route = useSnapshot(['route', from, to], () => api.route(from, to), Boolean(from && to && selected?.status !== 'RESOLVED'))
@@ -71,11 +82,22 @@ export function ResponderPage() {
   const currentStage = milestones.findIndex(({ status }) => status === shownStatus)
 
   async function update() {
-    if (!selected || !next) return
+    if (!selected || !next || multi) return
     setSaving(true)
     setError(undefined)
     try { await queueMission(selected.id, next) }
     catch (problem) { setError(problem) }
+    finally { setSaving(false) }
+  }
+
+  async function updateUnit(unitId: string, status: IncidentStatus) {
+    if (!selected || offline || saving) return
+    setSaving(true)
+    setError(undefined)
+    try {
+      await api.unitStatus(selected.id, unitId, crypto.randomUUID(), status)
+      await Promise.all([assignments.refetch(), queryClient.invalidateQueries({ queryKey: ['incidents'] }), queryClient.invalidateQueries({ queryKey: ['units'] })])
+    } catch (problem) { setError(problem) }
     finally { setSaving(false) }
   }
 
@@ -107,6 +129,17 @@ export function ResponderPage() {
           <span><MapPin size={17} />{selected.nodeId}</span><span><Users size={17} />{selected.people} people affected</span>
           {unit && <span><BusFront size={17} />{unit.name} · {equipmentLabel(unit.equipment)}</span>}
         </div>
+        {multi && <section aria-label="Fleet assignments">
+          <h3>Individual rescue units</h3>
+          {offline && <p>Connect to update fleet missions. Offline fleet updates are not supported yet.</p>}
+          <ErrorNotice error={assignments.error} />
+          {!offline && assignments.isPending && <Loading label="Loading fleet assignments" />}
+          {assignments.data?.map(a => <div key={a.unitId} className="mission-row">
+            <div><button type="button" aria-pressed={assignment?.unitId === a.unitId} onClick={() => setSelectedUnitId(a.unitId)}>{units.data?.find(u => u.id === a.unitId)?.name ?? a.unitId}</button>
+              <small>{a.allocatedPeople} people · {statusLabels[a.status]}</small></div>
+            {nextStatus[a.status] && <Button disabled={offline || saving} onClick={() => void updateUnit(a.unitId, nextStatus[a.status]!)}>{nextLabels[a.status]}</Button>}
+          </div>)}
+        </section>}
         <div className="mission-progress" role="group" aria-label="Mission milestones">
           {milestones.map(({ status, icon: Icon }, index) => <span key={status} className={index <= currentStage ? 'stage-complete' : ''} aria-current={index === currentStage ? 'step' : undefined}>
             <i>{index < currentStage ? <CircleCheck size={16} aria-hidden="true" /> : <Icon size={16} aria-hidden="true" />}</i>{statusLabels[status]}
@@ -116,7 +149,7 @@ export function ResponderPage() {
         {pending.length > 0 && <div className="notice" role="status"><WifiOff size={17} /> {pending.length} mission update{pending.length === 1 ? '' : 's'} awaiting sync.</div>}
         {failed && <div><Button variant="outline" size="sm" onClick={() => void retryQueuedAction(failed.clientId).catch(setError)}>Retry mission update</Button></div>}
         {shownStatus === 'RESOLVED' && pending.length === 0 && <p role="status" className="notice notice-success"><CircleCheck size={17} /> Mission completion recorded.</p>}
-        {next && <div><Button className="responder-action" size="lg" disabled={saving} onClick={() => void update()}><ArrowRight size={16} />{nextLabels[shownStatus]}</Button></div>}
+        {next && !multi && <div><Button className="responder-action" size="lg" disabled={saving} onClick={() => void update()}><ArrowRight size={16} />{nextLabels[shownStatus]}</Button></div>}
       </div>
     </section>}
   </>

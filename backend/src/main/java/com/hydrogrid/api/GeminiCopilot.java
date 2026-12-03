@@ -37,6 +37,37 @@ class GeminiCopilot {
         return json.writeValueAsString(Map.of("contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))));
     }
 
+    static String requestBody(ObjectMapper json, String prompt, String model) throws com.fasterxml.jackson.core.JsonProcessingException {
+        if (!"gemini-4-hydrogen".equals(model)) return minimalBody(json, prompt);
+        return json.writeValueAsString(Map.of(
+                "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
+                "generationConfig", Map.of("maxOutputTokens", 8192,
+                        "thinkingConfig", Map.of("thinkingLevel", "LOW"))));
+    }
+
+    private final java.util.concurrent.atomic.AtomicBoolean metadataChecked = new java.util.concurrent.atomic.AtomicBoolean();
+
+    private void checkModelOnce() throws InterruptedException {
+        if (!metadataChecked.compareAndSet(false, true)) return;
+        try {
+            var request = HttpRequest.newBuilder(URI.create(
+                    "https://generativelanguage.googleapis.com/v1beta/models/" + model))
+                    .timeout(Duration.ofSeconds(5)).header("x-goog-api-key", key).GET().build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            boolean supportsGeneration = false;
+            if (response.statusCode() == 200) {
+                for (JsonNode method : json.readTree(response.body()).path("supportedGenerationMethods")) {
+                    if ("generateContent".equals(method.asText())) supportsGeneration = true;
+                }
+            }
+            log.info("Gemini model metadata: model={}, HTTP {}, generateContent={}", model, response.statusCode(), supportsGeneration);
+        } catch (InterruptedException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.warn("Gemini model metadata check failed: {}", ex.getClass().getSimpleName());
+        }
+    }
+
     Optional<String> summarize(Object aggregate) {
         if (key.isBlank()) {
             log.warn("Gemini advisory fallback: API key missing");
@@ -52,14 +83,15 @@ class GeminiCopilot {
         }
         long started = System.nanoTime();
         try {
+            checkModelOnce();
             String prompt = "Summarize this synthetic flood exercise snapshot in at most 120 words. "
                     + "Use only supplied facts. Do not invent routes, capacity or incident details. "
                     + "Do not issue dispatch orders. State that human review is required. Data: "
                     + json.writeValueAsString(aggregate);
-            String body = minimalBody(json, prompt);
+            String body = requestBody(json, prompt, model);
             var request = HttpRequest.newBuilder(URI.create(
                     "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
-                    .timeout(Duration.ofSeconds(12))
+                    .timeout(Duration.ofSeconds(45))
                     .header("x-goog-api-key", key)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build();
@@ -69,7 +101,7 @@ class GeminiCopilot {
                 String status = error.path("status").asText("UNKNOWN");
                 if (!status.matches("[A-Z_]{1,60}")) status = "UNKNOWN";
                 String message = error.path("message").asText("").toLowerCase(java.util.Locale.ROOT);
-                String category = message.contains("api key") || message.contains("api_key") ? "API_KEY"
+                String category = message.contains("api key") || message.contains("api_key") || error.path("details").toString().contains("API_KEY_INVALID") ? "API_KEY"
                         : message.contains("location") || message.contains("region") ? "REGION"
                         : message.contains("billing") ? "BILLING"
                         : message.contains("model") ? "MODEL"

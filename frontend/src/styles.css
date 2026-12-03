@@ -275,10 +275,7 @@ input[type="checkbox"], input[type="range"] { accent-color: #79fbe6; }
 .benchmark-table { min-width: 350px; }
 .benchmark-table tbody th { font-weight: 640; color: #d6e8fb; }
 .benchmark-table tbody td:last-child { font-weight: 750; color: #99ffee; }
-.benchmark-chart { min-width: 0; min-height: 238px; padding: 4px 5px 2px; border: 1px solid var(--line); border-radius: 13px; background: radial-gradient(ellipse at 78% 4%,#244c723e,transparent 72%),#0a1c3186; font-size: .74rem; }
-
-.benchmark-bar-fifo .recharts-rectangle { fill: url(#fifo-bar); }
-.benchmark-bar-hydrogrid .recharts-rectangle { fill: url(#hydrogrid-bar); }
+.benchmark-chart { min-width: 0; min-height: 238px; padding: 4px 5px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); font-size: .74rem; }
 
 @media (max-width: 1050px) {
   .page { padding-left: 16px; padding-right: 16px; }

@@ -39,7 +39,7 @@ const workflow = [
 const capabilities = [
   {
     icon: FlaskConical, title: 'Compare response strategies', to: '/simulation', action: 'Open simulation lab',
-    detail: 'Replay identical incidents, roads and constraints with FIFO and HydroGrid dispatch. See the measured tradeoffs for each seed.',
+    detail: 'Compare FIFO, HydroGrid 2.0 and HydroGrid 3.0 under identical incidents, road conditions and resource constraints.',
   },
   {
     icon: MapPinned, title: 'Explore Bengaluru', to: '/live', action: 'View live Bengaluru',
@@ -56,22 +56,22 @@ export function Overview() {
     <section className="landing-hero" aria-labelledby="landing-title">
       <div className="landing-lead">
         <div className="landing-context"><ShieldCheck size={15} aria-hidden="true" /> Disaster response exercise</div>
-        <h1 id="landing-title">Every SOS <em>Counts.</em></h1>
-        <p>Coordinate a response when roads close and connections fail. Follow a report from the outbox to dispatch, field updates and shelter admission.</p>
+        <h1 id="landing-title">Coordinate a <em>flood response.</em></h1>
+        <p>Follow a Bengaluru exercise from the first SOS through triage, rescue dispatch and shelter admission. See how field updates synchronize after a connection returns.</p>
         <div className="landing-actions">
-          <Link className="button button-primary button-lg" to="/dashboard">Start interactive demo <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="button button-primary button-lg" to="/command">Open command center <ArrowRight size={17} aria-hidden="true" /></Link>
           <Link className="button button-outline button-lg" to="/sos"><Siren size={17} aria-hidden="true" /> Practice SOS</Link>
         </div>
-        <span className="landing-instant">Open the exercise without an account.</span>
+        <span className="landing-instant">The exercise is available without an account.</span>
       </div>
       <figure className="landing-scene">
-        <img src="/hydrogrid-aerial.webp" alt="Illustration of a flooded canal and road bridge at dusk" fetchPriority="high" />
+        <img src="/hydrogrid-aerial.webp" width={1774} height={887} alt="Illustration of a flooded canal and road bridge at dusk" fetchPriority="high" />
         <figcaption><MapPinned size={15} aria-hidden="true" /><span>Bengaluru-inspired exercise illustration</span></figcaption>
       </figure>
     </section>
 
     <section className="landing-section" aria-labelledby="workflow-title">
-      <header><h2 id="workflow-title">Follow one report through the response</h2><p>Choose a stage to try it in the exercise.</p></header>
+      <header><h2 id="workflow-title">Exercise workflow</h2></header>
       <ol className="landing-flow">
         {workflow.map(({ title, copy, icon: Icon, to }) => <li key={title}><Link to={to} className="landing-stage">
           <span className="landing-stage-icon"><Icon size={20} aria-hidden="true" /></span>
@@ -82,7 +82,7 @@ export function Overview() {
     </section>
 
     <section className="landing-section" aria-labelledby="capability-title">
-      <header><h2 id="capability-title">Run the exercise. Inspect the evidence.</h2></header>
+      <header><h2 id="capability-title">Simulation and operational evidence</h2></header>
       <div className="landing-capabilities">
         {capabilities.map(({ icon: Icon, title, detail, action, to }) => <article key={title}>
           <span className="landing-stage-icon"><Icon size={21} aria-hidden="true" /></span>

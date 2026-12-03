@@ -71,12 +71,13 @@ function MapControls({ graph }: { graph: Graph }) {
   </div>
 }
 
-export function OperatingMap({ graph, incidents = [], units = [], shelters = [], selected, route, focus, onSelect, onSelectShelter, className }: {
+export function OperatingMap({ graph, incidents = [], units = [], shelters = [], selected, selectedShelterId, route, focus, onSelect, onSelectShelter, className }: {
   graph: Graph
   incidents?: MapIncident[]
   units?: MapUnit[]
   shelters?: MapShelter[]
   selected?: MapIncident
+  selectedShelterId?: string
   route?: Route
   focus?: number
   onSelect?: (id: string) => void
@@ -114,7 +115,12 @@ export function OperatingMap({ graph, incidents = [], units = [], shelters = [],
         <Polyline positions={routePath} pathOptions={{ color: '#53ddd9', weight: 7, opacity: 0.35, interactive: false }} />
         <Polyline positions={routePath} pathOptions={{ color: mapColors.route, weight: 3.5, opacity: 1, interactive: false }} />
       </>}
-      {layers.shelters && shelters.map((shelter) => <CircleMarker key={shelter.id} center={[shelter.lat, shelter.lng]} radius={6.5} pathOptions={{ color: mapColors.stroke, weight: 2, fillColor: mapColors.shelter, fillOpacity: 1 }} eventHandlers={{ click: () => onSelectShelter?.(shelter.id) }}><Tooltip>{shelter.name}</Tooltip></CircleMarker>)}
+      {layers.shelters && shelters.map((shelter) => {
+        const active = shelter.id === selectedShelterId
+        return <CircleMarker key={shelter.id} center={[shelter.lat, shelter.lng]} radius={active ? 10 : 6.5}
+          pathOptions={{ color: active ? '#f5efff' : mapColors.stroke, weight: active ? 3 : 2, fillColor: mapColors.shelter, fillOpacity: 1 }}
+          eventHandlers={{ click: () => onSelectShelter?.(shelter.id) }}><Tooltip>{shelter.name}</Tooltip></CircleMarker>
+      })}
       {layers.units && units.map((unit) => <CircleMarker key={unit.id} center={[unit.lat, unit.lng]} radius={7} pathOptions={{ color: mapColors.stroke, weight: 2, fillColor: unit.status === 'BUSY' ? mapColors.busyUnit : mapColors.availableUnit, fillOpacity: 1 }}><Tooltip>{unit.name}</Tooltip></CircleMarker>)}
       {layers.incidents && incidents.map((item) => {
         const active = item.id === selected?.id

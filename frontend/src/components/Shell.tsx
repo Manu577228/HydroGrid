@@ -27,9 +27,9 @@ import * as Dialog from '@radix-ui/react-dialog'
 import {
   Activity, ArrowRight, ChevronDown, ChevronRight, ClipboardList, CloudUpload, Command, Droplets, FlaskConical, Home,
   HousePlus, LayoutDashboard, LogOut, MapPinned, Maximize2, Menu, Minimize2, Monitor, Moon, PanelLeftClose, PanelLeftOpen,
-  Radio, Search, Settings, ShieldCheck, Siren, SquareActivity, Sun, Truck, UserRound, Wifi, WifiOff, X, type LucideIcon,
+  Radio, Search, Settings, ShieldCheck, Siren, SquareActivity, Sun, SunMoon, Truck, UserRound, Wifi, WifiOff, X, type LucideIcon,
 } from 'lucide-react'
-import { lazy, type MouseEvent, type PropsWithChildren, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PropsWithChildren, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAccount } from '../account'
 import { useNetwork } from '../network'
@@ -78,6 +78,13 @@ function closeFlyout(event: MouseEvent<HTMLElement>) {
   event.currentTarget.closest('details')?.removeAttribute('open')
 }
 
+function dismissFlyout(event: ReactKeyboardEvent<HTMLDetailsElement>) {
+  if (event.key !== 'Escape' || !event.currentTarget.open) return
+  event.stopPropagation()
+  event.currentTarget.open = false
+  event.currentTarget.querySelector('summary')?.focus()
+}
+
 function Brand({ onClick }: { onClick?: () => void }) {
   return <Link className="platform-brand" to="/" aria-label="HydroGrid home" onClick={onClick}>
     <span className="platform-brand-mark"><Droplets size={20} aria-hidden="true" /></span>
@@ -103,13 +110,16 @@ function Navigation({ close }: { close?: () => void }) {
 
 function ThemeSwitch({ preference, selectTheme }: ReturnType<typeof useTheme>) {
   const Icon = themeChoices.find((choice) => choice.value === preference)?.icon ?? Monitor
-  return <details className="platform-menu"
-    onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
+  return <details className="platform-menu" onKeyDown={dismissFlyout}>
     <summary className="platform-icon-button" aria-label="Theme" title="Theme"><Icon size={17} aria-hidden="true" /></summary>
     <div className="platform-flyout">
       <strong>Appearance</strong>
       {themeChoices.map(({ icon: Choice, label, value }) => <button type="button" className="platform-menu-item" key={value} aria-pressed={preference === value}
-        onClick={(event) => { selectTheme(value); closeFlyout(event) }}>
+        onClick={(event) => {
+          selectTheme(value)
+          closeFlyout(event)
+          event.currentTarget.closest('details')?.querySelector('summary')?.focus()
+        }}>
         <Choice size={16} aria-hidden="true" /> {label}{preference === value && <span className="platform-selected-dot" aria-hidden="true" />}
       </button>)}
     </div>
@@ -117,8 +127,7 @@ function ThemeSwitch({ preference, selectTheme }: ReturnType<typeof useTheme>) {
 }
 
 function WorkspaceSwitch() {
-  return <details className="platform-menu platform-workspace"
-    onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
+  return <details className="platform-menu platform-workspace" onKeyDown={dismissFlyout}>
     <summary>
       <div className="platform-workspace-mark"><MapPinned size={17} aria-hidden="true" /></div>
       <span><strong>Bengaluru</strong><small>Exercise workspace</small></span>
@@ -134,14 +143,10 @@ function WorkspaceSwitch() {
   </details>
 }
 
-function AccountMenu({ exercise }: { exercise: boolean }) {
+function AccountMenu({ exercise, signOut }: { exercise: boolean; signOut: () => void }) {
   const account = useAccount()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
-  const [notice, setNotice] = useState('')
   const signedIn = account.status === 'signedIn'
-  return <details className="platform-menu platform-account"
-    onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
+  return <details className="platform-menu platform-account" onKeyDown={dismissFlyout}>
     <summary className="platform-icon-button" aria-label="Account menu" title="Account menu">
       {signedIn && account.profile?.displayName ? <span className="platform-account-initial">{account.profile.displayName[0].toUpperCase()}</span> : <UserRound size={17} aria-hidden="true" />}
     </summary>
@@ -152,16 +157,12 @@ function AccountMenu({ exercise }: { exercise: boolean }) {
         <Link className="platform-menu-item" to="/profile" onClick={closeFlyout}><Settings size={16} /> Account settings</Link>
         <button className="platform-menu-item" type="button" onClick={(event) => {
           closeFlyout(event)
-          setNotice('')
-          void account.signOut().then(() => {
-            if (pathname !== '/profile') navigate('/')
-          }).catch(() => setNotice('Sign-out failed. Please try again.'))
+          signOut()
         }}><LogOut size={16} /> Sign out</button>
       </> : <>
         <Link className="platform-menu-item" to="/login" onClick={closeFlyout}><UserRound size={16} /> Sign in</Link>
         <Link className="platform-menu-item" to="/register" onClick={closeFlyout}><ShieldCheck size={16} /> Create account</Link>
       </>}
-      {notice && <p className="platform-account-detail" role="alert">{notice}</p>}
     </div>
   </details>
 }
@@ -170,8 +171,7 @@ function NetworkIndicator({ pending }: { pending: number }) {
   const { offline, simulated, live, setSimulated } = useNetwork()
   const Icon = offline ? WifiOff : Wifi
   const label = offline ? 'Offline' : live ? 'Live updates' : 'Connecting'
-  return <details className="platform-menu platform-network"
-    onKeyDown={(event) => { if (event.key === 'Escape') event.currentTarget.open = false }}>
+  return <details className="platform-menu platform-network" onKeyDown={dismissFlyout}>
     <summary className={cn('platform-network-trigger', offline && 'platform-network-offline')} aria-label={label + ', connection and sync'} title={label}>
       <Icon size={15} aria-hidden="true" /><span>{label}</span>{pending > 0 && <small>{pending}</small>}
     </summary>
@@ -193,6 +193,8 @@ export function Shell({ children }: PropsWithChildren) {
   const mobileOpen = drawerPath === location.pathname
   const setMobileOpen = (open: boolean) => setDrawerPath(open ? location.pathname : undefined)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [logoutPending, setLogoutPending] = useState(false)
+  const [logoutFailed, setLogoutFailed] = useState(false)
   const [compact, setCompact] = useState(() => { try { return localStorage.getItem('hydrogrid-sidebar') === 'compact' } catch { return false } })
   const [focus, setFocus] = useState(false)
   const focusTrigger = useRef<HTMLButtonElement>(null)
@@ -255,6 +257,19 @@ export function Shell({ children }: PropsWithChildren) {
     }
   }
 
+  async function signOut() {
+    setLogoutFailed(false)
+    setLogoutPending(true)
+    navigate('/', { replace: true })
+    try {
+      await account.signOut()
+    } catch {
+      setLogoutFailed(true)
+    } finally {
+      setLogoutPending(false)
+    }
+  }
+
   const mobileButton = <Dialog.Trigger asChild><Button variant="ghost" size="icon" className="platform-mobile-trigger"
     aria-label="Open navigation"><Menu size={20} aria-hidden="true" /></Button></Dialog.Trigger>
 
@@ -296,11 +311,7 @@ export function Shell({ children }: PropsWithChildren) {
               <Link className="platform-nav-link" to="/profile" onClick={() => setMobileOpen(false)}><Settings size={16} /> Account settings</Link>
               <button type="button" className="platform-nav-link" onClick={() => {
                 setMobileOpen(false)
-                navigate('/', { replace: true })
-                void account.signOut().catch(() => {
-                  // Local access is already removed; server revocation may need a retry.
-                  window.alert('Signed out on this device, but the server could not confirm logout. Reconnect and sign out again.')
-                })
+                void signOut()
               }}><LogOut size={16} /> Sign out</button>
             </> : <Link className="platform-nav-link" to="/login" onClick={() => setMobileOpen(false)}><UserRound size={16} /> Sign in</Link>}
           </div>
@@ -317,7 +328,7 @@ export function Shell({ children }: PropsWithChildren) {
           </nav>
           <div className="platform-tools">
             <ThemeSwitch {...theme} />
-            {status === 'signedIn' ? <AccountMenu exercise={false} /> : <Link className="platform-public-signin" to="/login">Sign in</Link>}
+            {status === 'signedIn' ? <AccountMenu exercise={false} signOut={() => void signOut()} /> : <Link className="platform-public-signin" to="/login">Sign in</Link>}
             <Link className="button button-primary button-sm platform-open-demo" to="/dashboard">Open exercise <ArrowRight size={14} /></Link>
           </div>
         </div> : <>
@@ -339,20 +350,23 @@ export function Shell({ children }: PropsWithChildren) {
             {commandView && <Button ref={focusTrigger} size="icon" variant="ghost" className="platform-focus-control" aria-label={focus ? 'Exit command focus' : 'Focus command center'} onClick={toggleFocus} title={focus ? 'Exit command focus' : 'Focus command center'}>
               {focus ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
             </Button>}
-            <span className="platform-current-role">{role} · Practice</span><AccountMenu exercise />
+            <span className="platform-current-role">{role} · Practice</span><AccountMenu exercise signOut={() => void signOut()} />
           </div>
         </>}
       </header>
-      <div className="platform-mobile-actions" style={{ padding: '8px 12px', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" className="button button-sm" onClick={() => theme.selectTheme(theme.preference === 'light' ? 'dark' : 'light')}>{theme.preference === 'light' ? 'Dark mode' : 'Light mode'}</button>
+      <div className="platform-mobile-actions">
+        <Button size="sm" variant="ghost" onClick={() => theme.selectTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}><SunMoon size={15} aria-hidden="true" /> Switch theme</Button>
         {status === 'signedIn' && <>
-          <Link className="button button-sm" to="/profile">Account settings</Link>
-          <button type="button" className="button button-sm" onClick={() => {
-            void account.signOut().catch(() => window.alert('Server sign-out failed. Please reconnect and try again.'))
-            navigate('/', { replace: true })
-          }}>Sign out</button>
+          <Link className="button button-ghost button-sm" to="/profile">Account settings</Link>
+          <Button size="sm" variant="ghost" onClick={() => void signOut()}>Sign out</Button>
         </>}
       </div>
+      {(logoutPending || (status !== 'signedIn' && logoutFailed)) && <div className="platform-account-issue notice">
+        {logoutPending ? <span role="status">Ending the account session…</span> : <>
+          <span role="alert">This device is signed out. The server session could still be active.</span>
+          <Button size="sm" variant="outline" onClick={() => void signOut()}>Retry server sign-out</Button>
+        </>}
+      </div>}
       <main id="main" tabIndex={-1} className={cn('page', home && 'platform-landing')}>{children}</main>
     </div>
     <Suspense fallback={null}>{paletteOpen && <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} pages={searchPages} exercise={!publicView} />}</Suspense>

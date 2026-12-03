@@ -1,0 +1,8 @@
+.benchmark-strategies{display:flex;flex-wrap:wrap;gap:12px;padding:14px}
+.benchmark-strategy{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-top:3px solid var(--strategy);border-radius:10px;padding:14px;display:grid;gap:7px}
+.benchmark-fifo{--strategy:#a99aef}.benchmark-priority{--strategy:#299b83}.benchmark-fleet{--strategy:#d97706}
+.benchmark-strategy small{color:var(--muted);font-size:.78rem}
+.benchmark-rate{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.benchmark-meter{height:7px;background:color-mix(in srgb,var(--muted) 20%,transparent);border-radius:999px;overflow:hidden}
+.benchmark-meter span{display:block;height:100%;background:var(--strategy)}
+@media(max-width:568px){.benchmark-strategies{padding:10px;gap:8px}.benchmark-strategy{flex-basis:100%}}

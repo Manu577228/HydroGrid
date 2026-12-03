@@ -423,3 +423,6 @@
 .platform-drawer-choice { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 42px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: var(--surface-raised); font-size: .73rem; cursor: pointer; }
 .platform-drawer-choice[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); background: var(--surface-hover); }
 .platform-drawer-account .platform-nav-link { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+
+.platform-mobile-actions { display: none; }
+@media (max-width: 1024px) { .platform-mobile-actions { display: flex; position: relative; z-index: 2; } .platform-mobile-actions > * { min-height: 44px; touch-action: manipulation; cursor: pointer; } }

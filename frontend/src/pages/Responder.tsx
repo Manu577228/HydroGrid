@@ -35,6 +35,7 @@ import { queueMission, retryQueuedAction, useQueue } from '../offline'
 import { useSnapshot } from '../snapshots'
 import type { IncidentStatus } from '../types'
 import './workflows.css'
+import './responder.css'
 
 const nextStatus: Partial<Record<IncidentStatus, IncidentStatus>> = { ASSIGNED: 'EN_ROUTE', EN_ROUTE: 'ON_SCENE', ON_SCENE: 'RESOLVED' }
 const nextLabels: Partial<Record<IncidentStatus, string>> = { ASSIGNED: 'Mark en route', EN_ROUTE: 'Mark on scene', ON_SCENE: 'Complete mission' }
@@ -101,11 +102,20 @@ export function ResponderPage() {
     finally { setSaving(false) }
   }
 
-  return <>
+  const locationLabel = (id: string) => graph.data?.nodes.find(node => node.id === id)?.label ?? id
+  const activeCount = missions.filter(item => item.status !== 'RESOLVED').length
+  const unsentCount = queue.filter(action => action.status !== 'sent').length
+
+  return <div className="responder-workspace">
     <PageTitle icon={<Radio size={24} aria-hidden="true" />} title="Responder console" description="Check a rescue team’s route, then mark when it leaves, arrives, and completes the mission." />
+    <div className="responder-overview" aria-label="Mission overview">
+      <div className="panel"><Radio size={18}/><span>Active missions<strong>{incidents.data ? activeCount : "—"}</strong></span></div>
+      <div className="panel"><CircleCheck size={18}/><span>Completed<strong>{incidents.data ? missions.length - activeCount : "—"}</strong></span></div>
+      <div className="panel"><ClipboardCheck size={18}/><span>Unsent updates<strong>{unsentCount}</strong></span></div>
+    </div>
     {offline && <div className="notice"><WifiOff size={17} /> Offline. Mission updates stay on this device until you reconnect.</div>}
     {archived > 0 && <div className="notice" role="status"><ClipboardCheck size={16} />{archived} unsent mission updates are saved from the previous exercise. Their original assignments cannot be resumed.</div>}
-    <div className="workspace-split wide-first">
+    <div className="workspace-split wide-first responder-map-layout">
       <section className="panel">
         <PanelTitle icon={<RouteIcon size={17} />} title="Mission route" detail="Simulated travel through the current road network" />
         {graph.data ? <OperatingMap graph={graph.data} incidents={selected ? [selected] : []} units={unit ? [unit] : []} selected={selected} route={route.data} /> : offline ? <Empty>Connect once to save the road graph on this device.</Empty> : graph.isError ? <ErrorNotice error={graph.error} /> : <Loading label="Loading mission map" />}
@@ -116,17 +126,17 @@ export function ResponderPage() {
         <PanelTitle icon={<Radio size={17} />} title="Assigned missions" detail={missions.filter((item) => item.status !== 'RESOLVED').length + ' in progress'} />
         <div className="mission-list">
           {missions.map((item) => <button type="button" className={'mission-row' + (selected?.id === item.id ? ' incident-selected' : '')} key={item.id} aria-pressed={selected?.id === item.id} onClick={() => { setSelectedId(item.id); setError(undefined) }}>
-            <div><strong>{item.summary}</strong><small>{item.nodeId} · {item.people} people</small></div><StatusBadge status={item.status} />
+            <div><strong>{item.summary}</strong><small>{locationLabel(item.nodeId)} · {item.people} people</small></div><span className="responder-badges"><SeverityBadge severity={item.severity}/><StatusBadge status={item.status} /></span>
           </button>)}
           {!missions.length && (offline ? <Empty>No missions saved on this device.</Empty> : incidents.isError ? <ErrorNotice error={incidents.error} /> : incidents.isPending ? <Loading label="Loading assignments" /> : <Empty><Link to="/command" className="text-link">Dispatch a unit in the command center <ArrowRight size={14} /></Link></Empty>)}
         </div>
       </section>
     </div>
-    {selected && shownStatus && <section className="panel">
-      <PanelTitle icon={<ClipboardCheck size={18} />} title={selected.summary} detail="Mission details" actions={<SeverityBadge severity={selected.severity} />} />
+    {selected && shownStatus && <section className="panel responder-detail">
+      <PanelTitle icon={<ClipboardCheck size={18} />} title={selected.summary} detail={multi ? "Fleet mission · aggregate progress" : "Single-unit mission"} actions={<SeverityBadge severity={selected.severity} />} />
       <div className="panel-body side-stack">
         <div className="mission-facts">
-          <span><MapPin size={17} />{selected.nodeId}</span><span><Users size={17} />{selected.people} people affected</span>
+          <span><MapPin size={17} />{locationLabel(selected.nodeId)}</span><span><Users size={17} />{selected.people} people affected</span>
           {unit && <span><BusFront size={17} />{unit.name} · {equipmentLabel(unit.equipment)}</span>}
         </div>
         {multi && <section aria-label="Fleet assignments">
@@ -152,5 +162,5 @@ export function ResponderPage() {
         {next && !multi && <div><Button className="responder-action" size="lg" disabled={saving} onClick={() => void update()}><ArrowRight size={16} />{nextLabels[shownStatus]}</Button></div>}
       </div>
     </section>}
-  </>
+  </div>
 }

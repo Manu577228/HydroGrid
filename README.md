@@ -15,7 +15,7 @@
 
 Watch the complete HydroGrid demonstration directly below, with narration and colorful animated subtitles. Follow citizen SOS reporting, offline synchronization, intelligent rescue dispatch, flood-aware routing, reproducible simulations, and the full-stack architecture.
 
-https://github.com/user-attachments/assets/4d501432-54e1-4568-9b53-6fa4f46b8c27
+https://github.com/user-attachments/assets/2ca5c4f7-a96b-4b7b-9644-85ac0f1a0b78
 
 **Embedded demo:** 2 minutes 55 seconds · Compressed for GitHub · Narrated with animated subtitles
 

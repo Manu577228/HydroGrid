@@ -496,6 +496,31 @@ class HydroGridIntegrationTest {
                 .isEqualTo(before.path(0).path("status"));
     }
 
+    @Test
+    void copilotChatValidatesRequestsAndPreservesWorkspaceScope() {
+        UUID session = UUID.randomUUID();
+        String coordinator = token(session, "COORDINATOR");
+        String responder = token(session, "RESPONDER");
+        String path = "/api/copilot/chat";
+        assertThat(http.postForEntity(path, Map.of("question", "critical incidents"), JsonNode.class)
+                .getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(post(path, responder, Map.of("question", "critical incidents"))
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(post(path, coordinator, Map.of("question", " "))
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(post(path, coordinator, Map.of("question", "x".repeat(301)))
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        var before = get("/api/units", coordinator).getBody();
+        var reply = post(path, coordinator, Map.of("question", "available rescue units"));
+        assertThat(reply.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(reply.getBody().path("mode").asText()).isIn("DETERMINISTIC", "GEMINI");
+        assertThat(reply.getBody().path("answer").asText()).contains("Available units:", "Human review required");
+        var unsupported = post(path, coordinator, Map.of("question", "tell me a joke"));
+        assertThat(unsupported.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(unsupported.getBody().path("mode").asText()).isEqualTo("DETERMINISTIC");
+        assertThat(get("/api/units", coordinator).getBody()).isEqualTo(before);
+    }
+
     private String createIncident(String token) {
         return post("/api/incidents", token, report(UUID.randomUUID())).getBody().get("id").asText();
     }

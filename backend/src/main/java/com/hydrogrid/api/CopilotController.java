@@ -23,12 +23,19 @@ class CopilotController {
     private final ShelterStore shelters;
     private final SessionStore sessions;
     private final SpatialGraph graph;
+    private final GeminiCopilot gemini;
+    private final org.springframework.transaction.support.TransactionTemplate snapshot;
 
-    CopilotController(IncidentStore incidents, ShelterStore shelters, SessionStore sessions, SpatialGraph graph) {
+    CopilotController(IncidentStore incidents, ShelterStore shelters, SessionStore sessions, SpatialGraph graph, GeminiCopilot gemini,
+                      org.springframework.transaction.PlatformTransactionManager transactions) {
         this.incidents = incidents;
         this.shelters = shelters;
         this.sessions = sessions;
         this.graph = graph;
+        this.gemini = gemini;
+        this.snapshot = new org.springframework.transaction.support.TransactionTemplate(transactions);
+        this.snapshot.setReadOnly(true);
+        this.snapshot.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
     record Priority(UUID incidentId, String severity, int score, int people, boolean medical,
@@ -39,6 +46,24 @@ class CopilotController {
     record Allocation(String unitId, int people, double travelMinutes) {}
     record Explanation(UUID incidentId, String severity, int score, int people, boolean feasible,
                        List<Allocation> allocations, String advisory) {}
+
+    record Summary(String mode, Briefing briefing, String narrative) {}
+
+    @GetMapping("/summary")
+    public Summary summary(@AuthenticationPrincipal Jwt jwt) {
+        Briefing b = java.util.Objects.requireNonNull(snapshot.execute(status -> briefing(jwt)));
+        var aggregate = java.util.Map.of(
+                "openIncidents", b.openIncidents(),
+                "unassignedIncidents", b.unassignedIncidents(),
+                "criticalUnassigned", b.criticalUnassigned(),
+                "availableUnits", b.availableUnits(),
+                "availableSeats", b.availableSeats(),
+                "shelterPlaces", b.shelterPlaces(),
+                "blockedRoads", b.blockedRoads());
+        var narrative = gemini.summarize(aggregate);
+        return new Summary(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b,
+                narrative.orElse(b.advisory()));
+    }
 
     @GetMapping("/briefing")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

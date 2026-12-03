@@ -1,0 +1,65 @@
+package com.hydrogrid.api;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@Component
+class GeminiCopilot {
+    private final ObjectMapper json;
+    private final String key;
+    private final String model;
+    private final HttpClient client = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(4)).build();
+    private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(2);
+
+    GeminiCopilot(ObjectMapper json, @Value("${GEMINI_API_KEY:}") String key,
+                  @Value("${GEMINI_MODEL:}") String model) {
+        this.json = json;
+        this.key = key;
+        this.model = model;
+    }
+
+    Optional<String> summarize(Object aggregate) {
+        if (key.isBlank() || !model.matches("[a-zA-Z0-9_-]{1,100}") || !slots.tryAcquire()) {
+            return Optional.empty();
+        }
+        try {
+            String prompt = "Summarize this synthetic flood exercise snapshot in at most 120 words. "
+                    + "Use only supplied facts. Do not invent routes, capacity or incident details. "
+                    + "Do not issue dispatch orders. State that human review is required. Data: "
+                    + json.writeValueAsString(aggregate);
+            String body = json.writeValueAsString(Map.of(
+                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
+                    "generationConfig", Map.of("temperature", 0.2, "maxOutputTokens", 512)));
+            var request = HttpRequest.newBuilder(URI.create(
+                    "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
+                    .timeout(Duration.ofSeconds(12))
+                    .header("x-goog-api-key", key)
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) return Optional.empty();
+            JsonNode candidate = json.readTree(response.body()).path("candidates").path(0);
+            if (!"STOP".equals(candidate.path("finishReason").asText())) return Optional.empty();
+            String answer = candidate.path("content").path("parts").path(0).path("text").asText("").strip();
+            return answer.isEmpty() || answer.length() > 2000 ? Optional.empty() : Optional.of(answer);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        } catch (Exception ex) {
+            return Optional.empty();
+        } finally {
+            slots.release();
+        }
+    }
+}

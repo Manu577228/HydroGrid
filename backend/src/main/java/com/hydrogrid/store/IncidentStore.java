@@ -277,6 +277,21 @@ public class IncidentStore {
                 .orElseThrow(() -> missing("Incident was not found"));
     }
 
+    /** Advisory snapshot only; dispatch must revalidate under transaction locks. */
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public com.hydrogrid.engine.MultiUnitOptimizer.Plan multiUnitPlan(UUID session, UUID incidentId) {
+        StoredIncident incident = get(session, incidentId, false);
+        if (incident.status() != Status.REPORTED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Incident already assigned");
+        }
+        List<UnitInput> candidates = units(session).stream().map(unit -> new UnitInput(
+                unit.id().toString(), unit.nodeId(), unit.capacity(), unit.equipment(),
+                unit.status().equals("AVAILABLE"))).toList();
+        return new com.hydrogrid.engine.MultiUnitOptimizer(graph.engine()).plan(
+                incident.nodeId(), input(incident), candidates,
+                graph.snapshot(sessions.intensity(session)).blockedRoadIds());
+    }
+
     private Match matches(UUID session, StoredIncident incident, int intensity) {
         List<UnitInput> candidates = units(session).stream().map(unit -> new UnitInput(
                 unit.id().toString(), unit.nodeId(), unit.capacity(), unit.equipment(),

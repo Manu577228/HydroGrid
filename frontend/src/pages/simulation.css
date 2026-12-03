@@ -1,0 +1,7 @@
+.simulation-workspace{display:grid;gap:16px;min-width:0}
+.simulation-context{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:.8rem}
+.simulation-context span{display:flex;align-items:center;gap:7px}
+.simulation-workspace .simulation-top{margin:0;min-width:0}
+.simulation-workspace .simulation-top>.panel{min-width:0}
+.simulation-playback-count{font-variant-numeric:tabular-nums}
+@media(max-width:568px){.simulation-workspace{gap:12px}.simulation-workspace .playback-controls{flex-wrap:wrap}.simulation-workspace .form-footer .button{min-height:44px}}

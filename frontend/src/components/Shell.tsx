@@ -318,6 +318,16 @@ export function Shell({ children }: PropsWithChildren) {
           </div>
         </>}
       </header>
+      <div className="platform-mobile-actions" style={{ padding: '8px 12px', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" className="button button-sm" onClick={() => theme.selectTheme(theme.preference === 'light' ? 'dark' : 'light')}>{theme.preference === 'light' ? 'Dark mode' : 'Light mode'}</button>
+        {status === 'signedIn' && <>
+          <Link className="button button-sm" to="/profile">Account settings</Link>
+          <button type="button" className="button button-sm" onClick={() => {
+            void account.signOut().catch(() => window.alert('Server sign-out failed. Please reconnect and try again.'))
+            navigate('/', { replace: true })
+          }}>Sign out</button>
+        </>}
+      </div>
       <main id="main" tabIndex={-1} className={cn('page', home && 'platform-landing')}>{children}</main>
     </div>
     <Suspense fallback={null}>{paletteOpen && <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} pages={searchPages} exercise={!publicView} />}</Suspense>

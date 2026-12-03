@@ -165,7 +165,9 @@ function NetworkIndicator({ pending }: { pending: number }) {
 
 export function Shell({ children }: PropsWithChildren) {
   const location = useLocation()
-  const { status } = useAccount()
+  const account = useAccount()
+  const { status } = account
+  const navigate = useNavigate()
   const [drawerPath, setDrawerPath] = useState<string>()
   const mobileOpen = drawerPath === location.pathname
   const setMobileOpen = (open: boolean) => setDrawerPath(open ? location.pathname : undefined)
@@ -245,8 +247,24 @@ export function Shell({ children }: PropsWithChildren) {
             <Dialog.Close asChild><Button variant="ghost" size="icon" aria-label="Close navigation"><X size={19} /></Button></Dialog.Close>
           </div>
           <Navigation close={() => setMobileOpen(false)} />
-          {status === 'signedIn' ? <Link className="platform-nav-link" to="/profile"><Settings size={16} /> Account settings</Link> :
-            <Link className="platform-nav-link" to="/login"><UserRound size={16} /> Sign in</Link>}
+          <div className="platform-drawer-preferences">
+            <strong>Appearance</strong>
+            <div className="platform-drawer-theme" role="group" aria-label="Appearance">
+              {themeChoices.map(({ icon: Icon, label, value }) => <button key={value} type="button"
+                aria-pressed={theme.preference === value} className="platform-drawer-choice"
+                onClick={() => theme.selectTheme(value)}><Icon size={16} aria-hidden="true" /> {label}</button>)}
+            </div>
+          </div>
+          <div className="platform-drawer-account">
+            <strong>Account</strong>
+            {status === 'signedIn' ? <>
+              <Link className="platform-nav-link" to="/profile" onClick={() => setMobileOpen(false)}><Settings size={16} /> Account settings</Link>
+              <button type="button" className="platform-nav-link" onClick={() => {
+                setMobileOpen(false)
+                void account.signOut().then(() => navigate('/', { replace: true }))
+              }}><LogOut size={16} /> Sign out</button>
+            </> : <Link className="platform-nav-link" to="/login" onClick={() => setMobileOpen(false)}><UserRound size={16} /> Sign in</Link>}
+          </div>
       </Dialog.Content>
     </Dialog.Portal>
     <div className="platform-main">

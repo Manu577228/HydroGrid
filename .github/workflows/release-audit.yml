@@ -1,0 +1,109 @@
+name: HydroGrid release audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [hydrogrid-3.0-final-audit]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Collect npm advisories
+        run: |
+          mkdir -p audit-evidence
+          set +e
+          (cd frontend && npm audit --json) > audit-evidence/frontend-all.json
+          echo "frontend all exit: $?" > audit-evidence/npm-status.txt
+          (cd frontend && npm audit --omit=dev --json) > audit-evidence/frontend-runtime.json
+          echo "frontend runtime exit: $?" >> audit-evidence/npm-status.txt
+          (cd e2e && npm audit --json) > audit-evidence/e2e.json
+          echo "e2e exit: $?" >> audit-evidence/npm-status.txt
+          cat audit-evidence/npm-status.txt
+          node --input-type=module -e '
+            import fs from "node:fs";
+            for (const name of ["frontend-all", "frontend-runtime", "e2e"]) {
+              const data = JSON.parse(fs.readFileSync("audit-evidence/" + name + ".json", "utf8"));
+              if (!data.metadata?.vulnerabilities || data.error) throw Error("Audit unavailable: " + name);
+              console.log(name, JSON.stringify(data.metadata.vulnerabilities));
+              if (name !== "frontend-all" && data.metadata.vulnerabilities.total > 0) process.exitCode = 1;
+            }
+          '
+      - name: Resolve Java runtime dependencies
+        if: always()
+        run: |
+          mkdir -p audit-evidence
+          (cd backend && mvn -B -ntp dependency:list -DincludeScope=runtime -DoutputFile=../audit-evidence/maven-runtime.txt)
+      - name: Query OSV for resolved runtime coordinates
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, urllib.request
+          root = pathlib.Path("audit-evidence")
+          coordinates = sorted(set(re.findall(r"^\s*([\w.\-]+):([\w.\-]+):[^:\s]+:(?:[^:\s]+:)?([^:\s]+):(?:compile|runtime)\b", (root / "maven-runtime.txt").read_text(), re.M)))
+          if not coordinates:
+              raise RuntimeError("No Maven runtime dependencies parsed")
+          queries = [{"package":{"ecosystem":"Maven","name":g+":"+a},"version":v} for g,a,v in coordinates]
+          req = urllib.request.Request("https://api.osv.dev/v1/querybatch", data=json.dumps({"queries":queries}).encode(), headers={"Content-Type":"application/json"})
+          with urllib.request.urlopen(req, timeout=60) as response:
+              data = json.load(response)
+          if len(data.get("results", [])) != len(queries):
+              raise RuntimeError("OSV response count mismatch")
+          matches = [{"coordinate":q, "advisories":r.get("vulns", [])} for q,r in zip(queries,data["results"]) if r.get("vulns")]
+          (root / "maven-osv.json").write_text(json.dumps({"coordinates":len(queries),"matches":matches}, indent=2))
+          print("Resolved Maven coordinates:", len(queries))
+          print("Packages with OSV matches:", len(matches))
+          for match in matches:
+              print(match["coordinate"], [v["id"] for v in match["advisories"]])
+          print("Java matches require applicability review before release; scanner success is not clearance.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit-evidence
+          path: audit-evidence/
+  accessibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: docker compose up -d --build --wait
+      - name: Wait for health
+        run: curl --fail --silent --show-error --retry 25 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/api/health
+      - name: Responsive WCAG scan
+        working-directory: e2e
+        env:
+          HYDROGRID_SCREENSHOTS_DIR: audit-screenshots
+        run: |
+          set -o pipefail
+          npm run check:accessibility | tee audit-results.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-accessibility-evidence
+          path: |
+            e2e/audit-results.log
+            e2e/audit-screenshots/
+      - run: docker compose down -v
+        if: always()

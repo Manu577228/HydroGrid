@@ -9,7 +9,7 @@ import { Button, ErrorNotice, SeverityBadge } from './ui'
 
 import './copilot.css'
 
-const suggestions = ['Which incidents should I prioritize?', 'Available rescue units?', 'Shelter capacity?', 'Which roads are blocked?']
+const suggestions = ['Which incidents should I prioritize?', 'Available rescue units?', 'Global fleet plan?', 'Shelter capacity?', 'Which roads are blocked?']
 const allocationQuestion = 'Explain the rescue allocation for this incident.'
 type ChatContext = Omit<CopilotQuestion, 'question'>
 type ConversationTurn = { id: number; question: string; reply: CopilotReply }

@@ -49,6 +49,48 @@ class CopilotController {
 
     record Summary(String mode, Briefing briefing, String narrative) {}
 
+    record ChatRequest(@jakarta.validation.constraints.NotBlank
+                       @jakarta.validation.constraints.Size(max = 300) String question) {}
+    record ChatReply(String mode, Instant generatedAt, String answer) {}
+
+    @PostMapping("/chat")
+    public ChatReply chat(@AuthenticationPrincipal Jwt jwt,
+                          @jakarta.validation.Valid @RequestBody ChatRequest request) {
+        Briefing b = java.util.Objects.requireNonNull(snapshot.execute(status -> briefing(jwt)));
+        String q = request.question().toLowerCase(java.util.Locale.ROOT);
+        // Only a fixed intent and aggregate counts leave this service, never raw user text.
+        String topic;
+        String answer;
+        Object facts;
+        if (q.contains("shelter")) {
+            topic = "shelter capacity";
+            facts = java.util.Map.of("shelterPlaces", b.shelterPlaces());
+            answer = "Available shelter places: " + b.shelterPlaces() + ". Verify admission capacity before moving people.";
+        } else if (q.contains("road") || q.contains("route")) {
+            topic = "road closures";
+            facts = java.util.Map.of("blockedRoads", b.blockedRoads());
+            answer = "Blocked roads: " + b.blockedRoads() + ". Review the operating map for specific routes.";
+        } else if (q.contains("unit") || q.contains("fleet") || q.contains("vehicle")) {
+            topic = "fleet availability";
+            facts = java.util.Map.of("availableUnits", b.availableUnits(), "availableSeats", b.availableSeats());
+            answer = "Available units: " + b.availableUnits() + "; total seats: " + b.availableSeats()
+                    + ". Compatibility and reachability must be checked per incident.";
+        } else if (q.contains("priority") || q.contains("priorit") || q.contains("critical") || q.contains("incident") || q.contains("brief") || q.contains("summary")) {
+            topic = "incident priorities";
+            facts = java.util.Map.of("openIncidents", b.openIncidents(), "unassignedIncidents", b.unassignedIncidents(),
+                    "criticalUnassigned", b.criticalUnassigned());
+            answer = "Open incidents: " + b.openIncidents() + "; unassigned: " + b.unassignedIncidents()
+                    + "; critical unassigned: " + b.criticalUnassigned() + ". Review the priority queue.";
+        } else {
+            return new ChatReply("DETERMINISTIC", b.generatedAt(),
+                    "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.");
+        }
+        var narrative = gemini.summarize(java.util.Map.of("topic", topic, "facts", facts));
+        return new ChatReply(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b.generatedAt(),
+                answer + (narrative.isPresent() ? "\\n\\nAI commentary (verify against the snapshot): " + narrative.get() : "")
+                        + "\\nHuman review required. Exercise only.");
+    }
+
     @GetMapping("/summary")
     public Summary summary(@AuthenticationPrincipal Jwt jwt) {
         Briefing b = java.util.Objects.requireNonNull(snapshot.execute(status -> briefing(jwt)));

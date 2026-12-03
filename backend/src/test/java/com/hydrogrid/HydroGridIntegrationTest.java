@@ -340,6 +340,58 @@ class HydroGridIntegrationTest {
         assertThat(http.getForEntity(path, JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
+    @Autowired
+    org.springframework.jdbc.core.simple.JdbcClient fleetDb;
+
+    @Test
+    void fleetDispatchRaceAndIndividualMissionReplay() throws Exception {
+        UUID session = UUID.randomUUID();
+        String coordinator = token(session, "COORDINATOR");
+        String responder = token(session, "RESPONDER");
+        String a = createIncident(coordinator);
+        String b = createIncident(coordinator);
+        // Controlled fixture: exactly two eligible units, neither sufficient alone.
+        fleetDb.sql("UPDATE rescue_units SET status = 'BUSY' WHERE session_id = :session")
+                .param("session", session).update();
+        var node = fleetDb.sql("SELECT node_id FROM incidents WHERE id = :id")
+                .param("id", UUID.fromString(a)).query(String.class).single();
+        var ids = List.of(UUID.randomUUID(), UUID.randomUUID());
+        for (UUID id : ids) {
+            fleetDb.sql("""
+                    INSERT INTO rescue_units(id, session_id, name, node_id, capacity, equipment, status)
+                    VALUES (:id, :session, 'Fleet test', :node, 2, ARRAY['BOAT','MEDICAL'], 'AVAILABLE')
+                    """).param("id", id).param("session", session).param("node", node).update();
+        }
+        var body = Map.of("unitIds", ids);
+        String first = "/api/incidents/" + a;
+        String second = "/api/incidents/" + b;
+        assertThat(post(first + "/multi-unit-dispatch", responder, body).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        var results = race(() -> post(first + "/multi-unit-dispatch", coordinator, body),
+                () -> post(second + "/multi-unit-dispatch", coordinator, body));
+        assertThat(results.stream().map(r -> r.getStatusCode().value()).toList())
+                .containsExactlyInAnyOrder(204, 409);
+        String winner = results.getFirst().getStatusCode().is2xxSuccessful() ? first : second;
+        String loser = winner.equals(first) ? second : first;
+        assertThat(get(loser + "/unit-assignments", coordinator).getBody().size()).isZero();
+        assertThat(get(winner + "/unit-assignments", responder).getBody().size()).isEqualTo(2);
+        assertThat(post(winner + "/status", responder, action("EN_ROUTE")).getStatusCode())
+                .isEqualTo(HttpStatus.CONFLICT);
+        for (int i = 0; i < ids.size(); i++) {
+            String path = winner + "/unit-assignments/" + ids.get(i) + "/status";
+            assertThat(post(path, responder, action("ON_SCENE")).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+            assertThat(post(path, responder, action("EN_ROUTE")).getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(post(path, responder, action("ON_SCENE")).getStatusCode()).isEqualTo(HttpStatus.OK);
+            var complete = action("RESOLVED");
+            var result = post(path, responder, complete);
+            assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(result.getBody().path("status").asText()).isEqualTo(i == 0 ? "ASSIGNED" : "RESOLVED");
+            assertThat(post(path, responder, complete).getStatusCode()).isEqualTo(HttpStatus.OK);
+        }
+        assertThat(fleetDb.sql("SELECT count(*) FROM rescue_units WHERE session_id = :session AND id IN (:ids) AND status = 'AVAILABLE'")
+                .param("session", session).param("ids", ids).query(Integer.class).single()).isEqualTo(2);
+    }
+
     @Test
     void simultaneousDispatchCannotDoubleBookAndMissionReplayReleasesUnitOnce() throws Exception {
         UUID session = UUID.randomUUID();

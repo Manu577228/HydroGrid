@@ -459,15 +459,22 @@ class HydroGridIntegrationTest {
         String other = token(UUID.randomUUID(), "COORDINATOR");
         String foreignIncident = createIncident(other);
         String path = "/api/fleet/advisory";
+        var expectedIds = StreamSupport.stream(get("/api/incidents", coordinator).getBody().spliterator(), false)
+                .filter(i -> "REPORTED".equals(i.path("status").asText()) && i.path("assignedUnitId").isNull())
+                .map(i -> i.path("id").asText()).toList();
         var beforeUnits = get("/api/units", coordinator).getBody();
         var beforeAudit = get("/api/audit", coordinator).getBody();
         var response = get(path, coordinator);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         var advisory = response.getBody();
-        assertThat(advisory.path("pending").asInt()).isEqualTo(1);
-        assertThat(advisory.path("considered").asInt()).isEqualTo(1);
+        assertThat(advisory.path("pending").asInt()).isEqualTo(expectedIds.size());
+        assertThat(advisory.path("considered").asInt()).isEqualTo(expectedIds.size());
         assertThat(advisory.path("omittedIncidents").asInt()).isZero();
-        assertThat(advisory.path("assignments").size() + advisory.path("unplannedIncidentIds").size()).isEqualTo(1);
+        assertThat(advisory.path("assignments").size() + advisory.path("unplannedIncidentIds").size()).isEqualTo(expectedIds.size());
+        var actualIds = new java.util.ArrayList<String>();
+        advisory.path("assignments").forEach(a -> actualIds.add(a.path("incidentId").asText()));
+        advisory.path("unplannedIncidentIds").forEach(a -> actualIds.add(a.asText()));
+        assertThat(actualIds).containsExactlyInAnyOrderElementsOf(expectedIds);
         assertThat(advisory.toString()).contains(incident).doesNotContain(foreignIncident);
         assertThat(get("/api/units", coordinator).getBody()).isEqualTo(beforeUnits);
         assertThat(get("/api/audit", coordinator).getBody()).isEqualTo(beforeAudit);

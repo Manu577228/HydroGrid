@@ -35,6 +35,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -43,9 +44,15 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -58,11 +65,21 @@ import static java.util.UUID.randomUUID;
 
 @Service
 public class IncidentStore {
+    private static final int PAGE_SIZE = 20;
     private static final Set<String> EXERCISE_REVIEW_REASONS =
             Set.of("Field verification", "Conditions changed", "Report correction");
     private static final String INCIDENT_SELECT = """
             SELECT i.*, ST_Y(i.position) lat, ST_X(i.position) lng
             FROM incidents i WHERE session_id = :session
+            """;
+    private static final String INCIDENT_WINDOW = """
+            FROM incidents i WHERE i.session_id = :session
+                AND i.created_at >= :lower AND i.created_at < :upper
+            """;
+    // Preserve Java UUID ordering, in which the high and low halves are signed.
+    private static final String UUID_ORDER = """
+            (i.id < '80000000-0000-0000-0000-000000000000'::uuid),
+            LEFT(i.id::text, 18) COLLATE "C", (SUBSTRING(i.id::text, 20, 1) COLLATE "C" < '8'), i.id
             """;
     private static final String UNIT_SELECT = """
             SELECT u.*, ST_Y(n.position) lat, ST_X(n.position) lng
@@ -97,6 +114,79 @@ public class IncidentStore {
                 .sorted(Comparator.comparingInt(Incident::score).reversed()
                         .thenComparing(Incident::createdAt).thenComparing(Incident::id))
                 .toList();
+    }
+
+    public enum IncidentOrder {
+        PRIORITY(null, Comparator.comparingInt(Incident::score).reversed().thenComparing(Incident::createdAt)),
+        NEWEST("i.created_at DESC", Comparator.comparing(Incident::createdAt).reversed()),
+        OLDEST("i.created_at ASC", Comparator.comparing(Incident::createdAt)),
+        PEOPLE("i.people DESC, i.created_at ASC", Comparator.comparingInt(Incident::people).reversed()
+                .thenComparing(Incident::createdAt));
+
+        private final String sql;
+        private final Comparator<Incident> order;
+
+        IncidentOrder(String sql, Comparator<Incident> order) {
+            this.sql = sql;
+            this.order = order.thenComparing(Incident::id);
+        }
+    }
+
+    public record IncidentQuery(Instant lower, Instant upper, Hazard hazard, Status status, Severity severity,
+                                String term, IncidentOrder order, int page) {}
+
+    public record IncidentPage(List<Incident> items, int total, int page, int pages) {}
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public IncidentPage page(UUID session, IncidentQuery filter, Instant now) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("session", session);
+        params.put("lower", databaseTimeBoundary(filter.lower()));
+        params.put("upper", databaseTimeBoundary(filter.upper()));
+        StringBuilder from = new StringBuilder(INCIDENT_WINDOW);
+        if (filter.hazard() != null) {
+            from.append(" AND i.hazard = :hazard");
+            params.put("hazard", filter.hazard().name());
+        }
+        if (filter.status() != null) {
+            from.append(" AND i.status = :status");
+            params.put("status", filter.status().name());
+        }
+        String select = "SELECT i.*, ST_Y(i.position) lat, ST_X(i.position) lng " + from;
+        if (filter.severity() == null && filter.term().isEmpty() && filter.order().sql != null) {
+            int total = db.sql("SELECT COUNT(*) " + from).params(params).query(Integer.class).single();
+            int pages = Math.max(1, Math.ceilDiv(total, PAGE_SIZE));
+            int page = Math.min(filter.page(), pages);
+            params.put("limit", PAGE_SIZE);
+            params.put("offset", (page - 1) * PAGE_SIZE);
+            var items = db.sql(select + " ORDER BY " + filter.order().sql + ", " + UUID_ORDER + " LIMIT :limit OFFSET :offset")
+                    .params(params).query(IncidentStore::readIncident).list().stream().map(row -> view(row, now)).toList();
+            return new IncidentPage(items, total, page, pages);
+        }
+
+        // Priority changes as a report waits. Text matching also retains Java's Locale.ROOT case folding.
+        var items = db.sql(select).params(params).query(IncidentStore::readIncident).list().stream()
+                .filter(row -> filter.term().isEmpty() || matchesPageTerm(row, filter.term()))
+                .map(row -> view(row, now))
+                .filter(row -> filter.severity() == null || filter.severity().name().equals(row.severity()))
+                .sorted(filter.order().order).toList();
+        int pages = Math.max(1, Math.ceilDiv(items.size(), PAGE_SIZE));
+        int page = Math.min(filter.page(), pages);
+        int offset = (page - 1) * PAGE_SIZE;
+        return new IncidentPage(items.subList(offset, Math.min(offset + PAGE_SIZE, items.size())), items.size(), page, pages);
+    }
+
+    private boolean matchesPageTerm(StoredIncident row, String term) {
+        var node = graph.node(row.nodeId());
+        return row.id().toString().contains(term) || row.summary().toLowerCase(Locale.ROOT).contains(term)
+                || row.nodeId().toLowerCase(Locale.ROOT).contains(term)
+                || (node != null && node.label().toLowerCase(Locale.ROOT).contains(term));
+    }
+
+    private static OffsetDateTime databaseTimeBoundary(Instant instant) {
+        // A ceiling preserves both the inclusive start and exclusive end against microsecond storage.
+        Instant micros = instant.truncatedTo(ChronoUnit.MICROS);
+        return (instant.equals(micros) ? micros : micros.plus(1, ChronoUnit.MICROS)).atOffset(ZoneOffset.UTC);
     }
 
     public Incident detail(UUID session, UUID id) {
@@ -434,8 +524,12 @@ public class IncidentStore {
     }
 
     private Incident view(StoredIncident incident) {
+        return view(incident, Instant.now());
+    }
+
+    private Incident view(StoredIncident incident, Instant now) {
         HydroEngine engine = graph.engine();
-        IncidentInput input = input(incident);
+        IncidentInput input = input(incident, now);
         var triage = incident.overrideSeverity() == null
                 ? engine.triage(incident.reportedSeverity(), input)
                 : engine.triageOverride(incident.overrideSeverity(), input);
@@ -446,8 +540,12 @@ public class IncidentStore {
     }
 
     private static IncidentInput input(StoredIncident incident) {
+        return input(incident, Instant.now());
+    }
+
+    private static IncidentInput input(StoredIncident incident, Instant now) {
         int wait = incident.status() == Status.REPORTED
-                ? (int) Math.clamp(Duration.between(incident.createdAt(), Instant.now()).toMinutes(), 0, 30)
+                ? (int) Math.clamp(Duration.between(incident.createdAt(), now).toMinutes(), 0, 30)
                 : 0;
         return new IncidentInput(incident.people(), incident.medical(), incident.vulnerable(), incident.depthCm(),
                 incident.immediateDanger(), incident.hazard().name(), wait);

@@ -63,9 +63,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Base64;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
@@ -76,7 +74,6 @@ class AccountController {
     private static final String REFRESH_COOKIE = "hydrogrid-account-refresh";
     private static final String JSON = MediaType.APPLICATION_JSON_VALUE;
     private static final Duration ACCESS_DURATION = Duration.ofMinutes(10);
-    private static final Duration RATE_WINDOW = Duration.ofMinutes(10);
     private static final Set<String> LOCAL_HOSTS = Set.of("127.0.0.1", "localhost", "[::1]", "::1");
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Set<String> TIME_ZONES = ZoneId.getAvailableZoneIds();
@@ -85,15 +82,17 @@ class AccountController {
     private final PasswordEncoder passwords;
     private final JwtEncoder encoder;
     private final FrontendOrigin frontendOrigin;
+    private final AccountRateLimiter rateLimiter;
     private final String missingAccountHash;
     private final Semaphore passwordWorkers = new Semaphore(2);
-    private final Map<String, AttemptWindow> attempts = new HashMap<>();
 
-    AccountController(AccountStore accounts, PasswordEncoder passwords, JwtEncoder encoder, FrontendOrigin frontendOrigin) {
+    AccountController(AccountStore accounts, PasswordEncoder passwords, JwtEncoder encoder, FrontendOrigin frontendOrigin,
+                      AccountRateLimiter rateLimiter) {
         this.accounts = accounts;
         this.passwords = passwords;
         this.encoder = encoder;
         this.frontendOrigin = frontendOrigin;
+        this.rateLimiter = rateLimiter;
         this.missingAccountHash = passwords.encode(newRefreshToken());
     }
 
@@ -101,7 +100,7 @@ class AccountController {
     ResponseEntity<AccountAccess> register(HttpServletRequest request, @Valid @RequestBody Register input,
                                            @CookieValue(value = REFRESH_COOKIE, required = false) String previous) {
         requireSameOrigin(request);
-        limit("register:" + request.getRemoteAddr(), 5);
+        limit(Axis.REGISTER_ADDRESS, request.getRemoteAddr());
         passwordSize(input.password(), true);
 
         String refreshToken = newRefreshToken();
@@ -122,9 +121,9 @@ class AccountController {
     ResponseEntity<AccountAccess> login(HttpServletRequest request, @Valid @RequestBody Login input,
                                         @CookieValue(value = REFRESH_COOKIE, required = false) String previous) {
         requireSameOrigin(request);
-        limit("login-ip:" + request.getRemoteAddr(), 20);
+        limit(Axis.LOGIN_ADDRESS, request.getRemoteAddr());
         String email = normalizeEmail(input.email());
-        limit("login-email:" + email, 8);
+        limit(Axis.LOGIN_EMAIL, email);
         passwordSize(input.password(), false);
 
         var credential = accounts.credential(email);
@@ -148,7 +147,7 @@ class AccountController {
                                           @CookieValue(value = REFRESH_COOKIE, required = false) String previous) {
         requireSameOrigin(request);
         if (previous == null) return ResponseEntity.noContent().build();
-        limit("refresh:" + request.getRemoteAddr(), 120);
+        limit(Axis.REFRESH_ADDRESS, request.getRemoteAddr());
         if (!validRefreshToken(previous)) throw invalidSession();
 
         String next = newRefreshToken();
@@ -196,19 +195,8 @@ class AccountController {
                 .body(new AccountAccess(token.getTokenValue(), expiresAt, profile));
     }
 
-    private synchronized void limit(String key, int maximum) {
-        Instant now = Instant.now();
-        AttemptWindow window = attempts.get(key);
-        if (window == null || !window.reset().isAfter(now)) {
-            if (attempts.size() >= 8192) {
-                attempts.values().removeIf(value -> !value.reset().isAfter(now));
-                if (attempts.size() >= 8192) throw limited();
-            }
-            attempts.put(key, new AttemptWindow(1, now.plus(RATE_WINDOW)));
-        } else {
-            if (window.attempts() >= maximum) throw limited();
-            attempts.put(key, new AttemptWindow(window.attempts() + 1, window.reset()));
-        }
+    private void limit(Axis axis, String identity) {
+        if (!rateLimiter.allow(axis, identity)) throw limited();
     }
 
     private void requirePasswordWorker() {
@@ -301,8 +289,6 @@ class AccountController {
     private static ResponseStatusException invalidSession() {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in again to continue");
     }
-
-    private record AttemptWindow(int attempts, Instant reset) {}
 
     public record Register(@NotBlank @Email @Size(max = 254) String email,
                            @NotBlank @Size(max = 80) String displayName,

@@ -26,7 +26,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { Client, ReconnectionTimeMode } from '@stomp/stompjs'
 import type {
-  Cluster, Graph, Incident, IncidentInput, IncidentStatus, Recommendations, Reservation,
+  Cluster, Graph, Incident, IncidentInput, IncidentStatus, MultiUnitPlan, Recommendations, Reservation,
   Role, Route, Scenario, Severity, Shelter, Simulation, TimelineEvent, Unit,
 } from './types'
 
@@ -136,6 +136,7 @@ export const api = {
   dispatch: (id: string, unitId?: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/dispatch', { unitId }),
   status: (id: string, clientId: string, status: IncidentStatus) => request<Incident>('RESPONDER', '/incidents/' + id + '/status', { clientId, status }),
   triage: (id: string, severity: Severity, reason: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/triage', { severity, reason }),
+  multiUnitPlan: (id: string) => request<MultiUnitPlan>('COORDINATOR', '/incidents/' + id + '/multi-unit-plan'),
   recommendations: (id: string) => request<Recommendations>('COORDINATOR', '/incidents/' + id + '/recommendations'),
   timeline: (id: string) => request<TimelineEvent[]>('COORDINATOR', '/incidents/' + id + '/timeline'),
   audit: () => request<TimelineEvent[]>('COORDINATOR', '/audit'),

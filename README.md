@@ -1,6 +1,6 @@
 ![HydroGrid 2.0 — Every SOS Counts](docs/assets/readme-gifs/banner.gif)
 
-# HydroGrid — Real-Time Disaster Response and Rescue Coordination Platform
+# HydroGrid 3.0 — Real-Time Disaster Response and Rescue Coordination Platform
 
 <table>
   <tr>
@@ -33,11 +33,11 @@ https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
 
 **Every SOS Counts.** Practice the path from a citizen’s offline SOS to triage, dispatch, responder updates, and shelter admission. Then replay the same flood scenario under multiple dispatch policies and inspect the trade-offs.
 
-[![HydroGrid checks on the submission branch](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml/badge.svg?branch=submission-final-audit)](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Asubmission-final-audit)
+[![HydroGrid checks on main](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Amain)
 
 [Live Vercel app](https://hydrogrid-response.vercel.app/) · [Render fallback](https://hydrogrid-demo-7v9f.onrender.com/) · [Backend health](https://hydrogrid-demo-7v9f.onrender.com/api/health) · [Judge walkthrough](docs/demo.md)
 
-[Codex Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) · [Architecture](docs/architecture/README.md) · [Latest CI](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Asubmission-final-audit) · [Benchmark results](docs/benchmarks.md) · [Documentation index](docs/README.md)
+[Codex Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) · [Architecture](docs/architecture/README.md) · [Latest CI](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Amain) · [Benchmark results](docs/benchmarks.md) · [Documentation index](docs/README.md)
 
 HydroGrid is an accountable disaster-response prototype for citizens, coordinators, responders, and shelter operators. A practice report survives interrupted connectivity. A coordinator can inspect its priority, compare equipped units and open routes, then approve a dispatch. Responders and shelter operators record separate milestones, which the dashboard and audit history reflect after commit. **Rescue operations in the exercise are synthetic.** Live Bengaluru shows independently sourced geographic and environmental information. For an emergency in India, use the official 112 service. [Emergency Response Support System](https://112.gov.in/)
 
@@ -45,7 +45,7 @@ HydroGrid is an accountable disaster-response prototype for citizens, coordinato
 
 ## HydroGrid 3.0 — engineering upgrade
 
-The 3.0 development baseline extends the existing exercise without changing its human-confirmed dispatch workflow or production hosting topology.
+The 3.0 release candidate extends the existing exercise without changing its human-confirmed dispatch workflow or production hosting topology.
 
 | Upgrade | Implementation and observed evidence |
 | --- | --- |
@@ -81,13 +81,13 @@ flowchart LR
 | --- | --- | --- |
 | 0:00–0:20 | Open the [live demo](https://hydrogrid-response.vercel.app/) and choose **Start interactive demo**. Open **Citizen SOS**, select a map location or landmark, and send a fictional report. | The isolated practice workspace opens without registration. The SOS gets a delivery receipt. |
 | 0:20–0:55 | Open **Command center**, select the new report, and inspect its priority, unit recommendation, and route. Choose a compatible report or seeded incident if a recommendation is unavailable. Review and confirm dispatch, then open **Responder console**. | Coordinator approval creates an assignment. The responder can mark departure, arrival, and completion. |
-| 0:55–1:30 | Open **Shelters** to see capacity, **Analytics & audit** to see committed events, and **Simulation lab** to compare the included dispatch policies. | Reservations and admissions have separate counts. Both policies replay the same scenario inputs. |
+| 0:55–1:30 | Open **Shelters** to see capacity, **Analytics & audit** to see committed events, and **Simulation lab** to compare the included dispatch policies. | Reservations and admissions have separate counts. The compared policies replay the same scenario inputs. |
 
 Free hosting may need about a minute to wake before the first step. The extended walkthrough covers a real browser outage, reconnect and deduplication, an exercise flood detour, and a linked shelter check-in. Use Docker if the hosted service is unavailable. [Verified judge walkthrough](docs/demo.md) · [Two-minute demo storyboard](docs/demo-script.md) · [Local quick start](#run-the-demo)
 
 ## Product showcase
 
-Short walkthroughs from HydroGrid’s practice workspace.
+Short walkthroughs from HydroGrid’s original practice workspace (2.0 media retained as historical examples).
 
 | Operations dashboard | Command center |
 | --- | --- |
@@ -146,7 +146,7 @@ A browser can use a manual practice location or, with permission, use GPS to sug
 | Geospatial view and field test | **Implemented and verified within a bounded area.** Exercise routing excludes intersecting closures. Live Bengaluru uses a separate OSM extract, modeled weather, and sourced bulletins. Opt-in device sharing uses private field access. [Live and field tests](e2e/tests/live.spec.mjs) |
 | Authentication and city operations | **Implemented and verified in isolated fixtures.** Citizen accounts, browser-owned demo roles, and separately configured agency roles. The authorized traffic feed provides sourced observations when available. [Security](docs/security.md) · [Scoped operations](docs/operations.md) |
 | Policy evaluation | **Experimental.** Fixed-seed paired replay with timing and coverage distributions. [Measured study](docs/benchmarks.md) |
-| Delivery | **Implemented and verified for the deployed revision.** Docker and Compose reproduce the service. GitHub Actions runs backend and release checks. Vercel serves the dedicated frontend. Render serves the API and the combined fallback with Neon PostgreSQL. [Deployment evidence](docs/deployment.md) |
+| Delivery | **Implemented and verified for the repository revision.** Docker and Compose reproduce the service. GitHub Actions runs backend and release checks. Vercel serves the dedicated frontend. Render serves the API and the combined fallback with Neon PostgreSQL. [Deployment evidence](docs/deployment.md) |
 
 ### Offline SOS synchronization
 
@@ -202,7 +202,7 @@ HydroGrid combines graph algorithms, data structures, computational geometry, an
 | Custom binary min-heap | Selects the lowest-distance street-routing candidate; insertion and extraction take O(log n). | [geography.ts — enqueue / dequeue](frontend/src/geography.ts) |
 | Weighted Dijkstra | Minimizes estimated rescue travel time while excluding blocked roads; reconstructs the selected path. | [RoadNetwork.java — route](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java) |
 | Greedy constrained resource allocation | Filters units by availability, equipment, capacity and reachability, then ranks eligible units by travel time and resource fit. | [HydroEngine.java — match](backend/src/main/java/com/hydrogrid/engine/HydroEngine.java) |
-| All-pairs route precomputation | Runs pairwise Dijkstra searches once per simulation scenario and reuses the resulting routes during both policy replays. | [DispatchSimulation.java — routes](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java) |
+| All-pairs route precomputation | Runs pairwise Dijkstra searches once per simulation scenario and reuses the resulting routes during the policy replays. | [DispatchSimulation.java — routes](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java) |
 | Line–polygon intersection | Detects exercise roads crossing or lying inside flood polygons using Java geometry and PostGIS spatial predicates. | [RoadNetwork.java](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java) · [SpatialGraph.java](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java) |
 | Geospatial nearest-neighbor lookup | Maps coordinates to the nearest exercise graph node using PostGIS geography distance ordering. | [SpatialGraph.java — nearest](backend/src/main/java/com/hydrogrid/store/SpatialGraph.java) |
 | Haversine formula | Estimates great-circle distances between geographic waypoints. | [RoadNetwork.java — greatCircleKm](backend/src/main/java/com/hydrogrid/engine/RoadNetwork.java) |
@@ -454,7 +454,7 @@ flowchart TB
 **How HydroGrid uses it**
 
 - **Used for:** generating identical synthetic incident and unit inputs every time a simulation is run with the same seed and scenario settings.
-- **How it works:** Java `SplittableRandom(seed)` supplies split streams for incident and fleet generation; both policy replays consume the same generated incident list, unit list and precomputed route table.
+- **How it works:** Java `SplittableRandom(seed)` supplies split streams for incident and fleet generation; the policy replays consume the same generated incident list, unit list and precomputed route table.
 - **Result:** repeatable FIFO-versus-HydroGrid experiments whose differences come from scheduling/matching policies, not different random scenarios.
 - **Boundary:** a seed ensures reproducibility, not real-world predictive validity.
 - **Code:** [`DispatchSimulation.run` / `incidents` / `units`](backend/src/main/java/com/hydrogrid/engine/DispatchSimulation.java).
@@ -520,7 +520,7 @@ flowchart TB
 
 - **Explainable ranking and routing.** Severity, incident factors, and waiting time produce a visible score. The engine filters by capacity, equipment, and reachability. PostGIS identifies exercise closures before the routing engine searches available roads.
 - **Durable client retries.** IndexedDB outboxes keep synthetic SOS and mission actions on the device. The server reconciles client-generated IDs against scoped receipts.
-- **Coordinated state changes.** Database locks and constraints protect assignments and shelter capacity. An after-commit event signals clients to refresh scoped state.
+- **Coordinated state changes.** Database locks and constraints protect assignments and shelter capacity. A transactional PostgreSQL outbox records updates with state changes; each instance relays committed invalidations to scoped STOMP subscribers. Reconnect refreshes authoritative REST state.
 
 | Layer | Stack | Role |
 | --- | --- | --- |
@@ -533,7 +533,7 @@ flowchart TB
 
 ## Scientific benchmark
 
-### Simulation and policy comparison
+### Historical 2.0 simulation and policy comparison
 
 ![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/readme-gifs/paired-benchmark.gif)
 
@@ -563,16 +563,29 @@ Three workloads and three seeds gave **nine paired runs**, each with a 120-minut
 
 HydroGrid reached 43 more critical reports and 11 fewer reports overall. The mean and median fell, while the p95 increased. These are synthetic replay outcomes measured among reports reached by the cutoff. [All per-seed results, chart, and reproduction](docs/benchmarks.md) · [Machine-readable study](docs/data/dispatch-study.json)
 
+### 3.0 paired fleet advisory study
+
+| Policy | Critical served | Total served | Unserved |
+| --- | ---: | ---: | ---: |
+| FIFO | 92/141 | 670/930 | 260 |
+| HydroGrid 2.0 | 135/141 | 659/930 | 271 |
+| Initial 3.0 multi-unit | 138/141 | 648/930 | 282 |
+| Experimental 3.0 beam advisory | 138/141 | 654/930 | 276 |
+
+The beam advisory serves six more reports than the initial multi-unit policy in these nine synthetic replays, without increasing critical coverage. It is a bounded heuristic, not a globally optimal or automatically executed dispatch policy. [Full results and trade-offs](docs/3.0-release-evidence.md)
+
 ## Security, privacy, and test evidence
 
 Citizen accounts, exercise roles, and private field and agency access use separate authorization. The exercise has a browser-held ownership proof. Real GPS sharing is opt-in and restricted to the private field test. Local security and browser tests cover session revocation, isolation, cross-workspace events, offline replay, and competing writes. [Security review](docs/security.md) · [Independent findings](docs/evidence/REVIEW_FINDINGS.md)
 
-The split release passed **25 backend tests**, **17 local browser/API checks**, and **15 hosted Vercel Playwright checks**. The final sanity rerun passed **14 public Playwright checks** after an initial SOS delivery timeout and three successful focused retries. Two private write workflows passed against isolated fixtures. The Vercel frontend also passed **120** automated accessibility and layout scans. [Verification details](docs/testing.md) · [GitHub Actions on the deployment branch](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Asubmission-final-audit)
+The historical 2.0 split release passed **25 backend tests**, **17 local browser/API checks**, and **15 hosted Vercel Playwright checks**. The final sanity rerun passed **14 public Playwright checks** after an initial SOS delivery timeout and three successful focused retries. Two private write workflows passed against isolated fixtures. The Vercel frontend also passed **120** automated accessibility and layout scans. [Verification details](docs/testing.md) · [GitHub Actions on the deployment branch](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Asubmission-final-audit)
+
+The integrated 3.0 code at `4f5e1d6` passed [CI #332](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839): **54 backend tests and 28 browser/API checks**. The [final audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) recorded **160 accessibility scans with zero detected issues**, zero frontend runtime and Playwright dependency advisories, and three Java packages with remaining advisory matches. The full frontend dependency tree retains six findings, including one critical. Scanner completion does not establish vulnerability-free software or full WCAG compliance. Exact production deployment of 3.0 is not verified here.
 
 ## Run the demo
 
 ```sh
-git clone --branch submission-final-audit --single-branch https://github.com/Manu577228/HydroGrid.git
+git clone --branch main --single-branch https://github.com/Manu577228/HydroGrid.git
 cd HydroGrid
 docker compose up --build -d --wait
 curl --fail http://127.0.0.1:8080/api/health
@@ -583,11 +596,11 @@ Open [localhost:8080](http://127.0.0.1:8080/). Use another loopback port with `H
 | Interface | Example entry points |
 | --- | --- |
 | Public | `GET /api/health`, `GET /api/live/alerts` |
-| Browser-owned practice | `POST /api/auth/demo`, `POST /api/incidents`, `GET /api/dashboard`, `POST /api/simulation` |
+| Browser-owned practice | `POST /api/auth/demo`, `POST /api/incidents`, `GET /api/dashboard`, `GET /api/fleet/advisory` (coordinator), `POST /api/simulation` |
 | Account and field | Scoped account, field, and operations endpoints with separate credentials |
 | Realtime | `/ws` with an authorized STOMP connection and subscription |
 
-[API reference and synthetic examples](docs/api.md) · [Vercel, Render, Neon, and rollback](docs/deployment.md) · [Direct backend health](https://hydrogrid-demo-7v9f.onrender.com/api/health) · [2.0 release notes](docs/release-2.0.md)
+[API reference and synthetic examples](docs/api.md) · [Vercel, Render, Neon, and rollback](docs/deployment.md) · [Direct backend health](https://hydrogrid-demo-7v9f.onrender.com/api/health) · [3.0 release evidence](docs/3.0-release-evidence.md) · [Historical 2.0 release notes](docs/release-2.0.md)
 
 ## Complete Software Development Lifecycle — Built with Codex
 

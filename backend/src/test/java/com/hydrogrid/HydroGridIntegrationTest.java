@@ -513,7 +513,7 @@ class HydroGridIntegrationTest {
         var before = get("/api/units", coordinator).getBody();
         var reply = post(path, coordinator, Map.of("question", "available rescue units"));
         assertThat(reply.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(reply.getBody().path("mode").asText()).isIn("DETERMINISTIC", "GEMINI");
+        assertThat(reply.getBody().path("mode").asText()).isIn("DETERMINISTIC", "GROQ");
         assertThat(reply.getBody().path("answer").asText()).contains("Available units:", "Human review required");
         var unsupported = post(path, coordinator, Map.of("question", "tell me a joke"));
         assertThat(unsupported.getStatusCode()).isEqualTo(HttpStatus.OK);

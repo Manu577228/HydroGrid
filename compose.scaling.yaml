@@ -1,0 +1,15 @@
+services:
+  app:
+    environment:
+      HYDROGRID_JWT_SECRET: ${HYDROGRID_JWT_SECRET:?Set a local JWT signing key}
+      HYDROGRID_EVENT_INSTANCE_ID: app-a
+
+  replica:
+    extends:
+      file: compose.yaml
+      service: app
+    environment:
+      HYDROGRID_JWT_SECRET: ${HYDROGRID_JWT_SECRET:?Set a local JWT signing key}
+      HYDROGRID_EVENT_INSTANCE_ID: app-b
+    ports: !override
+      - "127.0.0.1:${HYDROGRID_REPLICA_PORT:-8082}:8080"

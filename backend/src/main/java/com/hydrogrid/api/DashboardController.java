@@ -33,6 +33,9 @@ import com.hydrogrid.api.Models.Shelter;
 import com.hydrogrid.api.Models.Status;
 import com.hydrogrid.api.Models.Unit;
 import com.hydrogrid.store.IncidentStore;
+import com.hydrogrid.store.IncidentStore.IncidentOrder;
+import com.hydrogrid.store.IncidentStore.IncidentPage;
+import com.hydrogrid.store.IncidentStore.IncidentQuery;
 import com.hydrogrid.store.SessionStore;
 import com.hydrogrid.store.ShelterStore;
 import com.hydrogrid.store.SpatialGraph;
@@ -55,7 +58,6 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -70,7 +72,6 @@ import java.util.stream.Collectors;
 class DashboardController {
     private static final ZoneId EXERCISE_ZONE = ZoneId.of("Asia/Kolkata");
     private static final Duration MAX_INCIDENT_RANGE = Duration.ofDays(7);
-    private static final int PAGE_SIZE = 20;
     private static final OffsetDateTime BUCKET_ORIGIN = OffsetDateTime.parse("1970-01-01T00:00:00+05:30");
     private final JdbcClient db;
     private final IncidentStore incidents;
@@ -138,7 +139,7 @@ class DashboardController {
                               @RequestParam(required = false) Status status,
                               @RequestParam(required = false) Instant start,
                               @RequestParam(required = false) Instant end,
-                              @RequestParam(defaultValue = "PRIORITY") Sort sort) {
+                              @RequestParam(defaultValue = "PRIORITY") IncidentOrder sort) {
         if (page < 1 || q.length() > 100) throw invalid("Choose a positive page and a search term up to 100 characters");
         Instant now = Instant.now();
         Instant lower = start == null ? (end == null ? now : end).minus(MAX_INCIDENT_RANGE) : start;
@@ -148,20 +149,7 @@ class DashboardController {
         }
         UUID session = OperationsController.session(jwt);
         String term = q.strip().toLowerCase(Locale.ROOT);
-        Map<String, String> nodeNames = term.isEmpty() ? Map.of() : graph.engine().graph().nodes().stream()
-                .collect(Collectors.toMap(node -> node.id(), node -> node.label().toLowerCase(Locale.ROOT)));
-        var rows = incidents.list(session, false).stream()
-                .filter(i -> !i.createdAt().isBefore(lower) && i.createdAt().isBefore(upper))
-                .filter(i -> severity == null || severity.name().equals(i.severity()))
-                .filter(i -> hazard == null || hazard == i.hazard())
-                .filter(i -> status == null || status == i.status())
-                .filter(i -> term.isEmpty() || i.id().toString().contains(term) || i.summary().toLowerCase(Locale.ROOT).contains(term)
-                        || i.nodeId().toLowerCase(Locale.ROOT).contains(term) || nodeNames.getOrDefault(i.nodeId(), "").contains(term))
-                .sorted(sort.order.thenComparing(Incident::id)).toList();
-        int last = Math.max(1, (rows.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        int selected = Math.min(page, last);
-        int offset = (selected - 1) * PAGE_SIZE;
-        return new IncidentPage(rows.subList(offset, Math.min(offset + PAGE_SIZE, rows.size())), rows.size(), selected, last);
+        return incidents.page(session, new IncidentQuery(lower, upper, hazard, status, severity, term, sort, page), now);
     }
 
     @GetMapping("/incidents/{id}")
@@ -237,16 +225,6 @@ class DashboardController {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, detail);
     }
 
-    enum Sort {
-        PRIORITY(Comparator.comparingInt(Incident::score).reversed().thenComparing(Incident::createdAt)),
-        NEWEST(Comparator.comparing(Incident::createdAt).reversed()),
-        OLDEST(Comparator.comparing(Incident::createdAt)),
-        PEOPLE(Comparator.comparingInt(Incident::people).reversed().thenComparing(Incident::createdAt));
-
-        final Comparator<Incident> order;
-        Sort(Comparator<Incident> order) { this.order = order; }
-    }
-
     record Dashboard(Instant generatedAt, Instant since, long bucketSeconds, Summary summary, List<ActivityPoint> activity,
                      List<ResponsePoint> response, List<Count> severity, List<Count> categories, List<Count> lifecycle,
                      List<Long> hourly, List<Unit> units, List<Shelter> shelters, List<AuditEvent> recent,
@@ -258,5 +236,4 @@ class DashboardController {
     record ResponsePoint(Instant bucket, Double dispatch, Double arrival, Double resolution) {}
     record Count(String key, long value) {}
     record MapPin(UUID id, String summary, String severity, double lat, double lng) {}
-    record IncidentPage(List<Incident> items, int total, int page, int pages) {}
 }

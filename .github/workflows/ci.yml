@@ -44,6 +44,8 @@ jobs:
         run: |
           curl --fail --silent --show-error --max-time 5 --retry 25 --retry-delay 2 --retry-all-errors \
             http://127.0.0.1:8080/api/health
+      - name: Verify default management endpoint exposure
+        run: node deploy/check-management.mjs
       - run: npm test
         working-directory: e2e
       - name: Print service logs on failure

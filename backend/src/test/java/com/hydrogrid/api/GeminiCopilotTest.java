@@ -21,4 +21,11 @@ class GeminiCopilotTest {
         assertEquals(prompt, body.path("contents").path(0).path("parts").path(0).path("text").asText());
         assertFalse(body.has("generationConfig"));
     }
+    @Test
+    void retriesOnlyTransientStatuses() {
+        assertTrue(GeminiCopilot.retryable(503));
+        assertTrue(GeminiCopilot.retryable(429));
+        assertFalse(GeminiCopilot.retryable(400));
+        assertFalse(GeminiCopilot.retryable(403));
+    }
 }

@@ -12,11 +12,11 @@ jobs:
   dependency-audit:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -70,7 +70,7 @@ jobs:
               print(match["coordinate"], [v["id"] for v in match["advisories"]])
           print("Java matches require applicability review before release; scanner success is not clearance.")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: dependency-audit-evidence
@@ -78,8 +78,8 @@ jobs:
   accessibility:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
           cache: npm
@@ -98,7 +98,7 @@ jobs:
         run: |
           set -o pipefail
           npm run check:accessibility | tee audit-results.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: responsive-accessibility-evidence

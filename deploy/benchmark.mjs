@@ -51,11 +51,12 @@ const scenarios = [
   { name: 'lighter-demand', incidents: 60, units: 18, floodIntensity: 20, networkDisruption: 10 },
 ];
 
-function studyMetrics(result, metrics, dispatches) {
+function studyMetrics(result, metrics, dispatches, fleet = false) {
   const incidents = new Map(result.incidents.map((incident) => [incident.id, incident]));
   const units = new Map(result.units.map((unit) => [unit.id, unit]));
   const blocked = new Set(result.summary.blockedRoadIds);
-  const assigned = new Set();
+  const assigned = new Map();
+  let peopleReached = 0;
   const nextAvailable = new Map();
   const responseMinutes = [];
   let invalidAssignments = 0;
@@ -66,17 +67,27 @@ function studyMetrics(result, metrics, dispatches) {
     const deepFlood = incident.hazard === 'FLOOD' && incident.depthCm >= 55;
     const shallowFlood = incident.hazard === 'FLOOD' && !deepFlood;
     const boat = unit.equipment.includes('BOAT');
-    if (assigned.has(incident.id) || dispatch.dispatchMinute < incident.availableMinute
+    if ((!fleet && assigned.has(incident.id)) || dispatch.dispatchMinute < incident.availableMinute
         || dispatch.dispatchMinute < (nextAvailable.get(unit.id) ?? 0)
         || !dispatch.route.reachable || dispatch.route.roadIds.some((road) => blocked.has(road))
-        || unit.capacity < incident.people || (medical && !unit.equipment.includes('MEDICAL'))
+        || (!fleet && unit.capacity < incident.people) || (medical && !unit.equipment.includes('MEDICAL'))
         || (deepFlood && !boat) || (shallowFlood && !boat && !unit.equipment.includes('HIGH_CLEARANCE'))) {
       invalidAssignments++;
     }
-    assigned.add(incident.id);
+    const group = assigned.get(incident.id) ?? [];
+    group.push(dispatch);
+    assigned.set(incident.id, group);
     nextAvailable.set(unit.id, dispatch.availableAgainMinute);
-    if (dispatch.arrivalMinute <= result.summary.horizonMinutes) {
-      responseMinutes.push(dispatch.arrivalMinute - incident.createdMinute);
+  }
+  for (const [id, group] of assigned) {
+    const incident = incidents.get(id);
+    const capacity = group.reduce((sum, d) => sum + units.get(d.unitId).capacity, 0);
+    if (capacity < incident.people || new Set(group.map(d => d.unitId)).size !== group.length
+        || new Set(group.map(d => d.dispatchMinute)).size !== 1) invalidAssignments++;
+    const arrival = Math.max(...group.map(d => d.arrivalMinute));
+    if (arrival <= result.summary.horizonMinutes) {
+      responseMinutes.push(arrival - incident.createdMinute);
+      peopleReached += incident.people;
     }
   }
   responseMinutes.sort((a, b) => a - b);
@@ -89,6 +100,7 @@ function studyMetrics(result, metrics, dispatches) {
     medianResponseMinutes: responseMinutes.length ? median : null,
     p95ResponseMinutes: responseMinutes[Math.ceil(responseMinutes.length * 0.95) - 1] ?? null,
     invalidAssignments,
+    peopleReached,
     responseMinutes,
   };
 }
@@ -104,10 +116,11 @@ if (process.argv.includes('--study')) {
         name, scenario: result.scenario, summary: result.summary, requestMs,
         fifo: studyMetrics(result, result.baseline, result.baselineDispatches),
         hydroGrid: studyMetrics(result, result.hydroGrid, result.hydroGridDispatches),
+        hydroGrid3: studyMetrics(result, result.hydroGrid3, result.hydroGrid3Dispatches, true),
       });
     }
   }
-  console.log(JSON.stringify({ schema: 1, runs }, null, 2));
+  console.log(JSON.stringify({ schema: 2, runs }, null, 2));
 } else {
 
   console.log('# HydroGrid dispatch benchmark');
@@ -118,7 +131,7 @@ if (process.argv.includes('--study')) {
   console.log('| ---: | --- | ---: | ---: | ---: | ---: | ---: |');
   for (const seed of seeds) {
     const result = await request('/api/simulation', { seed, ...inputs }, headers);
-    for (const [label, metrics] of [['FIFO', result.baseline], ['HydroGrid', result.hydroGrid]]) {
+    for (const [label, metrics] of [['FIFO', result.baseline], ['HydroGrid 2.0', result.hydroGrid], ['HydroGrid 3.0', result.hydroGrid3]]) {
       const average = metrics.averageResponseMinutes?.toFixed(2) ?? '—';
       const critical = `${metrics.criticalServed}/${metrics.criticalIncidents}`;
       const utilization = `${metrics.utilizationPercent.toFixed(2)}%`;

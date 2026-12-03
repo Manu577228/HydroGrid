@@ -87,8 +87,8 @@ class CopilotController {
         }
         var narrative = gemini.summarize(java.util.Map.of("topic", topic, "facts", facts));
         return new ChatReply(narrative.isPresent() ? "GEMINI" : "DETERMINISTIC", b.generatedAt(),
-                answer + (narrative.isPresent() ? "\\n\\nAI commentary (verify against the snapshot): " + narrative.get() : "")
-                        + "\\nHuman review required. Exercise only.");
+                answer + (narrative.isPresent() ? "\n\nAI commentary (verify against the snapshot): " + narrative.get() : "")
+                        + "\nHuman review required. Exercise only.");
     }
 
     @GetMapping("/summary")

@@ -121,7 +121,7 @@ export type QueueRecord = {
   clientId: string
   session: string
   kind: 'report' | 'mission'
-  payload: IncidentInput | { incidentId: string; status: IncidentStatus }
+  payload: IncidentInput | { incidentId: string; status: IncidentStatus; unitId?: string }
   createdAt: number
   status: 'pending' | 'sent' | 'failed'
   error?: string

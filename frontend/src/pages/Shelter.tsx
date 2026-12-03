@@ -1,3 +1,28 @@
+/*
+ *  ╔══════════════════════════════════════════════════════════════════╗
+ *  ║                                                                  ║
+ *  ║              ███╗   ███╗ █████╗ ███╗   ██╗██╗   ██╗              ║
+ *  ║              ████╗ ████║██╔══██╗████╗  ██║██║   ██║              ║
+ *  ║              ██╔████╔██║███████║██╔██╗ ██║██║   ██║              ║
+ *  ║              ██║╚██╔╝██║██╔══██║██║╚██╗██║██║   ██║              ║
+ *  ║              ██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╔╝              ║
+ *  ║              ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝               ║
+ *  ║                                                                  ║
+ *  ║                            HYDRO GRID                            ║
+ *  ║                                                                  ║
+ *  ╠══════════════════════════════════════════════════════════════════╣
+ *  ║                                                                  ║
+ *  ║  AUTHOR     : Manu Bharadwaj                                     ║
+ *  ║  GITHUB     : https://github.com/Manu577228                      ║
+ *  ║  YOUTUBE    : https://www.youtube.com/@code-with-Bharadwaj       ║
+ *  ║  PORTFOLIO  : https://manu-bharadwaj-portfolio.vercel.app/       ║
+ *  ║  DEPLOYMENT : https://hydrogrid-response.vercel.app/             ║
+ *  ║                                                                  ║
+ *  ║  © 2026 Manu Bharadwaj. All rights reserved.                     ║
+ *  ║                                                                  ║
+ *  ╚══════════════════════════════════════════════════════════════════╝
+ */
+
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { BedDouble, Building2, CircleCheck, HeartPulse, HousePlus, Link2, MapPinned, Plus, Route, Search, Ticket, UsersRound } from 'lucide-react'
 import { useState } from 'react'

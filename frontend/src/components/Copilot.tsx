@@ -4,14 +4,14 @@ import { api } from '../api'
 import { Button, ErrorNotice, PanelTitle } from './ui'
 import { Sparkles } from 'lucide-react'
 
-const suggestions = ['Which incidents should I prioritize?', 'Available rescue units?', 'Shelter capacity?', 'Which roads are blocked?']
+const suggestions = ['Which incidents should I prioritize?', 'Available rescue units?', 'Shelter capacity?', 'Which roads are blocked?', 'What next?']
 type Reply = Awaited<ReturnType<typeof api.copilotChat>>
 
 export function Copilot({ offline }: { offline: boolean }) {
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState<{ question: string; reply: Reply }[]>([])
   const chat = useMutation({
-    mutationFn: api.copilotChat,
+    mutationFn: (asked: string) => api.copilotChat(asked, messages[messages.length - 1]?.reply.topic ?? undefined),
     onSuccess: (reply, asked) => setMessages(previous => [...previous.slice(-9), { question: asked, reply }]),
   })
   const ask = (value: string) => {
@@ -28,7 +28,7 @@ export function Copilot({ offline }: { offline: boolean }) {
     <div role="log" aria-live="polite" style={{ maxHeight: '22rem', overflowY: 'auto' }}>
       {messages.map((message, index) => <article key={index} style={{ padding: '0.75rem 0' }}>
         <strong>{message.question}</strong>
-        <p style={{ whiteSpace: 'pre-wrap' }}>{message.reply.answer}</p>
+        <div style={{ whiteSpace: 'pre-wrap' }}>{message.reply.answer.split('\n').map((line, lineIndex) => <div key={lineIndex}>{line.split(/(\*\*[^*]+\*\*)/g).map((part, partIndex) => part.startsWith('**') && part.endsWith('**') ? <strong key={partIndex}>{part.slice(2, -2)}</strong> : part)}</div>)}</div>
         <small>{message.reply.mode === 'GROQ' ? (message.reply.model ?? 'Groq-assisted') : 'Deterministic engine'} · {new Date(message.reply.generatedAt).toLocaleTimeString()}</small>
       </article>)}
       {chat.isPending && <p>Preparing advisory response…</p>}

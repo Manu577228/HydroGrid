@@ -42,7 +42,7 @@ class CopilotController {
                     boolean vulnerable, boolean immediateDanger) {}
     record Briefing(String mode, Instant generatedAt, int openIncidents, int unassignedIncidents,
                     int criticalUnassigned, int availableUnits, int availableSeats,
-                    int shelterPlaces, int blockedRoads, List<Priority> priorities, String advisory) {}
+                    int shelterPlaces, int blockedRoads, List<Priority> priorities, List<String> closedSegments, String advisory) {}
     record Allocation(String unitId, int people, double travelMinutes) {}
     record Explanation(UUID incidentId, String severity, int score, int people, boolean feasible,
                        List<Allocation> allocations, String advisory) {}
@@ -50,14 +50,17 @@ class CopilotController {
     record Summary(String mode, Briefing briefing, String narrative, String model) {}
 
     record ChatRequest(@jakarta.validation.constraints.NotBlank
-                       @jakarta.validation.constraints.Size(max = 300) String question) {}
-    record ChatReply(String mode, Instant generatedAt, String answer, String model) {}
+                       @jakarta.validation.constraints.Size(max = 300) String question, @jakarta.validation.constraints.Size(max = 30) String contextTopic) {}
+    record ChatReply(String mode, Instant generatedAt, String answer, String model, String topic) {}
 
     @PostMapping("/chat")
     public ChatReply chat(@AuthenticationPrincipal Jwt jwt,
                           @jakarta.validation.Valid @RequestBody ChatRequest request) {
         Briefing b = java.util.Objects.requireNonNull(snapshot.execute(status -> briefing(jwt)));
         String q = request.question().toLowerCase(java.util.Locale.ROOT);
+        if (java.util.Set.of("why?", "why", "more details", "what next?", "what next").contains(q.strip())) {
+            q = request.contextTopic() == null ? "" : request.contextTopic();
+        }
         // Only a fixed intent and aggregate counts leave this service, never raw user text.
         String topic;
         String answer;
@@ -69,7 +72,8 @@ class CopilotController {
         } else if (q.contains("road") || q.contains("route")) {
             topic = "road closures";
             facts = java.util.Map.of("blockedRoads", b.blockedRoads());
-            answer = "Blocked roads: " + b.blockedRoads() + ". Review the operating map for specific routes.";
+            answer = "Blocked roads: " + b.blockedRoads() + ". Review the operating map for alternative routes."
+                    + (b.closedSegments().isEmpty() ? "" : "\nClosed segments:\n- " + String.join("\n- ", b.closedSegments()));
         } else if (q.contains("unit") || q.contains("fleet") || q.contains("vehicle")) {
             topic = "fleet availability";
             facts = java.util.Map.of("availableUnits", b.availableUnits(), "availableSeats", b.availableSeats());
@@ -81,14 +85,22 @@ class CopilotController {
                     "criticalUnassigned", b.criticalUnassigned());
             answer = "Open incidents: " + b.openIncidents() + "; unassigned: " + b.unassignedIncidents()
                     + "; critical unassigned: " + b.criticalUnassigned() + ". Review the priority queue.";
+            if (!b.priorities().isEmpty()) {
+                answer += "\nTop pending incidents (ranked by triage score):";
+                for (Priority p : b.priorities().stream().limit(5).toList()) {
+                    answer += "\n- " + p.incidentId() + ": " + p.severity() + ", score " + p.score()
+                            + ", people " + p.people() + (p.medical() ? ", medical" : "")
+                            + (p.vulnerable() ? ", vulnerable" : "") + (p.immediateDanger() ? ", immediate danger" : "");
+                }
+            }
         } else {
             return new ChatReply("DETERMINISTIC", b.generatedAt(),
-                    "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.", null);
+                    "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.", null, null);
         }
         var narrative = groq.summarize(java.util.Map.of("topic", topic, "facts", facts));
         return new ChatReply(narrative.isPresent() ? "GROQ" : "DETERMINISTIC", b.generatedAt(),
                 answer + (narrative.isPresent() ? "\n\nAI commentary (verify against the snapshot): " + narrative.get().text() : "")
-                        + "\nHuman review required. Exercise only.", narrative.map(GroqCopilot.Advisory::model).orElse(null));
+                        + "\nHuman review required. Exercise only.", narrative.map(GroqCopilot.Advisory::model).orElse(null), topic);
     }
 
     @GetMapping("/summary")
@@ -116,11 +128,17 @@ class CopilotController {
         var units = incidents.units(session).stream().filter(u -> "AVAILABLE".equals(u.status())).toList();
         var priorities = pending.stream().limit(10).map(i -> new Priority(i.id(), i.severity(), i.score(),
                 i.people(), i.medical(), i.vulnerable(), i.immediateDanger())).toList();
+        var hazard = graph.snapshot(sessions.intensity(session));
+        var labels = new java.util.HashMap<String, String>();
+        hazard.nodes().forEach(n -> labels.put(n.id(), n.label()));
+        var closedSegments = hazard.roads().stream().filter(r -> hazard.blockedRoadIds().contains(r.id()))
+                .map(r -> labels.getOrDefault(r.from(), r.from()) + " — " + labels.getOrDefault(r.to(), r.to()))
+                .sorted().limit(20).toList();
         return new Briefing("DETERMINISTIC", Instant.now(), open.size(), pending.size(),
                 (int) pending.stream().filter(i -> "CRITICAL".equals(i.severity())).count(),
                 units.size(), units.stream().mapToInt(u -> u.capacity()).sum(),
                 shelters.list(session).stream().mapToInt(s -> s.available()).sum(),
-                graph.snapshot(sessions.intensity(session)).blockedRoadIds().size(), priorities,
+                hazard.blockedRoadIds().size(), priorities, closedSegments,
                 "Exercise snapshot only. Review priority reports and verify conditions before dispatch. Available seats do not imply compatible or reachable capacity.");
     }
 

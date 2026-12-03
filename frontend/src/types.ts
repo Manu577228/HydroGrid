@@ -1,3 +1,28 @@
+/*
+ *  ╔══════════════════════════════════════════════════════════════════╗
+ *  ║                                                                  ║
+ *  ║              ███╗   ███╗ █████╗ ███╗   ██╗██╗   ██╗              ║
+ *  ║              ████╗ ████║██╔══██╗████╗  ██║██║   ██║              ║
+ *  ║              ██╔████╔██║███████║██╔██╗ ██║██║   ██║              ║
+ *  ║              ██║╚██╔╝██║██╔══██║██║╚██╗██║██║   ██║              ║
+ *  ║              ██║ ╚═╝ ██║██║  ██║██║ ╚████║╚██████╔╝              ║
+ *  ║              ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝ ╚═════╝               ║
+ *  ║                                                                  ║
+ *  ║                            HYDRO GRID                            ║
+ *  ║                                                                  ║
+ *  ╠══════════════════════════════════════════════════════════════════╣
+ *  ║                                                                  ║
+ *  ║  AUTHOR     : Manu Bharadwaj                                     ║
+ *  ║  GITHUB     : https://github.com/Manu577228                      ║
+ *  ║  YOUTUBE    : https://www.youtube.com/@code-with-Bharadwaj       ║
+ *  ║  PORTFOLIO  : https://manu-bharadwaj-portfolio.vercel.app/       ║
+ *  ║  DEPLOYMENT : https://hydrogrid-response.vercel.app/             ║
+ *  ║                                                                  ║
+ *  ║  © 2026 Manu Bharadwaj. All rights reserved.                     ║
+ *  ║                                                                  ║
+ *  ╚══════════════════════════════════════════════════════════════════╝
+ */
+
 export type Role = 'COORDINATOR' | 'RESPONDER' | 'SHELTER' | 'CITIZEN'
 export type Hazard = 'FLOOD' | 'MEDICAL' | 'LANDSLIDE' | 'INFRASTRUCTURE' | 'OTHER'
 export type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'

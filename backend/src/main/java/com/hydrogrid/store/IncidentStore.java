@@ -141,6 +141,52 @@ public class IncidentStore {
         return matches(session, incident, sessions.intensity(session));
     }
 
+    /**
+     * Internal reservation primitive. Do not expose until per-unit mission
+     * progression and legacy endpoint guards are implemented.
+     */
+    @Transactional
+    public void reserveMultiUnit(UUID session, UUID incidentId, List<UUID> confirmedUnits) {
+        int intensity = sessions.lockHazardSnapshot(session);
+        var incident = get(session, incidentId, true);
+        if (incident.status() != Status.REPORTED) throw conflict("Incident already assigned");
+        if (confirmedUnits == null || confirmedUnits.size() < 2 ||
+                new HashSet<>(confirmedUnits).size() != confirmedUnits.size()) {
+            throw conflict("Confirm at least two distinct rescue units");
+        }
+        List<UnitInput> candidates = units(session).stream().map(unit -> new UnitInput(
+                unit.id().toString(), unit.nodeId(), unit.capacity(), unit.equipment(),
+                unit.status().equals("AVAILABLE"))).toList();
+        var plan = new com.hydrogrid.engine.MultiUnitOptimizer(graph.engine()).plan(
+                incident.nodeId(), input(incident), candidates, graph.snapshot(intensity).blockedRoadIds());
+        var plannedIds = plan.allocations().stream().map(a -> UUID.fromString(a.unitId())).toList();
+        if (!plan.feasible() || !new HashSet<>(plannedIds).equals(new HashSet<>(confirmedUnits))) {
+            throw conflict("Rescue plan changed; refresh and confirm again");
+        }
+        // Lock in a stable order. Any conflict rolls back every preceding write.
+        for (UUID unitId : plannedIds.stream().sorted().toList()) {
+            int changed = db.sql("""
+                    UPDATE rescue_units SET status = 'BUSY'
+                    WHERE session_id = :session AND id = :unit AND status = 'AVAILABLE'
+                    """).param("session", session).param("unit", unitId).update();
+            if (changed != 1) throw conflict("A confirmed rescue unit is no longer available");
+        }
+        for (var allocation : plan.allocations()) {
+            db.sql("""
+                    INSERT INTO incident_unit_assignments(session_id, incident_id, unit_id, allocated_people)
+                    VALUES (:session, :incident, :unit, :people)
+                    """).param("session", session).param("incident", incidentId)
+                    .param("unit", UUID.fromString(allocation.unitId()))
+                    .param("people", allocation.people()).update();
+        }
+        db.sql("""
+                UPDATE incidents SET status = 'ASSIGNED', assigned_unit_id = NULL
+                WHERE session_id = :session AND id = :incident
+                """).param("session", session).param("incident", incidentId).update();
+        sessions.record(session, incidentId, "MULTI_UNIT_DISPATCHED", plannedIds.size() + " units assigned");
+        updates.publish(session, "MULTI_UNIT_DISPATCHED", incidentId);
+    }
+
     @Transactional
     public Incident dispatch(UUID session, UUID incidentId, UUID requestedUnitId) {
         int intensity = sessions.lockHazardSnapshot(session);

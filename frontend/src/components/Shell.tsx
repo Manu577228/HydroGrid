@@ -261,7 +261,11 @@ export function Shell({ children }: PropsWithChildren) {
               <Link className="platform-nav-link" to="/profile" onClick={() => setMobileOpen(false)}><Settings size={16} /> Account settings</Link>
               <button type="button" className="platform-nav-link" onClick={() => {
                 setMobileOpen(false)
-                void account.signOut().then(() => navigate('/', { replace: true }))
+                navigate('/', { replace: true })
+                void account.signOut().catch(() => {
+                  // Local access is already removed; server revocation may need a retry.
+                  window.alert('Signed out on this device, but the server could not confirm logout. Reconnect and sign out again.')
+                })
               }}><LogOut size={16} /> Sign out</button>
             </> : <Link className="platform-nav-link" to="/login" onClick={() => setMobileOpen(false)}><UserRound size={16} /> Sign in</Link>}
           </div>

@@ -64,7 +64,7 @@ export function SimulationPage() {
   const [to, setTo] = useState('N07')
   const [minute, setMinute] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [strategy, setStrategy] = useState<'hydroGrid' | 'baseline'>('hydroGrid')
+  const [strategy, setStrategy] = useState<'hydroGrid' | 'baseline' | 'hydroGrid3'>('hydroGrid')
   const [routeFlood, setRouteFlood] = useState(40)
   const graph = useQuery({ queryKey: ['graph'], queryFn: () => api.graph(), enabled: !offline })
   const route = useQuery({ queryKey: ['route', from, to], queryFn: () => api.route(from, to), enabled: !offline })
@@ -81,6 +81,7 @@ export function SimulationPage() {
         }
       }
       setMinute(0)
+      setStrategy(data.hydroGrid3Dispatches ? 'hydroGrid3' : 'hydroGrid')
       setPlaying(false)
     },
   })
@@ -102,7 +103,7 @@ export function SimulationPage() {
   const update = (key: keyof Scenario, value: number) => setScenario((previous) => ({ ...previous, [key]: value }))
 
   return <>
-    <PageTitle icon={<FlaskConical size={24} aria-hidden="true" />} title="Simulation laboratory" description="Set up an exercise, then see how two dispatch strategies handle the same flood." />
+    <PageTitle icon={<FlaskConical size={24} aria-hidden="true" />} title="Simulation laboratory" description="Set up an exercise, then see how three dispatch strategies handle the same flood." />
     {offline && <div className="notice"><WifiOff size={17} /> Reconnect to run a benchmark or change the shared hazard map.</div>}
     <div className="workspace-split simulation-top">
       <section className="panel">
@@ -118,7 +119,7 @@ export function SimulationPage() {
         </form>
       </section>
       <section className="panel">
-        <PanelTitle icon={<Activity size={18} />} title="Scenario playback" detail={result ? 'Seed ' + result.scenario.seed + ' · ' + result.summary.offlineReports + ' reports delayed' : 'Run a simulation to see the reports arrive and rescue teams move'} actions={result && <select className="standalone-select" aria-label="Playback strategy" value={strategy} onChange={(event) => setStrategy(event.target.value as typeof strategy)}><option value="hydroGrid">HydroGrid · by urgency</option><option value="baseline">FIFO · by arrival order</option></select>} />
+        <PanelTitle icon={<Activity size={18} />} title="Scenario playback" detail={result ? 'Seed ' + result.scenario.seed + ' · ' + result.summary.offlineReports + ' reports delayed' : 'Run a simulation to see the reports arrive and rescue teams move'} actions={result && <select className="standalone-select" aria-label="Playback strategy" value={strategy} onChange={(event) => setStrategy(event.target.value as typeof strategy)}>{result.hydroGrid3Dispatches && <option value="hydroGrid3">HydroGrid 3.0 · fleet allocation</option>}<option value="hydroGrid">HydroGrid 2.0 · by urgency</option><option value="baseline">FIFO · by arrival order</option></select>} />
         {playback ? <OperatingMap graph={playback.graph} incidents={playback.incidents} units={playback.units} /> : graph.data ? <OperatingMap graph={graph.data} /> : offline ? <Empty>The scenario map loads when connected.</Empty> : graph.isError ? <ErrorNotice error={graph.error} /> : <Loading label="Loading road graph" />}
         {result && <div className="playback-controls">
           <Button variant="outline" size="icon" aria-label={playing ? 'Pause playback' : 'Play scenario'} onClick={() => { if (minute >= horizon) setMinute(0); setPlaying(!playing) }}>{playing ? <Pause size={16} /> : <Play size={16} />}</Button>
@@ -148,10 +149,13 @@ export function SimulationPage() {
   </>
 }
 
-function scenarioMap(result: Simulation, source: Graph, strategy: 'baseline' | 'hydroGrid', minute: number) {
+function scenarioMap(result: Simulation, source: Graph, strategy: 'baseline' | 'hydroGrid' | 'hydroGrid3', minute: number) {
   const active = new Set(result.summary.activeFloodZoneIds)
-  const dispatches = strategy === 'baseline' ? result.baselineDispatches : result.hydroGridDispatches
-  const byIncident = new Map(dispatches.map((dispatch) => [dispatch.incidentId, dispatch]))
+  const dispatches = strategy === 'baseline' ? result.baselineDispatches : strategy === 'hydroGrid3' ? (result.hydroGrid3Dispatches ?? result.hydroGridDispatches) : result.hydroGridDispatches
+  const byIncident = new Map<string, SimulationDispatch>()
+  for (const dispatch of dispatches) {
+    if (dispatch.arrivalMinute >= (byIncident.get(dispatch.incidentId)?.arrivalMinute ?? -1)) byIncident.set(dispatch.incidentId, dispatch)
+  }
   const latest = new Map<string, SimulationDispatch>()
   for (const dispatch of dispatches) {
     if (dispatch.dispatchMinute <= minute && (latest.get(dispatch.unitId)?.dispatchMinute ?? -1) <= dispatch.dispatchMinute) latest.set(dispatch.unitId, dispatch)

@@ -21,6 +21,11 @@ public final class MultiUnitOptimizer {
 
     public Plan plan(String node, IncidentInput incident, List<UnitInput> units,
                      Set<String> blockedRoads) {
+        return plan(node, incident, units, (from, to) -> engine.route(from, to, blockedRoads));
+    }
+
+    Plan plan(String node, IncidentInput incident, List<UnitInput> units,
+              java.util.function.BiFunction<String, String, Route> routes) {
         var eligible = new ArrayList<Eligible>();
         var ids = new HashSet<String>();
         // Reuse the existing equipment and reachability rules with one seat.
@@ -31,7 +36,7 @@ public final class MultiUnitOptimizer {
             if (!ids.add(unit.id())) {
                 throw new IllegalArgumentException("Duplicate unit ID");
             }
-            var match = engine.match(node, probe, List.of(unit), blockedRoads);
+            var match = engine.match(node, probe, List.of(unit), routes, true);
             if (!match.candidates().isEmpty()) {
                 eligible.add(new Eligible(unit, match.candidates().getFirst().route()));
             }

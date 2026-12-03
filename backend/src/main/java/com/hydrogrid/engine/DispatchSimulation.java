@@ -78,7 +78,7 @@ final class DispatchSimulation {
                 floodZones.stream().map(FloodZone::id).toList());
         Run baseline = replay(incidents, units, routes, false);
         Run hydroGrid = replay(incidents, units, routes, true);
-        Run fleet = replayFleet(incidents, units, routes, blockedRoadIds);
+        Run fleet = replayFleet(incidents, units, routes);
         return new Simulation(scenario, summary, baseline.metrics(), hydroGrid.metrics(), incidents, units,
                 baseline.dispatches(), hydroGrid.dispatches(), fleet.metrics(), fleet.dispatches());
     }
@@ -189,7 +189,7 @@ final class DispatchSimulation {
     }
 
     private Run replayFleet(List<SimIncident> incidents, List<SimUnit> units,
-                            Map<String, Map<String, Route>> routes, Set<String> blockedRoads) {
+                            Map<String, Map<String, Route>> routes) {
         var fleet = new LinkedHashMap<String, UnitState>();
         for (SimUnit unit : units) fleet.put(unit.id(), new UnitState(unit));
         var pending = new ArrayList<SimIncident>();
@@ -207,11 +207,11 @@ final class DispatchSimulation {
             var iterator = pending.iterator();
             while (iterator.hasNext() && !available.isEmpty()) {
                 var incident = iterator.next();
-                var plan = optimizer.plan(incident.nodeId(), incident.input(minute), available, blockedRoads);
+                var plan = optimizer.plan(incident.nodeId(), incident.input(minute), available, (from, to) -> routes.get(from).get(to));
                 if (!plan.feasible()) continue;
                 int lastArrival = minute;
                 for (var allocation : plan.allocations()) {
-                    var dispatch = fleet.get(allocation.unitId()).assign(incident, allocation.route(), minute);
+                    var dispatch = fleet.get(allocation.unitId()).assign(incident, allocation.route(), minute, allocation.people());
                     dispatches.add(dispatch);
                     metrics.busyMinutes += Math.min(dispatch.availableAgainMinute(), HORIZON_MINUTES) - minute;
                     lastArrival = Math.max(lastArrival, dispatch.arrivalMinute());
@@ -276,8 +276,12 @@ final class DispatchSimulation {
         }
 
         private Dispatch assign(SimIncident incident, Route route, int minute) {
+            return assign(incident, route, minute, incident.people());
+        }
+
+        private Dispatch assign(SimIncident incident, Route route, int minute, int people) {
             int arrival = minute + (int) Math.ceil(route.travelMinutes());
-            int service = 8 + (incident.people() + 1) / 2 + (incident.medical() ? 6 : 0);
+            int service = 8 + (people + 1) / 2 + (incident.medical() ? 6 : 0);
             availableMinute = arrival + service;
             var dispatch = new Dispatch(incident.id(), id, nodeId, incident.nodeId(), minute, arrival, availableMinute, route);
             nodeId = incident.nodeId();

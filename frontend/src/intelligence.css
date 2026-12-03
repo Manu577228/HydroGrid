@@ -113,6 +113,7 @@
 .intel-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 11px; padding: 10px 12px 13px; }
 .intel-filters .field-label { margin: 0; min-width: min(100%, 132px); flex: 1; }
 .intel-filters .intel-filter-query { flex: 2 1 220px; }
+.intel-filters .intel-filter-time { min-width: min(100%, 173px); }
 .intel-filters .field-label > span { display: flex; align-items: center; gap: 5px; }
 .intel-filters .field-label > :where(input, select) { width: 100%; min-width: 0; min-height: 37px; }
 .intel-table-wrap { max-width: 100%; }

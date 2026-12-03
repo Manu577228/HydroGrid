@@ -151,11 +151,11 @@ export function IncidentsPage() {
       <PanelTitle title="Incident register" detail={data ? data.total + ' reports matching current filters' : 'Bengaluru exercise'} icon={<ClipboardList size={17} />} />
       <form className="intel-filters" onSubmit={apply} key={filterKey}>
         <label className="field-label intel-filter-query"><span><Search size={14} /> Search incidents</span><input name="q" type="search" autoComplete="off" defaultValue={filters.q} maxLength={100} placeholder="Reference, location or report summary" /></label>
-        <label className="field-label">Severity<select name="severity" defaultValue={filters.severity ?? ''}><option value="">All severity bands</option>{severityValues.map((value) => <option value={value} key={value}>{eventName(value)}</option>)}</select></label>
+        <label className="field-label">Severity<select name="severity" defaultValue={filters.severity ?? ''}><option value="">All severities</option>{severityValues.map((value) => <option value={value} key={value}>{eventName(value)}</option>)}</select></label>
         <label className="field-label">Status<select name="status" defaultValue={filters.status ?? ''}><option value="">All statuses</option>{statusValues.map((value) => <option value={value} key={value}>{statusLabels[value]}</option>)}</select></label>
         <label className="field-label">Category<select name="hazard" defaultValue={filters.hazard ?? ''}><option value="">All categories</option>{hazardValues.map((value) => <option value={value} key={value}>{hazardLabels[value]}</option>)}</select></label>
-        <label className="field-label">From (IST)<input name="start" type="datetime-local" defaultValue={toInputTime(filters.start)} /></label>
-        <label className="field-label">Until (IST)<input name="end" type="datetime-local" defaultValue={toInputTime(filters.end)} /></label>
+        <label className="field-label intel-filter-time">From (IST)<input name="start" type="datetime-local" defaultValue={toInputTime(filters.start)} /></label>
+        <label className="field-label intel-filter-time">Until (IST)<input name="end" type="datetime-local" defaultValue={toInputTime(filters.end)} /></label>
         <label className="field-label"><span><ArrowDownUp size={14} /> Sort by</span><select name="sort" defaultValue={filters.sort}><option value="PRIORITY">Priority</option><option value="NEWEST">Newest first</option><option value="OLDEST">Oldest first</option><option value="PEOPLE">Reported headcount</option></select></label>
         <div className="intel-detail-actions"><Button type="submit" size="sm" variant="secondary">Apply filters</Button><Link className="button button-ghost button-sm" to="/incidents">Clear</Link></div>
       </form>

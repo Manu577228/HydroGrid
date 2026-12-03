@@ -6,8 +6,7 @@
 .responder-overview svg { flex: none; color: var(--accent); }
 .responder-overview dd { margin: 4px 0 0; font-family: var(--heading); font-size: clamp(1.35rem, 2.6vw, 2.15rem); font-weight: 790; font-variant-numeric: tabular-nums; }
 .responder-map-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(330px, 1fr); align-items: start; gap: 14px; min-width: 0; }
-.responder-route-map { min-height: 385px; }
-.responder-route-map .operating-map { min-height: inherit; }
+.responder-map-panel .responder-route-map { height: 385px; }
 .responder-missions .mission-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 7px; padding: 9px; }
 .responder-mission { min-height: 82px; min-width: 0; display: flex; justify-content: space-between; align-items: start; gap: 8px; padding: 9px; color: var(--text); text-align: start; border: 1px solid var(--line); border-radius: 7px; }
 .responder-mission:hover { background: var(--surface-hover); }
@@ -32,12 +31,12 @@
 .responder-unit-actions [aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
 @media (max-width: 900px) {
   .responder-map-layout { grid-template-columns: minmax(0, 1fr); }
-  .responder-route-map { min-height: 300px; }
+  .responder-map-panel .responder-route-map { height: 300px; }
 }
 @media (max-width: 568px) {
   .responder-workspace { gap: 12px; }
   .responder-overview dt { flex-direction: column; align-items: start; gap: 4px; min-height: 46px; font-size: .73rem; }
-  .responder-route-map { min-height: 235px; }
+  .responder-map-panel .responder-route-map { height: 235px; }
   .responder-missions .mission-list { grid-template-columns: minmax(0, 1fr); }
   .responder-unit-actions .button { min-height: 44px; }
 }

@@ -44,7 +44,7 @@
 .sos-workspace .form-panel .panel-body { gap: 15px; }
 .sos-workspace .field-label { font-size: .83rem; }
 .sos-workspace .field-label :is(input, select, textarea) { min-height: 44px; padding: 8px 10px; font-size: .88rem; }
-.sos-workspace .field-label textarea { resize: vertical; }
+.sos-workspace .field-label textarea { width: 100%; border: 1px solid var(--line-dark); border-radius: 7px; resize: vertical; }
 .sos-workspace .practice-location .button { min-height: 44px; max-width: 100%; white-space: normal; }
 .sos-workspace .checkbox-stack { color: var(--text); padding: 8px; gap: 4px; }
 .sos-workspace .checkbox-stack legend { font-size: .83rem; }
@@ -68,8 +68,7 @@
 .shelter-overview dd { margin: 3px 0 0; font-family: var(--heading); font-size: clamp(1.35rem, 2.6vw, 2.15rem); font-weight: 790; font-variant-numeric: tabular-nums; }
 .shelter-overview div:first-child dd { color: var(--accent); }
 .shelter-workspace { grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); }
-.shelter-map { min-height: 410px; }
-.shelter-map .operating-map { min-height: inherit; }
+.shelter-map-panel .shelter-map { height: 410px; }
 .shelter-capacity { display: flex; overflow: hidden; min-height: 7px; background: var(--line); }
 .shelter-capacity .shelter-admitted { background: #238d83; }
 .shelter-capacity .shelter-reserved { background: #c56324; }
@@ -101,7 +100,7 @@
 }
 @media (max-width: 920px) {
   .shelter-workspace { grid-template-columns: minmax(0, 1fr); }
-  .shelter-map { min-height: 300px; }
+  .shelter-map-panel .shelter-map { height: 300px; }
 }
 @media (max-width: 680px) {
   .compact-table, .compact-table tbody { display: block; width: 100%; }
@@ -118,7 +117,7 @@
   .practice-banner a, .practice-submit .button { width: 100%; justify-content: center; min-height: 46px; }
   .responder-action { width: 100%; justify-content: center; min-height: 48px; }
   .practice-submit { flex-direction: column; }
-  .shelter-map { min-height: 235px; }
+  .shelter-map-panel .shelter-map { height: 235px; }
   .shelter-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shelter-overview div:nth-child(3) { border-inline-start: 0; }
   .shelter-overview div:nth-child(n + 3) { border-block-start: 1px solid var(--line); }

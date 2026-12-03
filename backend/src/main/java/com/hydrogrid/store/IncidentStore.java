@@ -84,7 +84,7 @@ public class IncidentStore {
     }
 
     public List<Incident> list(UUID session, boolean assignedOnly) {
-        String filter = assignedOnly ? " AND assigned_unit_id IS NOT NULL" : "";
+        String filter = assignedOnly ? " AND (assigned_unit_id IS NOT NULL OR EXISTS (SELECT 1 FROM incident_unit_assignments a WHERE a.session_id = i.session_id AND a.incident_id = i.id))" : "";
         return db.sql(INCIDENT_SELECT + filter).param("session", session)
                 .query(IncidentStore::readIncident).list().stream().map(this::view)
                 .sorted(Comparator.comparingInt(Incident::score).reversed()
@@ -192,6 +192,7 @@ public class IncidentStore {
         int intensity = sessions.lockHazardSnapshot(session);
         var incident = get(session, incidentId, true);
         if (incident.status() != Status.REPORTED) {
+            if (!unitAssignments(session, incidentId).isEmpty()) throw conflict("Incident has a multi-unit assignment");
             if (incident.status() != Status.RESOLVED &&
                     (requestedUnitId == null || requestedUnitId.equals(incident.assignedUnitId()))) {
                 return view(incident);
@@ -223,9 +224,82 @@ public class IncidentStore {
         throw conflict(match.candidates().isEmpty() ? match.reason() : "Eligible rescue units are now busy");
     }
 
+    public record UnitAssignment(UUID unitId, int allocatedPeople, Status status) {}
+
+    public List<UnitAssignment> unitAssignments(UUID session, UUID incidentId) {
+        get(session, incidentId, false);
+        return db.sql("""
+                SELECT unit_id, allocated_people, status FROM incident_unit_assignments
+                WHERE session_id = :session AND incident_id = :incident ORDER BY unit_id
+                """).param("session", session).param("incident", incidentId)
+                .query((r, n) -> new UnitAssignment(r.getObject("unit_id", UUID.class),
+                        r.getInt("allocated_people"), Status.valueOf(r.getString("status")))).list();
+    }
+
+    @Transactional
+    public Incident advanceUnit(UUID session, UUID incidentId, UUID unitId, MissionUpdate request) {
+        var incident = get(session, incidentId, true);
+        Status current = db.sql("""
+                SELECT status FROM incident_unit_assignments
+                WHERE session_id = :session AND incident_id = :incident AND unit_id = :unit
+                FOR UPDATE
+                """).param("session", session).param("incident", incidentId).param("unit", unitId)
+                .query(String.class).optional().map(Status::valueOf)
+                .orElseThrow(() -> missing("Rescue assignment was not found"));
+        if (request.status() != Status.EN_ROUTE && request.status() != Status.ON_SCENE &&
+                request.status() != Status.RESOLVED) throw conflict("Invalid unit mission status");
+        int inserted = db.sql("""
+                INSERT INTO incident_unit_actions(session_id, client_id, incident_id, unit_id, status)
+                VALUES (:session, :client, :incident, :unit, :status) ON CONFLICT DO NOTHING
+                """).param("session", session).param("client", request.clientId())
+                .param("incident", incidentId).param("unit", unitId)
+                .param("status", request.status().name()).update();
+        if (inserted == 0) {
+            boolean same = db.sql("""
+                    SELECT incident_id = :incident AND unit_id = :unit AND status = :status
+                    FROM incident_unit_actions WHERE session_id = :session AND client_id = :client
+                    """).param("session", session).param("client", request.clientId())
+                    .param("incident", incidentId).param("unit", unitId)
+                    .param("status", request.status().name()).query(Boolean.class).single();
+            if (!same) throw conflict("Mission action id already used");
+            return view(incident);
+        }
+        if (current == request.status()) return view(incident);
+        if (!current.allows(request.status())) throw conflict("Invalid unit mission transition");
+        db.sql("""
+                UPDATE incident_unit_assignments SET status = :status,
+                    resolved_at = CASE WHEN :status = 'RESOLVED' THEN now() ELSE NULL END
+                WHERE session_id = :session AND incident_id = :incident AND unit_id = :unit
+                """).param("status", request.status().name()).param("session", session)
+                .param("incident", incidentId).param("unit", unitId).update();
+        if (request.status() == Status.RESOLVED) {
+            db.sql("""
+                    UPDATE rescue_units SET status = 'AVAILABLE', node_id = :node
+                    WHERE session_id = :session AND id = :unit
+                    """).param("session", session).param("unit", unitId).param("node", incident.nodeId()).update();
+        }
+        // Aggregate status reflects the least advanced assignment.
+        Status aggregate = unitAssignments(session, incidentId).stream().map(UnitAssignment::status)
+                .min(Comparator.comparingInt(status -> switch (status) {
+                    case ASSIGNED -> 0;
+                    case EN_ROUTE -> 1;
+                    case ON_SCENE -> 2;
+                    case RESOLVED -> 3;
+                    default -> throw new IllegalStateException("Invalid assignment status");
+                })).orElseThrow();
+        db.sql("UPDATE incidents SET status = :status WHERE session_id = :session AND id = :incident")
+                .param("status", aggregate.name()).param("session", session).param("incident", incidentId).update();
+        sessions.record(session, incidentId, "UNIT_MISSION_" + request.status(), unitId + " · " + transitionLabel(request.status()));
+        updates.publish(session, "UNIT_MISSION_" + request.status(), incidentId);
+        return view(get(session, incidentId, false));
+    }
+
     @Transactional
     public Incident advance(UUID session, UUID incidentId, MissionUpdate request) {
         var incident = get(session, incidentId, true);
+        if (!unitAssignments(session, incidentId).isEmpty()) {
+            throw conflict("Use individual unit mission updates for this incident");
+        }
         var match = db.sql("""
                 INSERT INTO mission_actions(session_id, client_id, incident_id, status)
                 VALUES (:session, :client, :incident, :status) ON CONFLICT DO NOTHING

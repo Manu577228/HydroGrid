@@ -1,7 +1,43 @@
-.simulation-workspace{display:grid;gap:16px;min-width:0}
-.simulation-context{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:.8rem}
-.simulation-context span{display:flex;align-items:center;gap:7px}
-.simulation-workspace .simulation-top{margin:0;min-width:0}
-.simulation-workspace .simulation-top>.panel{min-width:0}
-.simulation-playback-count{font-variant-numeric:tabular-nums}
-@media(max-width:568px){.simulation-workspace{gap:12px}.simulation-workspace .playback-controls{flex-wrap:wrap}.simulation-workspace .form-footer .button{min-height:44px}}
+.simulation-workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.simulation-workspace .page-title { margin-bottom: 0; }
+.simulation-workspace .simulation-top { margin: 0; min-width: 0; }
+.simulation-workspace .simulation-top > .panel { min-width: 0; }
+.simulation-playback { display: flex; flex-direction: column; }
+.simulation-playback .map-wrap { flex: 1; min-height: 292px; }
+.simulation-playback .panel-title { flex-wrap: wrap; gap: 8px 12px; }
+.simulation-playback .standalone-select { max-width: 100%; }
+.simulation-playback-count { font-variant-numeric: tabular-nums; }
+.simulation-map-state,
+.simulation-route-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.simulation-map-state {
+  flex: 1;
+  align-content: center;
+  min-height: 212px;
+  padding: 14px;
+}
+.simulation-map-state .notice,
+.simulation-route-error .notice { width: 100%; margin: 0; }
+.simulation-run-status,
+.simulation-route-status { margin: 0; color: var(--muted); font-size: .78rem; }
+
+@media (max-width: 640px) {
+  .simulation-workspace { gap: 12px; }
+  .simulation-playback .map-wrap { min-height: 250px; }
+  .simulation-workspace .form-footer { flex-wrap: wrap; }
+  .simulation-workspace .form-footer .button { min-height: 44px; }
+  .simulation-playback .playback-controls {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  .simulation-playback-count { grid-column: 2; }
+}

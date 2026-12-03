@@ -30,9 +30,7 @@ import { Button, PanelTitle } from './ui'
 
 import './benchmark.css'
 
-export const latestSimulationKey = ['simulation', 'latest']
-
-function formatAverage(value: number | null) { return value === null ? '—' : value.toFixed(1) + ' min' }
+function formatMinutes(value: number | null) { return value === null ? '—' : value.toFixed(1) + ' min' }
 function median(values: number[]) {
   if (!values.length) return null
   const sorted = [...values].sort((a, b) => a - b)
@@ -55,12 +53,17 @@ function responseDetails(result: Simulation, dispatches: SimulationDispatch[]) {
     responses.push(dispatch.arrivalMinute - incident.createdMinute)
     if (incident.severity === 'CRITICAL') criticalWaits.push(dispatch.dispatchMinute - incident.createdMinute)
   }
-  return { people, response: formatAverage(median(responses)), criticalWait: formatAverage(median(criticalWaits)) }
+  return { people, response: formatMinutes(median(responses)), criticalWait: formatMinutes(median(criticalWaits)) }
 }
 function percent(value: number) { return value.toFixed(1) + '%' }
+function criticalCoverage(metrics: SimulationMetrics) {
+  return metrics.criticalIncidents ? metrics.criticalServedPercent : null
+}
 const metrics: { label: string; value: (metrics: SimulationMetrics) => string | number }[] = [
-  { label: 'Average response time', value: (result) => formatAverage(result.averageResponseMinutes) },
-  { label: 'Critical incidents served', value: (result) => result.criticalServed + ' / ' + result.criticalIncidents + ' (' + percent(result.criticalServedPercent) + ')' },
+  { label: 'Average response time', value: (result) => formatMinutes(result.averageResponseMinutes) },
+  { label: 'Critical incidents served', value: (result) => result.criticalIncidents > 0
+    ? result.criticalServed + ' / ' + result.criticalIncidents + ' (' + percent(result.criticalServedPercent) + ')'
+    : 'No critical reports' },
   { label: 'Resource utilization', value: (result) => percent(result.utilizationPercent) },
   { label: 'Unserved incidents', value: (result) => result.unservedIncidents },
   { label: 'All incidents served', value: (result) => result.servedIncidents },
@@ -80,7 +83,7 @@ export function Benchmark({ result }: { result: Simulation }) {
   const hydroGrid = responseDetails(result, result.hydroGridDispatches)
   const fleet = result.hydroGrid3Dispatches ? responseDetails(result, result.hydroGrid3Dispatches) : undefined
   const points = [
-    { name: 'Critical served', FIFO: result.baseline.criticalServedPercent, HydroGrid: result.hydroGrid.criticalServedPercent, Fleet: result.hydroGrid3?.criticalServedPercent },
+    { name: 'Critical served', FIFO: criticalCoverage(result.baseline), HydroGrid: criticalCoverage(result.hydroGrid), Fleet: result.hydroGrid3 && criticalCoverage(result.hydroGrid3) },
     { name: 'Units utilized', FIFO: result.baseline.utilizationPercent, HydroGrid: result.hydroGrid.utilizationPercent, Fleet: result.hydroGrid3?.utilizationPercent },
   ]
   return <section className="panel benchmark" aria-label="Dispatch strategy comparison">
@@ -91,37 +94,35 @@ export function Benchmark({ result }: { result: Simulation }) {
         ...(result.hydroGrid3 ? [{ name: 'HydroGrid 3.0', description: 'Fleet allocation', metrics: result.hydroGrid3, tone: 'fleet' }] : [])].map(item => <article key={item.name} className={'benchmark-strategy benchmark-' + item.tone}>
           <strong>{item.name}</strong><small>{item.description}</small>
           <span className="benchmark-rate">{item.metrics.criticalIncidents ? percent(item.metrics.criticalServedPercent) : '—'}</span>
-          <small>{item.metrics.criticalServed} / {item.metrics.criticalIncidents} critical incidents served</small>
+          <small>{item.metrics.criticalIncidents ? item.metrics.criticalServed + ' / ' + item.metrics.criticalIncidents + ' critical incidents served' : 'No critical reports in this run'}</small>
           <div className="benchmark-meter" aria-hidden="true"><span style={{width: Math.max(0, Math.min(100, item.metrics.criticalServedPercent)) + '%'}}/></div>
           <small>{item.metrics.servedIncidents} served · {item.metrics.unservedIncidents} unserved</small>
         </article>)}
     </div>
     <div className="benchmark-grid">
-      <div className="table-scroll"><table className="data-table benchmark-table"><thead><tr><th scope="col">Metric</th><th scope="col">FIFO</th><th scope="col">HydroGrid 2.0</th>{result.hydroGrid3 && <th scope="col">HydroGrid 3.0</th>}</tr></thead><tbody>
+      <div className="table-scroll benchmark-table-wrap"><table className="data-table benchmark-table">
+        <caption className="sr-only">Dispatch outcomes for simulation seed {result.scenario.seed}</caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col">FIFO</th><th scope="col">HydroGrid 2.0</th>{result.hydroGrid3 && <th scope="col">HydroGrid 3.0</th>}</tr></thead><tbody>
         {metrics.map(({ label, value }) => <tr key={label}><th scope="row">{label}</th><td>{value(result.baseline)}</td><td>{value(result.hydroGrid)}</td>{result.hydroGrid3 && <td>{value(result.hydroGrid3)}</td>}</tr>)}
         <tr><th scope="row">Median response time</th><td>{fifo.response}</td><td>{hydroGrid.response}</td>{result.hydroGrid3 && <td>{fleet?.response ?? '—'}</td>}</tr>
         <tr><th scope="row">Median critical wait before dispatch</th><td>{fifo.criticalWait}</td><td>{hydroGrid.criticalWait}</td>{result.hydroGrid3 && <td>{fleet?.criticalWait ?? '—'}</td>}</tr>
         <tr><th scope="row">People at served incidents</th><td>{fifo.people}</td><td>{hydroGrid.people}</td>{result.hydroGrid3 && <td>{fleet?.people ?? '—'}</td>}</tr>
       </tbody></table></div>
-      <div className="benchmark-chart" aria-label="Bar chart comparing critical incidents served and resource utilization">
+      <div className="benchmark-chart" aria-hidden="true">
         <ResponsiveContainer width="100%" height={238} minWidth={130}>
-          <BarChart data={points} barSize={30} margin={{ top: 16, right: 12, bottom: 5, left: -13 }}>
-            <defs>
-              <linearGradient id="fifo-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c9bcff" /><stop offset="100%" stopColor="#716bd0" /></linearGradient>
-              <linearGradient id="hydrogrid-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a6fff1" /><stop offset="100%" stopColor="#2b9ab5" /></linearGradient>
-            </defs>
-            <CartesianGrid stroke="#83b9ea36" strokeDasharray="4 4" vertical={false} />
-            <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fill: '#afc9e2', fontSize: 12 }} />
-            <YAxis domain={[0, 100]} tickFormatter={(value) => value + '%'} tickLine={false} axisLine={false} tick={{ fill: '#afc9e2', fontSize: 11 }} />
-            <Tooltip formatter={(value) => typeof value === 'number' ? percent(value) : value} cursor={{ fill: '#87b7e318' }} contentStyle={{ background: '#16314b', border: '1px solid #709cc8', borderRadius: 10, color: '#e9f6ff' }} labelStyle={{ color: '#e9f6ff' }} />
-            <Legend formatter={(value) => <span style={{ color: '#d8e9fc' }}>{value}</span>} wrapperStyle={{ fontSize: 12, paddingTop: 9 }} />
-            <Bar dataKey="FIFO" fill="#b8a9ff" legendType="circle" radius={[5, 5, 0, 0]} isAnimationActive={false} className="benchmark-bar-fifo" />
-            <Bar dataKey="HydroGrid" name="HydroGrid 2.0" fill="#7defe1" legendType="circle" radius={[5, 5, 0, 0]} isAnimationActive={false} className="benchmark-bar-hydrogrid" />
-            {result.hydroGrid3 && <Bar dataKey="Fleet" name="HydroGrid 3.0" fill="#f5c477" radius={[5, 5, 0, 0]} isAnimationActive={false} />}
+          <BarChart accessibilityLayer={false} data={points} maxBarSize={28} margin={{ top: 16, right: 12, bottom: 5, left: 0 }}>
+            <CartesianGrid stroke="var(--line)" strokeDasharray="4 4" vertical={false} />
+            <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
+            <YAxis width={43} domain={[0, 100]} tickFormatter={(value) => value + '%'} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} />
+            <Tooltip formatter={(value) => typeof value === 'number' ? percent(value) : value} cursor={{ fill: 'var(--line)' }} contentStyle={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--text)' }} labelStyle={{ color: 'var(--text)' }} />
+            <Legend formatter={(value) => <span style={{ color: 'var(--text)' }}>{value}</span>} wrapperStyle={{ fontSize: 12, paddingTop: 9 }} />
+            <Bar dataKey="FIFO" fill="var(--benchmark-fifo)" legendType="circle" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar dataKey="HydroGrid" name="HydroGrid 2.0" fill="var(--benchmark-priority)" legendType="circle" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            {result.hydroGrid3 && <Bar dataKey="Fleet" name="HydroGrid 3.0" fill="var(--benchmark-fleet)" legendType="circle" radius={[4, 4, 0, 0]} isAnimationActive={false} />}
           </BarChart>
         </ResponsiveContainer>
       </div>
     </div>
-    <div className="panel-footer">All displayed strategies use the same incidents, resource fleet, road closures, and {result.summary.horizonMinutes}-minute horizon. Response time is averaged over served incidents.</div>
+    <div className="panel-footer">All strategies use the same synthetic incidents, fleet and road closures over {result.summary.horizonMinutes} simulated minutes. Response times cover served incidents.</div>
   </section>
 }

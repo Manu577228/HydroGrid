@@ -25,7 +25,7 @@
 
 import * as Dialog from '@radix-ui/react-dialog'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, ClipboardList, Download, History, MapPin, Search, Truck, X } from 'lucide-react'
+import { ArrowDownUp, ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, ClipboardList, Download, History, MapPin, Search, Truck, X } from 'lucide-react'
 import { type FormEvent, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api'
@@ -37,6 +37,7 @@ import {
 import { useNetwork } from '../network'
 import type { Hazard, IncidentStatus, Severity } from '../types'
 import '../intelligence.css'
+import './workflows.css'
 
 function allowed<T extends string>(scope: T[], value: string | null) {
   return scope.find((item) => item === value)
@@ -71,14 +72,14 @@ function IncidentDrawer({ id, onClose, restoreFocus }: { id: string; onClose: ()
             <div><dt>Reported</dt><dd><time dateTime={details.createdAt}>{chartTime(details.createdAt)}</time> IST</dd></div>
             <div><dt>Location</dt><dd>{place?.label ?? details.nodeId}</dd></div>
             <div><dt>People reported</dt><dd>{details.people}</dd></div>
-            <div><dt>Assigned unit</dt><dd>{assigned ? <Link className="text-link" to={'/units?id=' + assigned.id}>{assigned.name}</Link> : details.assignedUnitId ? compactId(details.assignedUnitId) : 'Unassigned'}</dd></div>
+            <div><dt>Rescue assignment</dt><dd>{assigned ? <Link className="text-link" to={'/units?id=' + assigned.id}>{assigned.name}</Link> : details.assignedUnitId ? compactId(details.assignedUnitId) : details.status === 'REPORTED' ? 'Unassigned' : 'Multiple rescue units'}</dd></div>
             <div><dt>Priority score</dt><dd>{details.score}</dd></div>
             {details.groupId && <div><dt>Related report group</dt><dd>{compactId(details.groupId)}</dd></div>}
             {details.hazard === 'FLOOD' && <div><dt>Water depth reported</dt><dd>{details.depthCm} cm</dd></div>}
           </dl>
           <div className="intel-detail-actions">
             <Link className="button button-outline button-sm" to={'/command?incident=' + details.id}><MapPin size={15} /> View on command map</Link>
-            {details.assignedUnitId && <Link className="button button-outline button-sm" to={'/responder?mission=' + details.id}><Truck size={15} /> Open mission</Link>}
+            {details.status !== 'REPORTED' && <Link className="button button-outline button-sm" to={'/responder?mission=' + details.id}><Truck size={15} /> Open mission</Link>}
           </div>
           <section className="intel-detail-section"><h3>Priority breakdown</h3>
             <dl className="intel-detail-list">{details.reasons.map((reason) => <div key={reason.label}><dt>{reason.label}</dt><dd>{reason.points > 0 ? '+' : ''}{reason.points}</dd></div>)}</dl>
@@ -111,6 +112,8 @@ export function IncidentsPage() {
   }
   const reports = useIncidents(filters)
   const data = reports.data
+  const graph = useQuery({ queryKey: ['graph'], queryFn: () => api.graph(), enabled: Boolean(data?.items.length) && !offline })
+  const locations = new Map(graph.data?.nodes.map((node) => [node.id, node.label]))
   const preferred = params.get('id') ?? ''
   const id = uuidPattern.test(preferred) ? preferred : ''
   const filterKey = queryString(filters)
@@ -148,25 +151,36 @@ export function IncidentsPage() {
       <PanelTitle title="Incident register" detail={data ? data.total + ' reports matching current filters' : 'Bengaluru exercise'} icon={<ClipboardList size={17} />} />
       <form className="intel-filters" onSubmit={apply} key={filterKey}>
         <label className="field-label intel-filter-query"><span><Search size={14} /> Search incidents</span><input name="q" type="search" autoComplete="off" defaultValue={filters.q} maxLength={100} placeholder="Reference, location or report summary" /></label>
-        <label className="field-label">Severity<select name="severity" defaultValue={filters.severity ?? ''}><option value="">All severity bands</option>{severityValues.map((value) => <option value={value} key={value}>{eventName(value)}</option>)}</select></label>
+        <label className="field-label">Severity<select name="severity" defaultValue={filters.severity ?? ''}><option value="">All severities</option>{severityValues.map((value) => <option value={value} key={value}>{eventName(value)}</option>)}</select></label>
         <label className="field-label">Status<select name="status" defaultValue={filters.status ?? ''}><option value="">All statuses</option>{statusValues.map((value) => <option value={value} key={value}>{statusLabels[value]}</option>)}</select></label>
         <label className="field-label">Category<select name="hazard" defaultValue={filters.hazard ?? ''}><option value="">All categories</option>{hazardValues.map((value) => <option value={value} key={value}>{hazardLabels[value]}</option>)}</select></label>
-        <label className="field-label">From (IST)<input name="start" type="datetime-local" defaultValue={toInputTime(filters.start)} /></label>
-        <label className="field-label">Until (IST)<input name="end" type="datetime-local" defaultValue={toInputTime(filters.end)} /></label>
+        <label className="field-label intel-filter-time">From (IST)<input name="start" type="datetime-local" defaultValue={toInputTime(filters.start)} /></label>
+        <label className="field-label intel-filter-time">Until (IST)<input name="end" type="datetime-local" defaultValue={toInputTime(filters.end)} /></label>
         <label className="field-label"><span><ArrowDownUp size={14} /> Sort by</span><select name="sort" defaultValue={filters.sort}><option value="PRIORITY">Priority</option><option value="NEWEST">Newest first</option><option value="OLDEST">Oldest first</option><option value="PEOPLE">Reported headcount</option></select></label>
         <div className="intel-detail-actions"><Button type="submit" size="sm" variant="secondary">Apply filters</Button><Link className="button button-ghost button-sm" to="/incidents">Clear</Link></div>
       </form>
-      {data?.items.length ? <div className="table-scroll intel-table-wrap" role="region" aria-label="Incident results" tabIndex={0}>
-        <table className="data-table intel-table"><thead><tr><th scope="col">Report</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Location</th><th scope="col">People</th><th scope="col">Reported (IST)</th></tr></thead>
-          <tbody>{data.items.map((row) => <tr key={row.id}><th scope="row"><button className="intel-row-button" onClick={(event) => openIncident(row.id, event.currentTarget)}><span>{row.summary}</span><small>{compactId(row.id)} · {hazardLabels[row.hazard]}</small></button></th><td><SeverityBadge severity={row.severity} /></td><td><StatusBadge status={row.status} /></td><td>{row.nodeId}</td><td>{row.people}</td><td><time dateTime={row.createdAt}>{chartTime(row.createdAt)}</time></td></tr>)}</tbody>
+      {data?.items.length ? <div className="intel-table-wrap" role="region" aria-label="Incident results">
+        <table className="data-table compact-table incident-results" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Report</th><th scope="col" role="columnheader">Severity</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Location</th><th scope="col" role="columnheader">People</th><th scope="col" role="columnheader">Reported (IST)</th></tr></thead>
+          <tbody role="rowgroup">{data.items.map((row) => <tr role="row" key={row.id}>
+            <th scope="row" role="rowheader"><button type="button" className="intel-row-button" onClick={(event) => openIncident(row.id, event.currentTarget)}>
+              <span>{row.summary}</span><small>{compactId(row.id)} · {hazardLabels[row.hazard]}</small><ChevronRight size={16} aria-hidden="true" />
+            </button></th>
+            <td role="cell"><SeverityBadge severity={row.severity} /></td>
+            <td role="cell"><StatusBadge status={row.status} /></td>
+            <td role="cell"><span className="compact-cell-label" aria-hidden="true">Location</span>{locations.get(row.nodeId) ?? row.nodeId}</td>
+            <td role="cell"><span className="compact-cell-label" aria-hidden="true">People</span>{row.people}</td>
+            <td role="cell"><span className="compact-cell-label" aria-hidden="true">Reported (IST)</span><time dateTime={row.createdAt}>{chartTime(row.createdAt)}</time></td>
+          </tr>)}</tbody>
         </table>
       </div> : reports.isFetching ? <Loading label="Loading incident records" /> : offline ? <Empty>Incident records load when the exercise reconnects.</Empty> : !reports.isError && <Empty>No incidents match these filters.</Empty>}
       <ErrorNotice error={reports.error} />
       {data && data.pages > 1 && <footer className="panel-footer intel-pages">
-        <Link className="button button-outline button-sm" aria-disabled={data.page === 1} to={'/incidents' + queryString({ ...filters, page: String(Math.max(1, data.page - 1)) })}><ArrowLeft size={14} /> Previous</Link>
-        <span>Page {data.page} of {data.pages}</span><Link className="button button-outline button-sm" aria-disabled={data.page === data.pages} to={'/incidents' + queryString({ ...filters, page: String(Math.min(data.pages, data.page + 1)) })}>Next <ArrowRight size={14} /></Link>
+        {data.page > 1 ? <Link className="button button-outline button-sm" to={'/incidents' + queryString({ ...filters, page: String(data.page - 1) })}><ArrowLeft size={14} /> Previous</Link> : <Button variant="outline" size="sm" disabled><ArrowLeft size={14} /> Previous</Button>}
+        <span>Page {data.page} of {data.pages}</span>
+        {data.page < data.pages ? <Link className="button button-outline button-sm" to={'/incidents' + queryString({ ...filters, page: String(data.page + 1) })}>Next <ArrowRight size={14} /></Link> : <Button variant="outline" size="sm" disabled>Next <ArrowRight size={14} /></Button>}
       </footer>}
     </section>
-    <IncidentDrawer id={id} onClose={() => { const changed = new URLSearchParams(params); changed.delete('id'); setParams(changed) }} restoreFocus={() => opener.current?.focus()} />
+    <IncidentDrawer id={id} onClose={() => { const changed = new URLSearchParams(params); changed.delete('id'); setParams(changed) }} restoreFocus={() => (opener.current?.isConnected ? opener.current : document.getElementById('main'))?.focus()} />
   </div>
 }

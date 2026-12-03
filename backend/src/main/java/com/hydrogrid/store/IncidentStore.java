@@ -49,6 +49,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.hydrogrid.store.ExerciseMetrics.DispatchStrategy.MULTI_UNIT;
+import static com.hydrogrid.store.ExerciseMetrics.DispatchStrategy.SINGLE_UNIT;
+import static com.hydrogrid.store.ExerciseMetrics.SyncOperation.FLEET_MISSION;
+import static com.hydrogrid.store.ExerciseMetrics.SyncOperation.MISSION;
+import static com.hydrogrid.store.ExerciseMetrics.SyncOperation.SOS;
 import static java.util.UUID.randomUUID;
 
 @Service
@@ -68,14 +73,16 @@ public class IncidentStore {
     private final SpatialGraph graph;
     private final SessionStore sessions;
     private final LiveUpdates updates;
+    private final ExerciseMetrics metrics;
     private final boolean allowCustomReports;
 
-    public IncidentStore(JdbcClient db, SpatialGraph graph, SessionStore sessions, LiveUpdates updates,
+    public IncidentStore(JdbcClient db, SpatialGraph graph, SessionStore sessions, LiveUpdates updates, ExerciseMetrics metrics,
                          @Value("${hydrogrid.allow-custom-reports}") boolean allowCustomReports) {
         this.db = db;
         this.graph = graph;
         this.sessions = sessions;
         this.updates = updates;
+        this.metrics = metrics;
         this.allowCustomReports = allowCustomReports;
     }
 
@@ -130,6 +137,7 @@ public class IncidentStore {
             sessions.record(session, id, "SOS_REPORTED", summary);
             updates.publish(session, "SOS_REPORTED", id);
         }
+        metrics.syncReceipt(SOS, inserted == 0);
         return view(saved);
     }
 
@@ -185,6 +193,7 @@ public class IncidentStore {
                 """).param("session", session).param("incident", incidentId).update();
         sessions.record(session, incidentId, "MULTI_UNIT_DISPATCHED", plannedIds.size() + " units assigned");
         updates.publish(session, "MULTI_UNIT_DISPATCHED", incidentId);
+        metrics.dispatchConfirmed(MULTI_UNIT);
     }
 
     @Transactional
@@ -219,6 +228,7 @@ public class IncidentStore {
                     .param("unit", unitId).param("id", incidentId).update();
             sessions.record(session, incidentId, "UNIT_DISPATCHED", name.get() + " assigned");
             updates.publish(session, "UNIT_DISPATCHED", incidentId);
+            metrics.dispatchConfirmed(SINGLE_UNIT);
             return view(get(session, incidentId, false));
         }
         throw conflict(match.candidates().isEmpty() ? match.reason() : "Eligible rescue units are now busy");
@@ -262,8 +272,10 @@ public class IncidentStore {
                     .param("incident", incidentId).param("unit", unitId)
                     .param("status", request.status().name()).query(Boolean.class).single();
             if (!same) throw conflict("Mission action id already used");
+            metrics.syncReceipt(FLEET_MISSION, true);
             return view(incident);
         }
+        metrics.syncReceipt(FLEET_MISSION, false);
         if (current == request.status()) return view(incident);
         if (!current.allows(request.status())) throw conflict("Invalid unit mission transition");
         db.sql("""
@@ -312,8 +324,10 @@ public class IncidentStore {
                     """).param("incident", incidentId).param("status", request.status().name())
                     .param("session", session).param("client", request.clientId()).query(Boolean.class).single();
             if (!same) throw conflict("This mission action id already belongs to a different update");
+            metrics.syncReceipt(MISSION, true);
             return view(incident);
         }
+        metrics.syncReceipt(MISSION, false);
         if (incident.status() == request.status()) return view(incident);
         if (!incident.status().allows(request.status())) {
             throw conflict("Invalid mission transition from " + incident.status() + " to " + request.status());

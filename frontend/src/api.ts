@@ -132,8 +132,27 @@ export async function request<T>(role: Role, path: string, body?: unknown, timeo
   }
 }
 
+export type CopilotReference = { incidentId: string; severity: Severity; score: number; people: number }
+export type CopilotAllocation = CopilotReference & {
+  feasible: boolean
+  allocations: { unitId: string; people: number; travelMinutes: number }[]
+  advisory: string
+}
+export type CopilotReply = {
+  mode: 'GROQ' | 'DETERMINISTIC'
+  generatedAt: string
+  answer: string
+  model?: string | null
+  topic?: string | null
+  incidentId?: string | null
+  references?: CopilotReference[]
+  reviewSuggestion?: string | null
+  allocation?: CopilotAllocation | null
+}
+export type CopilotQuestion = { question: string; contextTopic?: string; contextIncidentId?: string }
+
 export const api = {
-  copilotChat: (question: string, contextTopic?: string) => request<{ mode: 'GROQ' | 'DETERMINISTIC'; generatedAt: string; answer: string; model?: string | null; topic?: string | null }>('COORDINATOR', '/copilot/chat', { question, contextTopic }, 60_000),
+  copilotChat: (input: CopilotQuestion) => request<CopilotReply>('COORDINATOR', '/copilot/chat', input, 15_000),
   incidents: (role: Role = 'COORDINATOR') => request<Incident[]>(role, '/incidents'),
   report: (input: IncidentInput) => request<Incident>('CITIZEN', '/incidents', input),
   dispatch: (id: string, unitId?: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/dispatch', { unitId }),

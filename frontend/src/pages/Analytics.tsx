@@ -24,16 +24,16 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import { Activity, ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, Download, FlaskConical, History, Printer, Search } from 'lucide-react'
+import { Activity, ArrowDownLeft, ArrowUpRight, ChartNoAxesCombined, Download, FlaskConical, History, Printer, RefreshCw, Search, WifiOff } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, client } from '../api'
-import { Benchmark, latestSimulationKey } from '../components/Benchmark'
+import { api } from '../api'
+import { Benchmark } from '../components/Benchmark'
 import { Button, Empty, ErrorNotice, Loading, PageTitle, PanelTitle } from '../components/ui'
 import { chartTime, compactId, downloadCsv, eventName, useDashboard } from '../intelligence'
 import { useNetwork } from '../network'
 import { useQueue } from '../offline'
-import type { Simulation } from '../types'
+import { useLatestSimulation } from '../simulationResult'
 import '../intelligence.css'
 
 const rowsPerPage = 15
@@ -47,7 +47,7 @@ export function AnalyticsPage() {
   const { offline, live } = useNetwork()
   const summary = useDashboard(24)
   const events = useQuery({ queryKey: ['audit'], queryFn: api.audit, enabled: !offline, refetchInterval: !offline && !live ? 20_000 : false })
-  const latest = useQuery<Simulation>({ queryKey: latestSimulationKey, queryFn: () => client.getQueryData(latestSimulationKey)!, enabled: false })
+  const latest = useLatestSimulation()
   const queue = useQueue()
   const [eventType, setEventType] = useState('')
   const [start, setStart] = useState('')
@@ -57,8 +57,11 @@ export function AnalyticsPage() {
   const term = useDeferredValue(search).trim().toLowerCase()
   const from = dayPosition(start)
   const to = dayPosition(end, true)
+  const invalidDates = from !== undefined && to !== undefined && from >= to
+  const hasFilter = Boolean(eventType || start || end || search)
+  const resetFilters = () => { setEventType(''); setStart(''); setEnd(''); setSearch(''); setPage(1) }
   const types = Array.from(new Set(events.data?.map((item) => item.type))).sort()
-  const rows = events.data?.filter((item) => {
+  const rows = invalidDates ? [] : events.data?.filter((item) => {
     const moment = Date.parse(item.createdAt)
     return (!eventType || item.type === eventType) && (from === undefined || moment >= from) &&
       (to === undefined || moment < to) &&
@@ -83,6 +86,7 @@ export function AnalyticsPage() {
       <Button type="button" variant="outline" size="sm" onClick={() => window.print()}><Printer size={15} /> Print summary</Button>
       <Link to="/simulation" className="button button-outline button-sm"><FlaskConical size={15} /> Simulation lab</Link>
     </>} />
+    {offline && <div className="notice" role="status"><WifiOff size={17} aria-hidden="true" /> Showing data available on this device. Reconnect to refresh workspace metrics and audit history.</div>}
     <section className="panel" aria-label="Executive summary">
       <PanelTitle title="Executive summary" detail={summary.data ? 'Updated ' + chartTime(summary.data.generatedAt) + ' IST' : 'Current exercise and device sync'} icon={<Activity size={17} />}
         actions={<Link className="text-link" to="/dashboard">Dashboard charts <ArrowUpRight size={14} /></Link>} />
@@ -91,11 +95,15 @@ export function AnalyticsPage() {
           <div>{title}</div><strong>{value ?? '—'}</strong><small>{detail}</small>
         </div>)}
       </div>
-      <ErrorNotice error={summary.error} />
+      {!offline && !summary.data && summary.isPending && <Loading label="Loading workspace metrics" />}
+      {!offline && summary.isError && <div className="intel-recovery">
+        <ErrorNotice error={summary.error} />
+        <Button size="sm" variant="outline" disabled={summary.isFetching} onClick={() => void summary.refetch()}><RefreshCw size={14} /> Retry metrics</Button>
+      </div>}
     </section>
-    {latest.data ? <Benchmark result={latest.data} /> : <section className="panel">
+    {latest ? <Benchmark result={latest} /> : <section className="panel">
       <PanelTitle icon={<Activity size={18} />} title="Dispatch strategy comparison" actions={<Link className="text-link" to="/simulation">Run a simulation <ArrowUpRight size={15} /></Link>} />
-      <Empty>Measured comparison appears here after a simulation runs.</Empty>
+      <Empty>Complete a simulation on this device to view the comparison here.</Empty>
     </section>}
     <section className="panel" aria-label="Workspace audit history">
       <PanelTitle icon={<History size={18} />} title="Workspace audit history" detail="Recent committed exercise events · up to 250 entries" actions={
@@ -108,20 +116,29 @@ export function AnalyticsPage() {
           <option value="">All events</option>{types.map((type) => <option value={type} key={type}>{eventName(type)}</option>)}
         </select></label>
         <label className="field-label">From (IST)<input type="date" value={start} max={end || undefined} onChange={(event) => { setStart(event.target.value); setPage(1) }} /></label>
-        <label className="field-label">Through (IST)<input type="date" value={end} min={start || undefined} onChange={(event) => { setEnd(event.target.value); setPage(1) }} /></label>
+        <label className="field-label">Through (IST)<input type="date" value={end} min={start || undefined} aria-invalid={invalidDates || undefined} aria-describedby={invalidDates ? 'audit-date-error' : undefined} onChange={(event) => { setEnd(event.target.value); setPage(1) }} /></label>
       </div>
       {displayed.length ? <div className="table-scroll intel-table-wrap" role="region" aria-label="Workspace audit table" tabIndex={0}>
         <table className="data-table"><thead><tr><th scope="col">Time (IST)</th><th scope="col">Event</th><th scope="col">Incident</th><th scope="col">Details</th></tr></thead><tbody>
           {displayed.map((item) => <tr key={item.id}><td><time dateTime={item.createdAt}>{chartTime(item.createdAt)}</time></td>
             <th scope="row">{eventName(item.type)}</th><td className="mono">{item.incidentId ? <Link className="text-link" to={'/incidents?id=' + item.incidentId}>{compactId(item.incidentId)}</Link> : '—'}</td><td>{item.detail}</td></tr>)}
         </tbody></table>
-      </div> : offline ? <Empty>The audit log loads when the exercise reconnects.</Empty> : events.isPending ? <Loading label="Loading audit events" /> : !events.isError && <Empty>No events match this filter.</Empty>}
+      </div> : invalidDates ? <div id="audit-date-error" className="notice notice-error" role="alert">The end date must be on or after the start date.</div> :
+        offline && !events.data ? <Empty>The audit log loads when the exercise reconnects.</Empty> :
+        events.isPending ? <Loading label="Loading audit events" /> :
+        !events.isError && <Empty>{hasFilter ? <div className="intel-empty-actions">
+          <span>No events match these filters.</span>
+          <Button variant="outline" size="sm" onClick={resetFilters}>Clear filters</Button>
+        </div> : 'Committed exercise events will appear here.'}</Empty>}
       {pages > 1 && <div className="panel-footer intel-pages">
         <Button size="sm" variant="outline" disabled={selectedPage === 1} onClick={() => setPage(selectedPage - 1)}><ArrowDownLeft size={14} /> Previous</Button>
-        <span>Page {selectedPage} of {pages} · {rows.length} matching</span>
+        <span aria-live="polite">Page {selectedPage} of {pages} · {rows.length} matching</span>
         <Button size="sm" variant="outline" disabled={selectedPage === pages} onClick={() => setPage(selectedPage + 1)}>Next <ArrowUpRight size={14} /></Button>
       </div>}
-      <ErrorNotice error={events.error} />
+      {!offline && events.isError && <div className="intel-recovery">
+        <ErrorNotice error={events.error} />
+        <Button size="sm" variant="outline" disabled={events.isFetching} onClick={() => void events.refetch()}><RefreshCw size={14} /> Retry audit history</Button>
+      </div>}
     </section>
   </div>
 }

@@ -28,7 +28,7 @@ import {
   Activity, AlertTriangle, ArrowRight, BusFront, ChevronRight, CircleCheck, ClipboardList, Crosshair, FlaskConical,
   History, HousePlus, Layers, MapPin, MapPinned, Route as RouteIcon, Search, Siren, UserRound,
 } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, client } from '../api'
 import { Copilot } from '../components/Copilot'
@@ -41,6 +41,11 @@ import './command.css'
 
 function Metric({ icon, label, value, detail, tone }: { icon: ReactNode; label: string; value: ReactNode; detail: string; tone?: string }) {
   return <article className="panel metric-card"><div className="metric-top"><span>{label}</span><span className={cn('metric-icon', tone)}>{icon}</span></div><strong>{value}</strong><small>{detail}</small></article>
+}
+
+function jumpTo(element: HTMLElement | null) {
+  element?.focus({ preventScroll: true })
+  element?.scrollIntoView({ block: 'start' })
 }
 
 export function CommandPage() {
@@ -58,6 +63,7 @@ export function CommandPage() {
   const [band, setBand] = useState('')
   const [focus, setFocus] = useState(0)
   const [dispatchTarget, setDispatchTarget] = useState<{ incident: string; unit: string; label: string }>()
+  const [fleetTarget, setFleetTarget] = useState<{ incident: string; unitIds: string[]; people: number }>()
   const [unitId, setUnitId] = useState('')
   const [overrideOpen, setOverrideOpen] = useState(false)
   const [severity, setSeverity] = useState<Severity>('HIGH')
@@ -65,13 +71,16 @@ export function CommandPage() {
   const [tab, setTab] = useState<'dispatch' | 'history'>('dispatch')
   const [confirmation, setConfirmation] = useState('')
   const detailsPanel = useRef<HTMLElement>(null)
-  const all = [...(incidents.data ?? [])].sort((a, b) => b.score - a.score || Date.parse(a.createdAt) - Date.parse(b.createdAt))
+  const mapPanel = useRef<HTMLElement>(null)
+  const copilotControl = useRef<HTMLButtonElement>(null)
+  const all = useMemo(() => [...(incidents.data ?? [])].sort((a, b) => b.score - a.score || Date.parse(a.createdAt) - Date.parse(b.createdAt)), [incidents.data])
+  const nodeLabels = useMemo(() => new Map(graph.data?.nodes.map((node) => [node.id, node.label])), [graph.data])
   const active = all.filter((item) => item.status !== 'RESOLVED')
   const needle = search.trim().toLowerCase()
   const filtered = all.filter((item) =>
     (filter === 'all' || (filter === 'active' ? item.status !== 'RESOLVED' : item.status === filter)) &&
     (!band || item.severity === band) && (!category || item.hazard === category) &&
-    (!needle || [item.id, item.summary, item.nodeId, graph.data?.nodes.find((node) => node.id === item.nodeId)?.label]
+    (!needle || [item.id, item.summary, item.nodeId, nodeLabels.get(item.nodeId)]
       .some((value) => value?.toLowerCase().includes(needle))))
   const requestedId = selectedId ?? params.get('incident')
   const selected = filtered.find((item) => item.id === requestedId) ?? filtered[0]
@@ -96,7 +105,7 @@ export function CommandPage() {
   const dispatch = useMutation({ mutationFn: ({ id, unit }: { id: string; unit: string }) => api.dispatch(id, unit), onSuccess: async () => { setDispatchTarget(undefined); setConfirmation('Unit dispatched. The mission is now in the responder console.'); await refresh() } })
   const fleetDispatch = useMutation({
     mutationFn: ({ id, unitIds }: { id: string; unitIds: string[] }) => api.multiUnitDispatch(id, unitIds),
-    onSuccess: async () => { setConfirmation('Rescue fleet dispatched.'); await refresh() },
+    onSuccess: async () => { setFleetTarget(undefined); setConfirmation('Rescue fleet dispatched.'); await refresh() },
     onError: async () => { await refresh() },
   })
   const triage = useMutation({ mutationFn: ({ id, selectedSeverity, reason }: { id: string; selectedSeverity: Severity; reason: string }) => api.triage(id, selectedSeverity, reason), onSuccess: async () => { setOverrideOpen(false); await refresh() } })
@@ -114,28 +123,27 @@ export function CommandPage() {
   }
 
   return <div className="command-workspace">
-    <PageTitle icon={<Crosshair size={24} aria-hidden="true" />} title="Command center" description="Choose an SOS to review its urgency and send an available rescue team." actions={<>
-      <Link to="/simulation" className="button button-outline button-normal"><FlaskConical size={16} /> Simulation lab</Link>
+    <PageTitle icon={<Crosshair size={24} aria-hidden="true" />} title="Command center" description="Review SOS reports, routes and rescue allocations in the Bengaluru exercise." actions={<>
+      <Button variant="outline" onClick={() => jumpTo(copilotControl.current)}>Go to AI Copilot</Button>
       <Link to="/sos" className="button button-primary button-normal"><Siren size={16} /> New SOS</Link>
     </>} />
     <div className="metrics-grid">
       <Metric label="Active incidents" value={incidents.data ? active.length : '—'} icon={<Siren size={18} />} detail="Open SOS reports" />
       <Metric label="Critical incidents" value={incidents.data ? active.filter((item) => item.severity === 'CRITICAL').length : '—'} icon={<AlertTriangle size={18} />} detail="Highest priority band" tone="metric-coral" />
       <Metric label="Available units" value={units.data ? units.data.filter((unit) => unit.status === 'AVAILABLE').length : '—'} icon={<BusFront size={18} />} detail={units.data ? 'Of ' + units.data.length + ' rescue units' : 'Rescue units'} />
-      <Metric label="Shelter spaces" value={shelters.data ? shelters.data.reduce((spaces, shelter) => spaces + shelter.available, 0) : '—'} icon={<HousePlus size={18} />} detail="Available for admission" tone="metric-purple" />
+      <Metric label="Shelter places" value={shelters.data ? shelters.data.reduce((places, shelter) => places + shelter.available, 0) : '—'} icon={<HousePlus size={18} />} detail="Available for admission" tone="metric-purple" />
     </div>
-    {offline && <div className="notice"><Activity size={17} /> No connection. Live operations resume when HydroGrid is reachable.</div>}
-    <div className="command-context"><span><Activity size={15}/> Synthetic exercise workspace</span><span>{graph.data ? `${graph.data.blockedRoadIds.length} blocked roads · ${graph.data.intensity}% flood intensity` : "Hazard snapshot pending"}</span></div>
+    {offline && <div className="notice" role="status"><Activity size={17} aria-hidden="true" /> {incidents.data ? 'Offline. Showing the last reports loaded on this device.' : 'Offline. Connect to load the exercise workspace.'}</div>}
     <div className="command-top">
-      <section className="panel command-map-panel">
+      <section className="panel command-map-panel" ref={mapPanel} tabIndex={-1} aria-label="Operating map">
         <PanelTitle icon={<MapPinned size={17} />} title="Operating map" detail="Flood zones, closed roads, and rescue teams" actions={<span className={cn('connection-status', live && 'connection-live')}><i />{live ? 'Live' : offline ? 'Offline' : 'Connecting'}</span>} />
         {graph.data ? <OperatingMap graph={graph.data} incidents={active} units={units.data} shelters={shelters.data} selected={selected} route={dispatch.isSuccess ? undefined : candidate?.route} onSelect={onSelect} focus={focus} /> : offline ? <Empty>The map will load when connected.</Empty> : graph.isError ? <ErrorNotice error={graph.error} /> : <Loading label="Loading map" />}
-        <div className="panel-footer"><Layers size={15} /> <span>{graph.data ? graph.data.blockedRoadIds.length + ' roads blocked at ' + graph.data.intensity + '% flood intensity' : 'Synthetic routes'}.</span><Link to="/simulation" className="text-link">Adjust hazard <ArrowRight size={14} /></Link></div>
+        <div className="panel-footer"><Layers size={15} aria-hidden="true" /> <span>{graph.data ? graph.data.blockedRoadIds.length + ' roads blocked at ' + graph.data.intensity + '% flood intensity' : 'Synthetic exercise'}</span><Link to="/simulation" className="text-link"><FlaskConical size={14} aria-hidden="true" /> Adjust hazard</Link></div>
       </section>
       <section className="panel incidents-panel">
         <PanelTitle icon={<ClipboardList size={17} />} title="Incident queue" detail={`${filtered.length} of ${all.length} reports · Highest priority first`} />
         <div className="command-toolbar">
-          <label className="field-label"><span><Search size={14} aria-hidden="true" /> Find report</span><input type="search" placeholder="ID or location" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+          <label className="field-label"><span><Search size={14} aria-hidden="true" /> Find report</span><input type="search" placeholder="ID, summary or location" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           <label className="field-label">Status<select aria-label="Filter incidents" value={filter} onChange={(event) => setFilter(event.target.value)}>
             <option value="active">Active</option><option value="all">All statuses</option><option value="REPORTED">Reported</option>
             <option value="ASSIGNED">Assigned</option><option value="EN_ROUTE">En route</option><option value="ON_SCENE">On scene</option><option value="RESOLVED">Resolved</option>
@@ -148,20 +156,17 @@ export function CommandPage() {
           </select></label>
         </div>
         <div className="incident-list" aria-label="Incident queue">
-          {filtered.map((item) => <IncidentRow key={item.id} incident={item} location={graph.data?.nodes.find(node => node.id === item.nodeId)?.label ?? item.nodeId} selected={selected?.id === item.id} onClick={() => setSelectedId(item.id)} />)}
+          {filtered.map((item) => <IncidentRow key={item.id} incident={item} location={nodeLabels.get(item.nodeId) ?? item.nodeId} selected={selected?.id === item.id} onClick={() => setSelectedId(item.id)} />)}
           {!filtered.length && (offline ? <Empty>Incident reports will load when connected.</Empty> : incidents.isError ? <ErrorNotice error={incidents.error} /> : incidents.isPending ? <Loading label="Loading incidents" /> : <Empty>No reports match this filter.</Empty>)}
         </div>
         {selected && <div className="panel-footer">
-          <Button variant="outline" size="sm" onClick={() => {
-            detailsPanel.current?.focus({ preventScroll: true })
-            detailsPanel.current?.scrollIntoView({ block: 'start' })
-          }}><Crosshair size={16} /> Review selected report</Button>
-          {graph.data && <Button variant="ghost" size="sm" onClick={() => setFocus((count) => count + 1)}><MapPin size={15} /> Focus on map</Button>}
+          <Button variant="outline" size="sm" onClick={() => jumpTo(detailsPanel.current)}><Crosshair size={16} aria-hidden="true" /> Review selected report</Button>
+          {graph.data && <Button variant="ghost" size="sm" onClick={() => { setFocus((count) => count + 1); jumpTo(mapPanel.current) }}><MapPin size={15} aria-hidden="true" /> Focus on map</Button>}
         </div>}
       </section>
     </div>
     {selected && <section ref={detailsPanel} tabIndex={-1} className="panel operation-panel" aria-label="Selected incident">
-      <PanelTitle icon={<Crosshair size={17} />} title={selected.summary} detail={hazardLabels[selected.hazard] + ' · ' + selected.nodeId + ' · ' + selected.people + ' people'} actions={<div className="flex items-center gap-2"><SeverityBadge severity={selected.severity} /><StatusBadge status={selected.status} /></div>} />
+      <PanelTitle icon={<Crosshair size={17} />} title={selected.summary} detail={hazardLabels[selected.hazard] + ' · ' + (nodeLabels.get(selected.nodeId) ?? selected.nodeId) + ' · ' + selected.people + ' people'} actions={<div className="command-detail-badges"><SeverityBadge severity={selected.severity} /><StatusBadge status={selected.status} /></div>} />
       <div className="tabs" role="group" aria-label="Incident details"><button type="button" aria-pressed={tab === 'dispatch'} className={tab === 'dispatch' ? 'current' : ''} onClick={() => setTab('dispatch')}><RouteIcon size={16} /> Dispatch</button><button type="button" aria-pressed={tab === 'history'} className={tab === 'history' ? 'current' : ''} onClick={() => setTab('history')}><History size={16} /> Timeline</button></div>
       {tab === 'dispatch' ? <div className="incident-detail-grid">
         <div>
@@ -174,6 +179,7 @@ export function CommandPage() {
           <div className="section-heading"><h3>Dispatch recommendation</h3></div>
           {selected.status === 'REPORTED' ? <>
             {recommendations.isPending && !offline && <Loading label="Checking eligible units" />}
+            {offline && !recommendations.data && <Empty>Reconnect to calculate dispatch recommendations.</Empty>}
             <ErrorNotice error={recommendations.error} />
             {candidate ? <>
               <label className="field-label">Rescue unit<select aria-label="Rescue unit" value={candidate.unitId} onChange={(event) => setUnitId(event.target.value)}>
@@ -194,15 +200,14 @@ export function CommandPage() {
                   {units.data?.find((unit) => unit.id === allocation.unitId)?.name ?? allocation.unitId} · {allocation.people} people · {allocation.route.travelMinutes.toFixed(1)} min
                 </li>)}</ul>
               </> : <p className="muted small">No complete eligible allocation is available.</p>)}
-              <ErrorNotice error={fleetDispatch.error} />
               {multiUnitPlan.data?.feasible && multiUnitPlan.data.allocations.length > 1 && !multiUnitPlan.isError &&
                 <Button disabled={fleetDispatch.isPending || multiUnitPlan.isFetching || offline} onClick={() => {
                   const plan = multiUnitPlan.data
-                  if (plan && window.confirm('Dispatch ' + plan.allocations.length + ' rescue units for ' + plan.requested + ' people?')) {
-                    fleetDispatch.mutate({ id: selected.id, unitIds: plan.allocations.map(a => a.unitId) })
-                  }
-                }}>Confirm fleet dispatch</Button>}
-              <Button disabled={multiUnitPlan.isFetching} onClick={() => void multiUnitPlan.refetch()}>Refresh plan</Button>
+                  if (!plan) return
+                  fleetDispatch.reset()
+                  setFleetTarget({ incident: selected.id, unitIds: plan.allocations.map((allocation) => allocation.unitId), people: plan.requested })
+                }}>Review fleet dispatch</Button>}
+              <Button variant="ghost" disabled={multiUnitPlan.isFetching} onClick={() => void multiUnitPlan.refetch()}>Refresh plan</Button>
             </section>}
           </> : <div className="route-summary">
             <CircleCheck size={18} /><div>
@@ -221,7 +226,7 @@ export function CommandPage() {
         <ErrorNotice error={timeline.error} />
       </div>}
     </section>}
-    <Copilot offline={offline} />
+    <Copilot offline={offline} controlRef={copilotControl} selectedIncidentId={selected?.id} units={units.data} />
     <Modal open={Boolean(dispatchTarget)} onOpenChange={(open) => { if (!open && !dispatch.isPending) setDispatchTarget(undefined) }}
       title="Confirm exercise dispatch" description={dispatchTarget ? 'Assign ' + dispatchTarget.label + ' to this report?' : 'Confirm the selected assignment.'}>
       <ErrorNotice error={dispatch.error} />
@@ -230,6 +235,16 @@ export function CommandPage() {
         <Button disabled={!dispatchTarget || dispatch.isPending || offline} onClick={() => {
           if (dispatchTarget) dispatch.mutate({ id: dispatchTarget.incident, unit: dispatchTarget.unit })
         }}>{dispatch.isPending ? 'Assigning…' : 'Confirm dispatch'}</Button>
+      </div>
+    </Modal>
+    <Modal open={Boolean(fleetTarget)} onOpenChange={(open) => { if (!open && !fleetDispatch.isPending) setFleetTarget(undefined) }}
+      title="Confirm fleet dispatch" description={fleetTarget ? `Send ${fleetTarget.unitIds.length} exercise rescue units for ${fleetTarget.people} people?` : 'Review the fleet assignment.'}>
+      <ErrorNotice error={fleetDispatch.error} />
+      <div className="modal-actions">
+        <Button variant="outline" disabled={fleetDispatch.isPending} onClick={() => setFleetTarget(undefined)}>Cancel</Button>
+        <Button disabled={!fleetTarget || fleetDispatch.isPending || offline} onClick={() => {
+          if (fleetTarget) fleetDispatch.mutate({ id: fleetTarget.incident, unitIds: fleetTarget.unitIds })
+        }}>{fleetDispatch.isPending ? 'Assigning…' : 'Confirm fleet dispatch'}</Button>
       </div>
     </Modal>
     <Modal open={overrideOpen} onOpenChange={setOverrideOpen} title="Review incident severity" description="The selected band and review are recorded in the incident timeline.">
@@ -245,7 +260,14 @@ export function CommandPage() {
 
 function IncidentRow({ incident, location, selected, onClick }: { incident: Incident; location: string; selected: boolean; onClick: () => void }) {
   return <button type="button" className={cn('incident-row', 'command-severity-' + incident.severity.toLowerCase(), selected && 'incident-selected')} aria-pressed={selected} onClick={onClick}>
-    <span className="incident-row-main"><span className="incident-row-title">{incident.summary}</span><span className="incident-row-meta"><MapPin size={13} />{location}<span>·</span><UserRound size={13} />{incident.people}<span>·</span>{incident.score} pts</span></span>
-    <span className="incident-row-end"><SeverityBadge severity={incident.severity} /><StatusBadge status={incident.status} /><ChevronRight size={15} /></span>
+    <span className="incident-row-main">
+      <span className="incident-row-title">{incident.summary}</span>
+      <span className="incident-row-meta">
+        <span><MapPin size={13} aria-hidden="true" />{location}</span>
+        <span><UserRound size={13} aria-hidden="true" />{incident.people} {incident.people === 1 ? 'person' : 'people'}</span>
+        <span>{incident.score} pts</span>
+      </span>
+    </span>
+    <span className="incident-row-end"><SeverityBadge severity={incident.severity} /><StatusBadge status={incident.status} /><ChevronRight size={15} aria-hidden="true" /></span>
   </button>
 }

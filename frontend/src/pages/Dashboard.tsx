@@ -35,8 +35,8 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer,
   Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { api, client } from '../api'
-import { Benchmark, latestSimulationKey } from '../components/Benchmark'
+import { api } from '../api'
+import { Benchmark } from '../components/Benchmark'
 import { OperatingMap } from '../components/Map'
 import { Button, cn, Empty, ErrorNotice, hazardLabels, PageTitle, PanelTitle, SeverityBadge, statusLabels } from '../components/ui'
 import {
@@ -45,7 +45,8 @@ import {
 } from '../intelligence'
 import { useNetwork } from '../network'
 import { useQueue } from '../offline'
-import type { Hazard, IncidentStatus, Severity, Simulation } from '../types'
+import { saveLatestSimulation, useLatestSimulation } from '../simulationResult'
+import type { Hazard, IncidentStatus, Severity } from '../types'
 import '../intelligence.css'
 
 const colors = {
@@ -192,10 +193,10 @@ export function DashboardPage() {
   const graph = useQuery({ queryKey: ['graph'], queryFn: () => api.graph(), enabled: !offline })
   const queue = useQueue()
   const navigate = useNavigate()
-  const comparison = useQuery<Simulation>({ queryKey: latestSimulationKey, queryFn: () => client.getQueryData(latestSimulationKey)!, enabled: false })
+  const comparison = useLatestSimulation()
   const runComparison = useMutation({
     mutationFn: () => api.simulation({ seed: 1337, incidents: 100, units: 15, floodIntensity: 40, networkDisruption: 30 }),
-    onSuccess: (result) => client.setQueryData(latestSimulationKey, result),
+    onSuccess: saveLatestSimulation,
   })
 
   useEffect(() => {
@@ -304,7 +305,7 @@ export function DashboardPage() {
           </Link> : <div className="intel-plain-row"><div><strong>{eventName(event.type)}</strong><small>{event.detail}</small></div><time dateTime={event.createdAt}>{exerciseTime.format(new Date(event.createdAt))}</time></div>}
         </li>)}</ul> : <Empty>No events have been recorded.</Empty>}
       </section>
-      {comparison.data ? <Benchmark result={comparison.data} /> : <section className="panel intel-full">
+      {comparison ? <Benchmark result={comparison} /> : <section className="panel intel-full">
         <PanelTitle title="Simulation performance comparison" detail="Compare measured results under identical inputs" icon={<ChartNoAxesCombined size={17} />}
           actions={<Link className="text-link" to="/simulation">Simulation lab <ArrowUpRight size={14} /></Link>} />
         <div className="intel-benchmark-empty">

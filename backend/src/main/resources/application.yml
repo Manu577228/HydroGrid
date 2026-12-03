@@ -8,6 +8,8 @@ server:
   error:
     include-message: never
 spring:
+  application:
+    name: hydrogrid
   mvc:
     problemdetails:
       enabled: true
@@ -25,6 +27,33 @@ spring:
       ddl-auto: validate
   flyway:
     validate-migration-naming: true
+logging:
+  structured:
+    format:
+      console: ecs
+management:
+  endpoints:
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        include: ${HYDROGRID_ACTUATOR_EXPOSURE:health}
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  otlp:
+    tracing:
+      export:
+        enabled: false
 hydrogrid:
   demo-enabled: ${HYDROGRID_DEMO_ENABLED:true}
   frontend-origin: ${HYDROGRID_FRONTEND_ORIGIN:}

@@ -24,7 +24,7 @@
  */
 
 import { CheckCircle2, CloudUpload, Droplets, Gauge, History, LocateFixed, MapPin, Phone, Send, ShieldAlert, Siren, Users, Wifi, WifiOff } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, getSession } from '../api'
 import { useDeviceLocation } from '../deviceLocation'
 import { Button, Empty, ErrorNotice, hazardLabels, PageTitle, PanelTitle, timestamp } from '../components/ui'
@@ -57,6 +57,7 @@ export function SosPage() {
   const [locationNote, setLocationNote] = useState('')
   const [receipt, setReceipt] = useState<string>()
   const [error, setError] = useState<unknown>()
+  const log = useRef<HTMLElement>(null)
   const position = useDeviceLocation()
   const sending = useSending()
   const session = getSession()
@@ -64,6 +65,9 @@ export function SosPage() {
   const availableNodes = graph.data?.nodes ?? [defaultLocation]
   const location = availableNodes.find((node) => node.id === nodeId) ?? availableNodes[0] ?? defaultLocation
   const pending = queue.filter((action) => action.session === session && action.status === 'pending').length
+  const latest = queue.find((action) => action.session === session && (!receipt || action.clientId === receipt))
+  const latestId = latest?.clientId ?? receipt
+  const latestState = latest?.status === 'sent' ? 'Delivered to the exercise' : latest?.status === 'failed' ? 'Delivery needs attention' : 'Saved on this device'
   useEffect(() => {
     if (!position.fix) return
     const fix = position.fix
@@ -98,9 +102,9 @@ export function SosPage() {
   return <>
     <PageTitle icon={<Siren size={24} aria-hidden="true" />} title="Citizen SOS" description="Send a practice SOS from the exercise map. You can save the report even when your device is offline." />
     <div className="practice-banner"><ShieldAlert size={20} aria-hidden="true" /><div><strong>Practice report</strong><span>Use fictional details. For an emergency in India, use the official 112 service.</span></div><a href="tel:112" className="button button-outline button-sm"><Phone size={15} /> Call 112</a></div>
-    <div className="workspace-split">
+    <div className="workspace-split sos-workspace">
       <section className="panel form-panel">
-        <PanelTitle icon={<ShieldAlert size={18} />} title="Emergency report" detail="Fictional information only" />
+        <PanelTitle icon={<ShieldAlert size={18} />} title="Emergency report" />
         <form className="form-stack panel-body" onSubmit={(event) => { event.preventDefault(); void save() }}>
           <div className="form-grid">
             <label className="field-label"><span><Siren size={15} aria-hidden="true" /> Emergency type</span><select value={hazard} onChange={(event) => setHazard(event.target.value as Hazard)}>
@@ -128,9 +132,13 @@ export function SosPage() {
             <label><input type="checkbox" checked={medical} onChange={(event) => setMedical(event.target.checked)} />Medical help needed</label>
             <label><input type="checkbox" checked={vulnerable} onChange={(event) => setVulnerable(event.target.checked)} />Someone needs help evacuating</label>
           </fieldset>
-          <label className="field-label">Practice note<textarea maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Optional · stays on this device" /></label>
+          <label className="field-label">Practice note<textarea maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} rows={2} aria-describedby="practice-note-help" /></label>
+          <div className="practice-note-help"><small id="practice-note-help">Optional. Stored on this device.</small><small aria-hidden="true">{note.length}/200</small></div>
           <ErrorNotice error={error} />
-          {receipt && <p className="notice notice-success" role="status">Saved on this device. Reference {receipt.slice(0, 8).toUpperCase()}. Delivery is shown in the log.</p>}
+          {latestId && <div className={'practice-receipt notice' + (latest?.status === 'sent' ? ' notice-success' : '')}>
+            <p role="status"><strong>{latestState}</strong><span>Reference {latestId.slice(0, 8).toUpperCase()}</span></p>
+            <Button variant="outline" size="sm" onClick={() => log.current?.focus()}>View delivery log</Button>
+          </div>}
           <div className="form-footer practice-submit"><div><strong>{descriptions[hazard]}</strong><small>{offline ? 'This report will send when you reconnect.' : 'Check the delivery log to confirm it arrived.'}</small></div><Button type="submit" disabled={saving}><Send size={17} /> {offline ? 'Save SOS offline' : 'Submit SOS'}</Button></div>
         </form>
       </section>
@@ -142,7 +150,7 @@ export function SosPage() {
             <p className="muted small">{offline ? 'When you reconnect, HydroGrid sends any queued reports.' : 'Turn this on to try saving a report during an outage.'}</p>
           </div>
         </section>
-        <section className="panel" aria-label="SOS delivery log">
+        <section className="panel" aria-label="SOS delivery log" ref={log} tabIndex={-1}>
           <PanelTitle icon={<History size={17} />} title="Delivery log" detail={pending ? pending + ' waiting to send' : 'Reports from this device'} />
           {queue.length ? <div className="delivery-log" aria-live="polite">
             {queue.map((action) => {

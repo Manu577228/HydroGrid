@@ -26,10 +26,12 @@
 package com.hydrogrid;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -70,6 +72,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 @Testcontainers(disabledWithoutDocker = true)
+@AutoConfigureObservability
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "hydrogrid.field-access-code=" + HydroGridIntegrationTest.TEST_FIELD_CODE)
 class HydroGridIntegrationTest {
@@ -78,6 +81,7 @@ class HydroGridIntegrationTest {
     private static final String DISPATCH_CODE = "integration-test-only-dispatch-account-code";
     private static final String VIEWER_CODE = "integration-test-only-traffic-viewer-access";
     private static final String COORDINATOR_CODE = "integration-test-only-ops-coordinator-code";
+    private static final String METRICS_TOKEN = "metrics-integration-test-token";
 
     @Container
     static final PostgreSQLContainer<?> POSTGIS = new PostgreSQLContainer<>(DockerImageName.parse(
@@ -89,6 +93,8 @@ class HydroGridIntegrationTest {
         registry.add("spring.datasource.url", POSTGIS::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGIS::getUsername);
         registry.add("spring.datasource.password", POSTGIS::getPassword);
+        registry.add("HYDROGRID_ACTUATOR_EXPOSURE", () -> "health,prometheus");
+        registry.add("HYDROGRID_MONITORING_TOKEN", () -> METRICS_TOKEN);
         registry.add("hydrogrid.operator-accounts", () -> String.join(",",
                 "qa-flood:FLOOD:" + sha256(FLOOD_CODE), "qa-dispatch:DISPATCH:" + sha256(DISPATCH_CODE),
                 "qa-coordinator:COORDINATOR:" + sha256(COORDINATOR_CODE),
@@ -101,8 +107,40 @@ class HydroGridIntegrationTest {
     @Autowired
     SimpUserRegistry subscribers;
 
+    @Autowired
+    MeterRegistry metrics;
+
     @LocalServerPort
     int port;
+
+    @Test
+    void healthRemainsPublicAndMetricsRequireDedicatedAuthorization() {
+        for (String path : List.of("/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness")) {
+            var probe = http.getForEntity(path, JsonNode.class);
+            assertThat(probe.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(probe.getBody().path("status").asText()).isEqualTo("UP");
+            assertThat(probe.getBody().has("components")).isFalse();
+        }
+        String metrics = "/actuator/prometheus";
+        assertThat(http.getForEntity(metrics, String.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(get(metrics, token(UUID.randomUUID(), "COORDINATOR")).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        var headers = new HttpHeaders();
+        String requestId = UUID.randomUUID().toString();
+        headers.set("X-Request-ID", requestId);
+        var health = http.exchange("/api/health", HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class);
+        assertThat(health.getHeaders().getFirst("X-Request-ID")).isEqualTo(requestId);
+        headers.set("X-Request-ID", "invalid-request-id");
+        var regenerated = http.exchange("/api/health", HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class);
+        assertThat(regenerated.getHeaders().getFirst("X-Request-ID")).matches("[0-9a-f-]{36}");
+
+        headers.setBearerAuth(METRICS_TOKEN);
+        var scrape = http.exchange(metrics, HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        assertThat(scrape.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(scrape.getBody()).contains("http_server_requests_seconds_bucket", "hikaricp_connections_active",
+                "jvm_memory_used_bytes");
+        assertThat(get("/actuator/env", METRICS_TOKEN).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
 
     @Test
     void fieldAccessKeepsGpsAndTestReportsPrivateAndReplaysOnlyOnce() throws Exception {
@@ -309,9 +347,13 @@ class HydroGridIntegrationTest {
         String citizen = token(session, "CITIZEN");
         String coordinator = token(session, "COORDINATOR");
         var report = report(UUID.randomUUID());
+        double accepted = receipts("sos", "accepted");
+        double replayed = receipts("sos", "replayed");
         var outcomes = race(() -> post("/api/incidents", citizen, report), () -> post("/api/incidents", citizen, report));
 
         assertThat(outcomes).allSatisfy(outcome -> assertThat(outcome.getStatusCode()).isEqualTo(HttpStatus.OK));
+        assertThat(receipts("sos", "accepted")).isEqualTo(accepted + 1);
+        assertThat(receipts("sos", "replayed")).isEqualTo(replayed + 1);
         String id = outcomes.getFirst().getBody().get("id").asText();
         assertThat(outcomes.getLast().getBody().get("id").asText()).isEqualTo(id);
         assertThat(outcomes.getFirst().getBody().get("summary").asText()).isEqualTo("Flood rescue request");
@@ -365,12 +407,16 @@ class HydroGridIntegrationTest {
         var body = Map.of("unitIds", ids);
         String first = "/api/incidents/" + a;
         String second = "/api/incidents/" + b;
+        double confirmations = dispatchConfirmations("multi_unit");
+        double accepted = receipts("fleet_mission", "accepted");
+        double replayed = receipts("fleet_mission", "replayed");
         assertThat(post(first + "/multi-unit-dispatch", responder, body).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         var results = race(() -> post(first + "/multi-unit-dispatch", coordinator, body),
                 () -> post(second + "/multi-unit-dispatch", coordinator, body));
         assertThat(results.stream().map(r -> r.getStatusCode().value()).toList())
                 .containsExactlyInAnyOrder(204, 409);
+        assertThat(dispatchConfirmations("multi_unit")).isEqualTo(confirmations + 1);
         String winner = results.getFirst().getStatusCode().is2xxSuccessful() ? first : second;
         String loser = winner.equals(first) ? second : first;
         assertThat(get(loser + "/unit-assignments", coordinator).getBody().size()).isZero();
@@ -390,6 +436,8 @@ class HydroGridIntegrationTest {
         }
         assertThat(fleetDb.sql("SELECT count(*) FROM rescue_units WHERE session_id = :session AND id IN (:ids) AND status = 'AVAILABLE'")
                 .param("session", session).param("ids", ids).query(Integer.class).single()).isEqualTo(2);
+        assertThat(receipts("fleet_mission", "accepted")).isEqualTo(accepted + 6);
+        assertThat(receipts("fleet_mission", "replayed")).isEqualTo(replayed + 2);
     }
 
     @Test
@@ -404,10 +452,15 @@ class HydroGridIntegrationTest {
         var firstPath = "/api/incidents/" + a + "/dispatch";
         var secondPath = "/api/incidents/" + b + "/dispatch";
         Map<String, String> assignment = Map.of("unitId", unit);
+        double confirmations = dispatchConfirmations("single_unit");
+        double accepted = receipts("mission", "accepted");
+        double replayed = receipts("mission", "replayed");
 
         var results = race(() -> post(firstPath, coordinator, assignment), () -> post(secondPath, coordinator, assignment));
         assertOneSuccessAndOneConflict(results);
         boolean firstWon = results.getFirst().getStatusCode().is2xxSuccessful();
+        assertThat(post(firstWon ? firstPath : secondPath, coordinator, assignment).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(dispatchConfirmations("single_unit")).isEqualTo(confirmations + 1);
         String mission = "/api/incidents/" + (firstWon ? a : b) + "/status";
         assertThat(post(mission, responder, action("ON_SCENE")).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         var departure = action("EN_ROUTE");
@@ -418,6 +471,9 @@ class HydroGridIntegrationTest {
         assertThat(post(mission, responder, resolution).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(post(mission, responder, resolution).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(post(firstWon ? secondPath : firstPath, coordinator, assignment).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(dispatchConfirmations("single_unit")).isEqualTo(confirmations + 2);
+        assertThat(receipts("mission", "accepted")).isEqualTo(accepted + 3);
+        assertThat(receipts("mission", "replayed")).isEqualTo(replayed + 2);
     }
 
     @Test
@@ -519,6 +575,14 @@ class HydroGridIntegrationTest {
         assertThat(unsupported.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(unsupported.getBody().path("mode").asText()).isEqualTo("DETERMINISTIC");
         assertThat(get("/api/units", coordinator).getBody()).isEqualTo(before);
+    }
+
+    private double dispatchConfirmations(String strategy) {
+        return metrics.get("hydrogrid.dispatch.confirmations").tag("strategy", strategy).counter().count();
+    }
+
+    private double receipts(String operation, String outcome) {
+        return metrics.get("hydrogrid.sync.receipts").tags("operation", operation, "outcome", outcome).counter().count();
     }
 
     private String createIncident(String token) {

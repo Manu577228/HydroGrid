@@ -78,8 +78,9 @@ final class DispatchSimulation {
                 floodZones.stream().map(FloodZone::id).toList());
         Run baseline = replay(incidents, units, routes, false);
         Run hydroGrid = replay(incidents, units, routes, true);
+        Run fleet = replayFleet(incidents, units, routes, blockedRoadIds);
         return new Simulation(scenario, summary, baseline.metrics(), hydroGrid.metrics(), incidents, units,
-                baseline.dispatches(), hydroGrid.dispatches());
+                baseline.dispatches(), hydroGrid.dispatches(), fleet.metrics(), fleet.dispatches());
     }
 
     private List<SimIncident> incidents(ScenarioInput scenario, List<Node> nodes, SplittableRandom random) {
@@ -181,6 +182,46 @@ final class DispatchSimulation {
                 dispatches.add(dispatch);
                 metrics.add(incident, dispatch);
                 available.removeIf(unit -> unit.id().equals(selected.unitId()));
+                iterator.remove();
+            }
+        }
+        return new Run(metrics.finish(incidents, units.size()), List.copyOf(dispatches));
+    }
+
+    private Run replayFleet(List<SimIncident> incidents, List<SimUnit> units,
+                            Map<String, Map<String, Route>> routes, Set<String> blockedRoads) {
+        var fleet = new LinkedHashMap<String, UnitState>();
+        for (SimUnit unit : units) fleet.put(unit.id(), new UnitState(unit));
+        var pending = new ArrayList<SimIncident>();
+        var dispatches = new ArrayList<Dispatch>();
+        var metrics = new MetricTotals();
+        var optimizer = new MultiUnitOptimizer(engine);
+        int next = 0;
+        for (int minute = 0; minute < HORIZON_MINUTES; minute++) {
+            while (next < incidents.size() && incidents.get(next).availableMinute() <= minute) {
+                pending.add(incidents.get(next++));
+            }
+            var available = availableUnits(fleet, minute);
+            if (available.isEmpty() || pending.isEmpty()) continue;
+            sortByPriority(pending, minute);
+            var iterator = pending.iterator();
+            while (iterator.hasNext() && !available.isEmpty()) {
+                var incident = iterator.next();
+                var plan = optimizer.plan(incident.nodeId(), incident.input(minute), available, blockedRoads);
+                if (!plan.feasible()) continue;
+                int lastArrival = minute;
+                for (var allocation : plan.allocations()) {
+                    var dispatch = fleet.get(allocation.unitId()).assign(incident, allocation.route(), minute);
+                    dispatches.add(dispatch);
+                    metrics.busyMinutes += Math.min(dispatch.availableAgainMinute(), HORIZON_MINUTES) - minute;
+                    lastArrival = Math.max(lastArrival, dispatch.arrivalMinute());
+                    available.removeIf(unit -> unit.id().equals(allocation.unitId()));
+                }
+                if (lastArrival <= HORIZON_MINUTES) {
+                    metrics.served++;
+                    metrics.totalResponseMinutes += lastArrival - incident.createdMinute();
+                    if ("CRITICAL".equals(incident.severity())) metrics.criticalServed++;
+                }
                 iterator.remove();
             }
         }

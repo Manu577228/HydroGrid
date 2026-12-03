@@ -113,7 +113,7 @@ function CopilotAnswer({ reply, units, explain, canAsk }: {
       <ul className="copilot-data-list">
         {references.map((reference) => <li key={reference.incidentId}>
           <div><IncidentLink id={reference.incidentId} /><div className="copilot-reference-facts"><SeverityBadge severity={reference.severity} /> <span>{reference.score} points · {reference.people} {reference.people === 1 ? 'person' : 'people'}</span></div></div>
-          <Button size="sm" variant="outline" disabled={!canAsk} aria-label={`Explain rescue allocation for incident ${compactId(reference.incidentId)}`} onClick={() => explain(reference.incidentId)}>Explain allocation</Button>
+          <Button size="sm" variant="outline" disabled={!canAsk} aria-label={`Explain allocation for incident ${compactId(reference.incidentId)}`} onClick={() => explain(reference.incidentId)}>Explain allocation</Button>
         </li>)}
       </ul>
     </div>}

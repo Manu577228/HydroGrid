@@ -20,7 +20,7 @@ test('Copilot references a scoped incident, follows up about reachability, and o
   });
 
   const allocation = page.waitForResponse((response) => response.url().endsWith('/api/copilot/chat'));
-  await conversation.getByRole('button', { name: new RegExp(`^Explain rescue allocation for ${referenceName}$`, 'i') }).click();
+  await conversation.getByRole('button', { name: new RegExp(`^Explain allocation for ${referenceName}$`, 'i') }).click();
   const allocationResponse = await allocation;
   expect(allocationResponse.ok()).toBeTruthy();
   expect(allocationResponse.request().postDataJSON().contextIncidentId).toEqual(incidentId);

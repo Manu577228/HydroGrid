@@ -97,10 +97,37 @@ class CopilotController {
             return new ChatReply("DETERMINISTIC", b.generatedAt(),
                     "Ask about incident priorities, fleet availability, shelter capacity or blocked roads.", null, null);
         }
-        var narrative = groq.summarize(java.util.Map.of("topic", topic, "facts", facts));
+        var narrative = reviewedAdvisory(topic, facts);
         return new ChatReply(narrative.isPresent() ? "GROQ" : "DETERMINISTIC", b.generatedAt(),
                 answer + (narrative.isPresent() ? "\n\nAI commentary (verify against the snapshot): " + narrative.get().text() : "")
                         + "\nHuman review required. Exercise only.", narrative.map(GroqCopilot.Advisory::model).orElse(null), topic);
+    }
+
+    static List<String> reviewOptions(String topic) {
+        return switch (topic) {
+            case "shelter capacity" -> List.of("Verify remaining admission places at individual shelters before confirming a reservation.", "Review existing reservations and accessible shelter options.");
+            case "road closures" -> List.of("Check affected segments on the operating map before reviewing a route.", "Recheck route feasibility against the current hazard snapshot.");
+            case "fleet availability" -> List.of("Review equipment compatibility and reachable capacity for each pending incident.", "Compare available fleet capacity with reported headcounts using the allocation planner.");
+            case "incident priorities" -> List.of("Review the highest-ranked pending reports and their triage factors.", "Check compatible reachable rescue capacity before confirming any assignment.");
+            default -> List.of("Review pending reports alongside available fleet and shelter capacity.", "Check current road closures before reviewing rescue plans.");
+        };
+    }
+
+    static java.util.Optional<String> approvedReview(String selection, List<String> options) {
+        return switch (selection.strip()) {
+            case "A" -> java.util.Optional.of(options.get(0));
+            case "B" -> java.util.Optional.of(options.get(1));
+            default -> java.util.Optional.empty();
+        };
+    }
+
+    private java.util.Optional<GroqCopilot.Advisory> reviewedAdvisory(String topic, Object facts) {
+        var options = reviewOptions(topic);
+        return groq.selectReview(java.util.Map.of("topic", topic, "facts", facts,
+                "metricDefinition", "shelterPlaces counts remaining admission places, not shelter sites",
+                "A", options.get(0), "B", options.get(1)))
+                .flatMap(a -> approvedReview(a.text(), options)
+                        .map(text -> new GroqCopilot.Advisory(a.model(), text)));
     }
 
     @GetMapping("/summary")
@@ -114,7 +141,7 @@ class CopilotController {
                 "availableSeats", b.availableSeats(),
                 "shelterPlaces", b.shelterPlaces(),
                 "blockedRoads", b.blockedRoads());
-        var narrative = groq.summarize(aggregate);
+        var narrative = reviewedAdvisory("overview", aggregate);
         return new Summary(narrative.isPresent() ? "GROQ" : "DETERMINISTIC", b,
                 narrative.map(GroqCopilot.Advisory::text).orElse(b.advisory()), narrative.map(GroqCopilot.Advisory::model).orElse(null));
     }

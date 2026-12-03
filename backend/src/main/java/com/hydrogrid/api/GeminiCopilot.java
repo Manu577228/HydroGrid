@@ -26,11 +26,15 @@ class GeminiCopilot {
     GeminiCopilot(ObjectMapper json, @Value("${GEMINI_API_KEY:}") String key,
                   @Value("${GEMINI_MODEL:gemini-2.5-flash}") String model) {
         this.json = json;
-        this.key = key;
+        this.key = key.strip();
         String configured = model.strip();
         if (configured.startsWith("models/")) configured = configured.substring(7);
         this.model = configured.isBlank() ? "gemini-2.5-flash" : configured;
         log.info("Gemini configuration: keyPresent={}, modelValid={}", !key.isBlank(), this.model.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}"));
+    }
+
+    static String minimalBody(ObjectMapper json, String prompt) throws com.fasterxml.jackson.core.JsonProcessingException {
+        return json.writeValueAsString(Map.of("contents", List.of(Map.of("parts", List.of(Map.of("text", prompt))))));
     }
 
     Optional<String> summarize(Object aggregate) {
@@ -52,9 +56,7 @@ class GeminiCopilot {
                     + "Use only supplied facts. Do not invent routes, capacity or incident details. "
                     + "Do not issue dispatch orders. State that human review is required. Data: "
                     + json.writeValueAsString(aggregate);
-            String body = json.writeValueAsString(Map.of(
-                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
-                    "generationConfig", Map.of("maxOutputTokens", 2048)));
+            String body = minimalBody(json, prompt);
             var request = HttpRequest.newBuilder(URI.create(
                     "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
                     .timeout(Duration.ofSeconds(12))

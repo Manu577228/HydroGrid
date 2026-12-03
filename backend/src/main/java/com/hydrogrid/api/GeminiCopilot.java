@@ -54,7 +54,7 @@ class GeminiCopilot {
                     + json.writeValueAsString(aggregate);
             String body = json.writeValueAsString(Map.of(
                     "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
-                    "generationConfig", Map.of("temperature", 0.2, "maxOutputTokens", 512)));
+                    "generationConfig", Map.of("maxOutputTokens", 2048)));
             var request = HttpRequest.newBuilder(URI.create(
                     "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
                     .timeout(Duration.ofSeconds(12))
@@ -63,7 +63,17 @@ class GeminiCopilot {
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build();
             var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
-                log.warn("Gemini advisory fallback: provider HTTP {}", response.statusCode());
+                JsonNode error = json.readTree(response.body()).path("error");
+                String status = error.path("status").asText("UNKNOWN");
+                if (!status.matches("[A-Z_]{1,60}")) status = "UNKNOWN";
+                String message = error.path("message").asText("").toLowerCase(java.util.Locale.ROOT);
+                String category = message.contains("api key") || message.contains("api_key") ? "API_KEY"
+                        : message.contains("location") || message.contains("region") ? "REGION"
+                        : message.contains("billing") ? "BILLING"
+                        : message.contains("model") ? "MODEL"
+                        : message.contains("temperature") || message.contains("token") || message.contains("thinking") ? "GENERATION_CONFIG"
+                        : "OTHER";
+                log.warn("Gemini advisory fallback: provider HTTP {}, status={}, category={}", response.statusCode(), status, category);
                 return Optional.empty();
             }
             JsonNode candidate = json.readTree(response.body()).path("candidates").path(0);
@@ -71,7 +81,11 @@ class GeminiCopilot {
                 log.warn("Gemini advisory fallback: incomplete generation");
                 return Optional.empty();
             }
-            String answer = candidate.path("content").path("parts").path(0).path("text").asText("").strip();
+            StringBuilder output = new StringBuilder();
+            for (JsonNode part : candidate.path("content").path("parts")) {
+                if (!part.path("thought").asBoolean(false)) output.append(part.path("text").asText(""));
+            }
+            String answer = output.toString().strip();
             if (answer.isEmpty() || answer.length() > 2000) {
                 log.warn("Gemini advisory fallback: invalid response length");
                 return Optional.empty();

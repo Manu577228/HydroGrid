@@ -26,6 +26,8 @@
 package com.hydrogrid.api;
 
 import com.hydrogrid.config.FrontendOrigin;
+import com.hydrogrid.store.AccountRateLimiter;
+import com.hydrogrid.store.AccountRateLimiter.Axis;
 import com.hydrogrid.config.SecurityConfiguration;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

@@ -55,6 +55,8 @@ export function CommandPage() {
   const graph = useQuery({ queryKey: ['graph'], queryFn: () => api.graph(), enabled: !offline })
   const shelters = useQuery({ queryKey: ['shelters'], queryFn: api.shelters, enabled: !offline })
   const clusters = useQuery({ queryKey: ['clusters'], queryFn: api.clusters, enabled: !offline })
+  const [advisoryOpen, setAdvisoryOpen] = useState(false)
+  const advisory = useQuery({ queryKey: ['fleet-advisory'], queryFn: api.fleetAdvisory, enabled: false, gcTime: 0 })
   const [selectedId, setSelectedId] = useState<string>()
   const [params] = useSearchParams()
   const [filter, setFilter] = useState(params.has('incident') ? 'all' : 'active')
@@ -134,6 +136,34 @@ export function CommandPage() {
       <Metric label="Shelter places" value={shelters.data ? shelters.data.reduce((places, shelter) => places + shelter.available, 0) : '—'} icon={<HousePlus size={18} />} detail="Available for admission" tone="metric-purple" />
     </div>
     {offline && <div className="notice" role="status"><Activity size={17} aria-hidden="true" /> {incidents.data ? 'Offline. Showing the last reports loaded on this device.' : 'Offline. Connect to load the exercise workspace.'}</div>}
+    <section className="panel operation-panel" aria-label="Global fleet advisory">
+      <PanelTitle icon={<BusFront size={17} aria-hidden="true" />} title="Global fleet advisory" detail="Experimental priority-aware planning across pending exercise reports" actions={<Button variant="outline" disabled={offline || advisory.isFetching} onClick={() => { setAdvisoryOpen(true); void advisory.refetch() }}>{advisory.isFetching ? 'Calculating…' : 'Calculate fleet plan'}</Button>} />
+      <p className="muted small">Read-only snapshot. No vehicles are reserved. Review each report separately before dispatch.</p>
+      {offline && <p className="muted small">Reconnect to calculate a current plan.</p>}
+      {advisoryOpen && !offline && <>
+        {advisory.isFetching && <Loading label="Calculating fleet allocation" />}
+        <ErrorNotice error={advisory.error} />
+        {advisory.data && !advisory.isFetching && !advisory.isError && <>
+          <p className="muted small">Snapshot: {timestamp(advisory.data.generatedAt)} · Recalculate after operational changes.</p>
+          <div className="metrics-grid">
+            <Metric label="Reports covered" value={advisory.data.assignments.length + ' / ' + advisory.data.considered} icon={<ClipboardList size={18} />} detail="Considered reports" />
+            <Metric label="Available units" value={advisory.data.availableUnits} icon={<BusFront size={18} />} detail="At snapshot time" />
+            <Metric label="Unplanned" value={advisory.data.unplannedIncidentIds.length} icon={<AlertTriangle size={18} />} detail="Needs further review" />
+            <Metric label="Outside plan limit" value={advisory.data.omittedIncidents} icon={<Layers size={18} />} detail="Not evaluated" />
+          </div>
+          {advisory.data.assignments.map(({ incidentId, plan }) => <article key={incidentId} className="route-summary">
+            <div>
+              <strong>{all.find(i => i.id === incidentId)?.summary ?? incidentId.slice(0, 8)}</strong>
+              <p>{plan.allocated} people · Last arrival {Math.max(0, ...plan.allocations.map(a => a.route.travelMinutes)).toFixed(1)} min</p>
+              <ul>{plan.allocations.map(a => <li key={a.unitId}>{units.data?.find(u => u.id === a.unitId)?.name ?? a.unitId.slice(0, 8)} · {a.people} people · {a.route.travelMinutes.toFixed(1)} min</li>)}</ul>
+              <Button variant="outline" size="sm" onClick={() => { onSelect(incidentId); setTab('dispatch'); jumpTo(detailsPanel.current) }}>Review report</Button>
+            </div>
+          </article>)}
+          {advisory.data.unplannedIncidentIds.length > 0 && <><h3>Unplanned reports</h3><ul>{advisory.data.unplannedIncidentIds.map(id => <li key={id}>{all.find(i => i.id === id)?.summary ?? id.slice(0, 8)}</li>)}</ul></>}
+          {advisory.data.pending === 0 && <Empty>No pending reports at snapshot time.</Empty>}
+        </>}
+      </>}
+    </section>
     <div className="command-top">
       <section className="panel command-map-panel" ref={mapPanel} tabIndex={-1} aria-label="Operating map">
         <PanelTitle icon={<MapPinned size={17} />} title="Operating map" detail="Flood zones, closed roads, and rescue teams" actions={<span className={cn('connection-status', live && 'connection-live')}><i />{live ? 'Live' : offline ? 'Offline' : 'Connecting'}</span>} />

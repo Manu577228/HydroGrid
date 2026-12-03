@@ -129,3 +129,5 @@ export type QueueRecord = {
   error?: string
   sentId?: string
 }
+
+export type FleetAdvisory = { generatedAt: string; pending: number; considered: number; availableUnits: number; omittedIncidents: number; unplannedIncidentIds: string[]; assignments: { incidentId: string; plan: MultiUnitPlan }[] }

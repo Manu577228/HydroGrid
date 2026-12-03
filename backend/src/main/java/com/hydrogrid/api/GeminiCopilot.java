@@ -3,7 +3,6 @@ package com.hydrogrid.api;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -13,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@Component
 class GeminiCopilot {
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GeminiCopilot.class);
     private final ObjectMapper json;

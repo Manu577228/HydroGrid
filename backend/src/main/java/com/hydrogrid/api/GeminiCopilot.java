@@ -19,17 +19,21 @@ class GeminiCopilot {
     private final ObjectMapper json;
     private final String key;
     private final String model;
+    private final String fallbackModel;
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> cooldowns = new java.util.concurrent.ConcurrentHashMap<>();
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(4)).build();
     private final java.util.concurrent.Semaphore slots = new java.util.concurrent.Semaphore(2);
 
     GeminiCopilot(ObjectMapper json, @Value("${GEMINI_API_KEY:}") String key,
-                  @Value("${GEMINI_MODEL:gemini-2.5-flash}") String model) {
+                  @Value("${GEMINI_MODEL:gemini-2.5-flash}") String model,
+                  @Value("${GEMINI_FALLBACK_MODEL:}") String fallbackModel) {
         this.json = json;
         this.key = key.strip();
         String configured = model.strip();
         if (configured.startsWith("models/")) configured = configured.substring(7);
         this.model = configured.isBlank() ? "gemini-2.5-flash" : configured;
+        this.fallbackModel = fallbackModel.strip().replaceFirst("^models/", "");
         log.info("Gemini configuration: keyPresent={}, modelValid={}", !key.isBlank(), this.model.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}"));
     }
 
@@ -81,17 +85,54 @@ class GeminiCopilot {
             log.warn("Gemini advisory fallback: concurrency limit reached");
             return Optional.empty();
         }
-        long started = System.nanoTime();
         try {
             checkModelOnce();
             String prompt = "Summarize this synthetic flood exercise snapshot in at most 120 words. "
                     + "Use only supplied facts. Do not invent routes, capacity or incident details. "
                     + "Do not issue dispatch orders. State that human review is required. Data: "
                     + json.writeValueAsString(aggregate);
-            String body = requestBody(json, prompt, model);
+            long deadline = System.nanoTime() + Duration.ofSeconds(42).toNanos();
+            for (String selected : new java.util.LinkedHashSet<>(List.of(model, fallbackModel))) {
+                if (!selected.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}")) continue;
+                if (cooldowns.getOrDefault(selected, 0L) > System.currentTimeMillis()) continue;
+                for (int attempt = 0; attempt < 2; attempt++) {
+                    long remaining = deadline - System.nanoTime();
+                    if (remaining < Duration.ofSeconds(2).toNanos()) return Optional.empty();
+                    var result = generate(selected, prompt, Duration.ofNanos(Math.min(remaining, Duration.ofSeconds(10).toNanos())));
+                    if (result.answer().isPresent()) return result.answer();
+                    if (!retryable(result.status())) break;
+                    if (attempt == 0) Thread.sleep(250 + java.util.concurrent.ThreadLocalRandom.current().nextInt(250));
+                    else {
+                        cooldowns.put(selected, System.currentTimeMillis() + 30_000);
+                        log.warn("Gemini circuit open: model={}, cooldownSeconds=30", selected);
+                    }
+                }
+            }
+            return Optional.empty();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        } catch (Exception ex) {
+            log.warn("Gemini advisory fallback: {}", ex.getClass().getSimpleName());
+            return Optional.empty();
+        } finally {
+            slots.release();
+        }
+    }
+
+    static boolean retryable(int status) {
+        return status == 429 || status == 500 || status == 502 || status == 503 || status == 504;
+    }
+
+    private record Attempt(int status, Optional<String> answer) {}
+
+    private Attempt generate(String selected, String prompt, Duration timeout) throws Exception {
+        long started = System.nanoTime();
+        try {
+            String body = requestBody(json, prompt, selected);
             var request = HttpRequest.newBuilder(URI.create(
-                    "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
-                    .timeout(Duration.ofSeconds(45))
+                    "https://generativelanguage.googleapis.com/v1beta/models/" + selected + ":generateContent"))
+                    .timeout(timeout)
                     .header("x-goog-api-key", key)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body)).build();
@@ -107,13 +148,13 @@ class GeminiCopilot {
                         : message.contains("model") ? "MODEL"
                         : message.contains("temperature") || message.contains("token") || message.contains("thinking") ? "GENERATION_CONFIG"
                         : "OTHER";
-                log.warn("Gemini advisory fallback: provider HTTP {}, status={}, category={}", response.statusCode(), status, category);
-                return Optional.empty();
+                log.warn("Gemini advisory fallback: model={}, provider HTTP {}, status={}, category={}, latencyMs={}", selected, response.statusCode(), status, category, (System.nanoTime() - started) / 1_000_000);
+                return new Attempt(response.statusCode(), Optional.empty());
             }
             JsonNode candidate = json.readTree(response.body()).path("candidates").path(0);
             if (!"STOP".equals(candidate.path("finishReason").asText())) {
                 log.warn("Gemini advisory fallback: incomplete generation");
-                return Optional.empty();
+                return new Attempt(200, Optional.empty());
             }
             StringBuilder output = new StringBuilder();
             for (JsonNode part : candidate.path("content").path("parts")) {
@@ -122,18 +163,13 @@ class GeminiCopilot {
             String answer = output.toString().strip();
             if (answer.isEmpty() || answer.length() > 2000) {
                 log.warn("Gemini advisory fallback: invalid response length");
-                return Optional.empty();
+                return new Attempt(200, Optional.empty());
             }
-            log.info("Gemini advisory generated in {} ms", (System.nanoTime() - started) / 1_000_000);
-            return Optional.of(answer);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            return Optional.empty();
-        } catch (Exception ex) {
-            log.warn("Gemini advisory fallback: {}", ex.getClass().getSimpleName());
-            return Optional.empty();
-        } finally {
-            slots.release();
+            log.info("Gemini advisory generated: model={}, latencyMs={}", selected, (System.nanoTime() - started) / 1_000_000);
+            return new Attempt(200, Optional.of(answer));
+        } catch (java.io.IOException ex) {
+            log.warn("Gemini transport failure: model={}, type={}", selected, ex.getClass().getSimpleName());
+            return new Attempt(503, Optional.empty());
         }
     }
 }

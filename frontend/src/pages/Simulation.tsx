@@ -33,6 +33,8 @@ import { Button, Empty, ErrorNotice, Loading, PageTitle, PanelTitle } from '../c
 import { useNetwork } from '../network'
 import type { Graph, Scenario, Simulation, SimulationDispatch } from '../types'
 
+import './simulation.css'
+
 const benchmarkStorageKey = 'hydrogrid-last-benchmark'
 function savedBenchmark(): Simulation | undefined {
   try {
@@ -102,9 +104,10 @@ export function SimulationPage() {
   const playback = useMemo(() => result && graph.data ? scenarioMap(result, graph.data, strategy, minute) : undefined, [result, graph.data, strategy, minute])
   const update = (key: keyof Scenario, value: number) => setScenario((previous) => ({ ...previous, [key]: value }))
 
-  return <>
+  return <div className="simulation-workspace">
     <PageTitle icon={<FlaskConical size={24} aria-hidden="true" />} title="Simulation laboratory" description="Set up an exercise, then see how three dispatch strategies handle the same flood." />
     {offline && <div className="notice"><WifiOff size={17} /> Reconnect to run a benchmark or change the shared hazard map.</div>}
+    <div className="simulation-context"><span><Hash size={15}/> Reproducible seeded exercise</span><span><Clock size={15}/> {result ? result.summary.horizonMinutes + " simulated minutes" : "Configure and run a scenario"}</span></div>
     <div className="workspace-split simulation-top">
       <section className="panel">
         <PanelTitle icon={<SlidersHorizontal size={18} />} title="Scenario controls" detail="Set the size of the flood response exercise" />
@@ -124,7 +127,7 @@ export function SimulationPage() {
         {result && <div className="playback-controls">
           <Button variant="outline" size="icon" aria-label={playing ? 'Pause playback' : 'Play scenario'} onClick={() => { if (minute >= horizon) setMinute(0); setPlaying(!playing) }}>{playing ? <Pause size={16} /> : <Play size={16} />}</Button>
           <Range icon={Clock} label="Playback minute" value={minute} max={horizon} onChange={(value) => { setPlaying(false); setMinute(value) }} />
-          <span>{playback?.incidents.length ?? 0} open reports</span>
+          <span className="simulation-playback-count">{playback ? playback.incidents.length + " open reports" : "Map unavailable"}</span>
         </div>}
       </section>
     </div>
@@ -146,7 +149,7 @@ export function SimulationPage() {
       </div>
     </section>
     <div className="notice"><BusFront size={17} /> Scenario playback uses simulated demand, travel, and network interruptions. Its routes are for demonstration.</div>
-  </>
+  </div>
 }
 
 function scenarioMap(result: Simulation, source: Graph, strategy: 'baseline' | 'hydroGrid' | 'hydroGrid3', minute: number) {

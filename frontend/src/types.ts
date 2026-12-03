@@ -78,6 +78,7 @@ export type Route = {
   travelMinutes: number
 }
 export type Candidate = { unitId: string; route: Route; spareCapacity: number; rank: number }
+export type MultiUnitPlan = { feasible: boolean; requested: number; allocated: number; allocations: { unitId: string; people: number; route: Route }[] }
 export type Recommendations = { candidates: Candidate[]; multiUnitRequired: boolean; reason: string }
 export type TimelineEvent = { id: string; incidentId: string; type: string; detail: string; createdAt: string }
 export type Cluster = { incidentIds: string[]; distanceMeters: number }

@@ -78,6 +78,12 @@ class OperationsController {
         return incidents.units(session(jwt));
     }
 
+    @GetMapping("/incidents/{id}/multi-unit-plan")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    com.hydrogrid.engine.MultiUnitOptimizer.Plan multiUnitPlan(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return incidents.multiUnitPlan(session(jwt), id);
+    }
+
     @GetMapping("/incidents/{id}/recommendations")
     @PreAuthorize("hasRole('COORDINATOR')")
     Match recommendations(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {

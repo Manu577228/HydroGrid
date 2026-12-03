@@ -77,6 +77,12 @@ export function CommandPage() {
   const recommendations = useQuery({
     queryKey: ['recommendations', queryId], queryFn: () => api.recommendations(queryId), enabled: Boolean(queryId && selected.status === 'REPORTED' && !offline),
   })
+  const multiUnitPlan = useQuery({
+    queryKey: ['multi-unit-plan', queryId],
+    queryFn: () => api.multiUnitPlan(queryId),
+    enabled: Boolean(queryId && selected?.status === 'REPORTED' && !offline && recommendations.data?.multiUnitRequired),
+    refetchInterval: 15000,
+  })
   const timeline = useQuery({
     queryKey: ['timeline', queryId], queryFn: () => api.timeline(queryId), enabled: Boolean(queryId && tab === 'history' && !offline),
   })
@@ -169,6 +175,19 @@ export function CommandPage() {
               {recommendedUnit && <p className="muted small">Equipment on board · {equipmentLabel(recommendedUnit.equipment)}</p>}
               <Button disabled={dispatch.isPending || offline} onClick={() => setDispatchTarget({ incident: selected.id, unit: candidate.unitId, label: recommendedUnit?.name ?? 'Selected unit' })}><ArrowRight size={17} /> Dispatch unit</Button>
             </> : recommendations.data && <div className="notice"><AlertTriangle size={17} />{recommendations.data.reason}</div>}
+            {!offline && recommendations.data?.multiUnitRequired && <section aria-label="Multi-unit rescue plan">
+              <div className="section-heading"><h3>Multi-unit rescue plan</h3></div>
+              <p className="muted small">Simulated advisory plan only. No units are reserved or dispatched.</p>
+              {multiUnitPlan.isPending && <Loading label="Calculating combined rescue capacity" />}
+              <ErrorNotice error={multiUnitPlan.error} />
+              {multiUnitPlan.data && !multiUnitPlan.isError && (multiUnitPlan.data.feasible ? <>
+                <p>{multiUnitPlan.data.allocated} / {multiUnitPlan.data.requested} places planned</p>
+                <ul>{multiUnitPlan.data.allocations.map((allocation) => <li key={allocation.unitId}>
+                  {units.data?.find((unit) => unit.id === allocation.unitId)?.name ?? allocation.unitId} · {allocation.people} people · {allocation.route.travelMinutes.toFixed(1)} min
+                </li>)}</ul>
+              </> : <p className="muted small">No complete eligible allocation is available.</p>)}
+              <Button disabled={multiUnitPlan.isFetching} onClick={() => void multiUnitPlan.refetch()}>Refresh plan</Button>
+            </section>}
           </> : <div className="route-summary">
             <CircleCheck size={18} /><div>
               <strong>{units.data?.find((unit) => unit.id === selected.assignedUnitId)?.name ?? 'Mission recorded'}</strong>

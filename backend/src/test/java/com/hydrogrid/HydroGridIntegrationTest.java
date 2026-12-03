@@ -324,6 +324,23 @@ class HydroGridIntegrationTest {
     }
 
     @Test
+    void multiUnitPlanIsScopedAndDoesNotReserveUnits() {
+        UUID session = UUID.randomUUID();
+        String coordinator = token(session, "COORDINATOR");
+        String incident = createIncident(coordinator);
+        String path = "/api/incidents/" + incident + "/multi-unit-plan";
+        var before = get("/api/units", coordinator).getBody();
+        var response = get(path, coordinator);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().has("feasible")).isTrue();
+        assertThat(response.getBody().path("requested").asInt()).isPositive();
+        assertThat(get("/api/units", coordinator).getBody()).isEqualTo(before);
+        assertThat(get(path, token(session, "RESPONDER")).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(get(path, token(UUID.randomUUID(), "COORDINATOR")).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(http.getForEntity(path, JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     void simultaneousDispatchCannotDoubleBookAndMissionReplayReleasesUnitOnce() throws Exception {
         UUID session = UUID.randomUUID();
         String coordinator = token(session, "COORDINATOR");

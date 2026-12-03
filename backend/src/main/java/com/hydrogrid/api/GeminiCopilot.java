@@ -30,7 +30,7 @@ class GeminiCopilot {
         String configured = model.strip();
         if (configured.startsWith("models/")) configured = configured.substring(7);
         this.model = configured.isBlank() ? "gemini-2.5-flash" : configured;
-        log.info("Gemini configuration: keyPresent={}, modelValid={}", !key.isBlank(), this.model.matches("[a-zA-Z0-9_-]{1,100}"));
+        log.info("Gemini configuration: keyPresent={}, modelValid={}", !key.isBlank(), this.model.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}"));
     }
 
     Optional<String> summarize(Object aggregate) {
@@ -38,7 +38,7 @@ class GeminiCopilot {
             log.warn("Gemini advisory fallback: API key missing");
             return Optional.empty();
         }
-        if (!model.matches("[a-zA-Z0-9_-]{1,100}")) {
+        if (!model.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}")) {
             log.warn("Gemini advisory fallback: invalid model configuration");
             return Optional.empty();
         }

@@ -27,11 +27,21 @@ class GeminiCopilot {
                   @Value("${GEMINI_MODEL:}") String model) {
         this.json = json;
         this.key = key;
-        this.model = model;
+        this.model = model.strip();
+        log.info("Gemini configuration: keyPresent={}, modelValid={}", !key.isBlank(), this.model.matches("[a-zA-Z0-9_-]{1,100}"));
     }
 
     Optional<String> summarize(Object aggregate) {
-        if (key.isBlank() || !model.matches("[a-zA-Z0-9_-]{1,100}") || !slots.tryAcquire()) {
+        if (key.isBlank()) {
+            log.warn("Gemini advisory fallback: API key missing");
+            return Optional.empty();
+        }
+        if (!model.matches("[a-zA-Z0-9_-]{1,100}")) {
+            log.warn("Gemini advisory fallback: invalid model configuration");
+            return Optional.empty();
+        }
+        if (!slots.tryAcquire()) {
+            log.warn("Gemini advisory fallback: concurrency limit reached");
             return Optional.empty();
         }
         long started = System.nanoTime();

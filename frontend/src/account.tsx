@@ -113,9 +113,18 @@ export function AccountProvider({ children }: PropsWithChildren) {
   }
 
   async function signOut() {
+    // Clear the local session immediately, even if the device loses connectivity.
+    // Never allow an older in-flight refresh to sign the user back in.
     const before = ++revision.current
-    await changeSession(() => request('logout', 'POST', {}))
-    if (before === revision.current) accept(null)
+    accept(null)
+    try {
+      await changeSession(() => request('logout', 'POST', {}))
+    } catch (error) {
+      // The server cookie may remain if the device is offline; show a failure so
+      // the user can retry server-side revocation instead of claiming success.
+      if (before === revision.current) setStatus('signedOut')
+      throw error
+    }
   }
 
   async function updateSettings(settings: Settings) {

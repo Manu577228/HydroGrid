@@ -1,6 +1,12 @@
 package com.hydrogrid.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.observation.DefaultMeterObservationHandler;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -27,6 +33,18 @@ import static org.junit.jupiter.api.Assertions.*;
 class GroqCopilotTest {
     private static final List<String> OPTIONS = List.of("Verify admission places.", "Review existing reservations.");
     private final ObjectMapper json = new ObjectMapper();
+    private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+    private final ObservationRegistry observations = ObservationRegistry.create();
+
+    @BeforeEach
+    void registerMeters() {
+        observations.observationConfig().observationHandler(new DefaultMeterObservationHandler(meters));
+    }
+
+    @AfterEach
+    void closeMeters() {
+        meters.close();
+    }
 
     @Test
     void sendsOnlyTheReviewTopicAndTwoApprovedOptions() throws Exception {
@@ -106,9 +124,12 @@ class GroqCopilotTest {
     @Timeout(5)
     void deadlineCancelsTheInFlightRequest() {
         var pending = new CompletableFuture<HttpResponse<String>>();
-        var copilot = new GroqCopilot(json, "test-only", "", "", request -> pending, Duration.ofMillis(500));
+        var copilot = new GroqCopilot(json, "test-only", "", "", request -> pending, Duration.ofMillis(500),
+                observations, meters);
         assertTrue(copilot.selectReview("shelter capacity", OPTIONS).isEmpty());
         assertTrue(pending.isCancelled());
+        assertEquals(1, meters.get("hydrogrid.copilot.inference").tag("outcome", "timeout").timer().count());
+        assertEquals(1, meters.get("hydrogrid.copilot.fallback").tag("reason", "timeout").counter().count());
     }
 
     @Test
@@ -116,8 +137,38 @@ class GroqCopilotTest {
         var copilot = new GroqCopilot(json, "", "", "", request -> {
             fail("Groq transport should be skipped");
             return null;
-        }, Duration.ofSeconds(2));
+        }, Duration.ofSeconds(2), observations, meters);
         assertTrue(copilot.selectReview("shelter capacity", OPTIONS).isEmpty());
+        assertTrue(meters.find("hydrogrid.copilot.inference").timers().isEmpty());
+        assertEquals(1, meters.get("hydrogrid.copilot.fallback").tag("reason", "missing_key").counter().count());
+    }
+
+    @Test
+    void recordsAttemptOutcomeAndOneFinalFallbackWithABoundedLabel() {
+        var requestObservation = Observation.start("test.request", observations);
+        var success = copilot("test-model", "", request -> {
+            var current = observations.getCurrentObservation();
+            assertNotNull(current);
+            assertNotSame(requestObservation, current);
+            assertEquals("hydrogrid.copilot.inference", current.getContextView().getName());
+            assertEquals(requestObservation, current.getContextView().getParentObservation());
+            return response(200, validAnswer("B"));
+        });
+        try (var scope = requestObservation.openScope()) {
+            assertTrue(success.selectReview("shelter capacity", OPTIONS).isPresent());
+        } finally {
+            requestObservation.stop();
+        }
+        assertTrue(meters.find("hydrogrid.copilot.fallback").counters().isEmpty());
+        assertEquals(1, meters.get("hydrogrid.copilot.inference").tag("outcome", "success").timer().count());
+        var retry = copilot("", "", request -> response(503, ""));
+        assertTrue(retry.selectReview("shelter capacity", OPTIONS).isEmpty());
+        assertEquals(2, meters.get("hydrogrid.copilot.inference").tag("outcome", "provider_error").timer().count());
+        assertEquals(1, meters.get("hydrogrid.copilot.fallback").tag("reason", "provider_error").counter().count());
+        var labelValues = meters.getMeters().stream().flatMap(meter -> meter.getId().getTags().stream())
+                .map(tag -> tag.getValue()).toList();
+        assertFalse(labelValues.contains("shelter capacity"));
+        assertFalse(labelValues.contains("test-model"));
     }
 
     @Test
@@ -128,7 +179,7 @@ class GroqCopilotTest {
     }
 
     private GroqCopilot copilot(String model, String fallback, GroqCopilot.Transport transport) {
-        return new GroqCopilot(json, "test-only", model, fallback, transport, Duration.ofSeconds(3));
+        return new GroqCopilot(json, "test-only", model, fallback, transport, Duration.ofSeconds(3), observations, meters);
     }
 
     private static String validAnswer(String answer) {

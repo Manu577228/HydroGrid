@@ -10,9 +10,9 @@ disposable and separate from production.
 | Phase | Status | Evidence and remaining work |
 | --- | --- | --- |
 | 0. Repository reconciliation | Verified | Both UI branches are ancestors of `main`. The frontend build, 40 backend tests, 17 Linux Chromium tests, and combined release health passed at baseline. |
-| 1. UI and workflows | Implemented | The combined image passed 24 browser tests. Desktop, tablet and handset screenshots informed field layout corrections. The expanded axe matrix is running. |
-| 2. Copilot | Implemented | Scoped incident references, follow-up and allocation explanations are wired end to end. Maven passed 45 tests. Combined-image Copilot checks are running. |
-| 3. Observability | Pending | Add protected Actuator metrics, structured request logging and a local telemetry stack. Verify application, persistence and exercise metrics. |
+| 1. UI and workflows | Verified | The combined image passed 24 browser tests and 160 Chromium/axe scans at 320–1920 px across both themes. Desktop, tablet and handset screenshots informed field layout corrections. |
+| 2. Copilot | Verified with local fallback | Scoped incident references, follow-up and allocation explanations are wired end to end. Maven passed 45 tests and four combined-image Copilot checks passed. Groq transport behavior used test doubles. |
+| 3. Observability | In progress | Actuator, request logging, OTel, HTTP histograms, and exercise metrics are implemented. Local scrape, tracing, and dashboards are under verification. |
 | 4. Distributed systems | Pending | Replace process-local event delivery with durable, scoped invalidation. Verify multiple instances, concurrency and recovery before tuning. |
 | 5. Performance | Pending | Run an isolated load profile for the exercise flows and record measured throughput, latency, errors and failure recovery. |
 | 6. Security and quality | Pending | Review authorization, browser storage, dependency advisories, concurrency, inputs and AI payloads. Add focused regression coverage. |

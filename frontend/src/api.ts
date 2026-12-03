@@ -116,9 +116,10 @@ async function token(role: Role): Promise<string> {
   return login
 }
 
-export async function request<T>(role: Role, path: string, body?: unknown): Promise<T> {
+export async function request<T>(role: Role, path: string, body?: unknown, timeoutMs = 8_000): Promise<T> {
   const send = async () => call<T>('/api' + path, {
     method: body === undefined ? 'GET' : 'POST',
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { Authorization: 'Bearer ' + await token(role) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })
@@ -132,6 +133,7 @@ export async function request<T>(role: Role, path: string, body?: unknown): Prom
 }
 
 export const api = {
+  copilotChat: (question: string) => request<{ mode: 'GEMINI' | 'DETERMINISTIC'; generatedAt: string; answer: string }>('COORDINATOR', '/copilot/chat', { question }, 20_000),
   incidents: (role: Role = 'COORDINATOR') => request<Incident[]>(role, '/incidents'),
   report: (input: IncidentInput) => request<Incident>('CITIZEN', '/incidents', input),
   dispatch: (id: string, unitId?: string) => request<Incident>('COORDINATOR', '/incidents/' + id + '/dispatch', { unitId }),

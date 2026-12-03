@@ -31,6 +31,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, client } from '../api'
+import { Copilot } from '../components/Copilot'
 import { OperatingMap } from '../components/Map'
 import { Button, cn, Empty, equipmentLabel, ErrorNotice, hazardLabels, Loading, Modal, PageTitle, PanelTitle, SeverityBadge, StatusBadge, timestamp } from '../components/ui'
 import { useNetwork } from '../network'
@@ -123,6 +124,7 @@ export function CommandPage() {
       <Metric label="Shelter spaces" value={shelters.data ? shelters.data.reduce((spaces, shelter) => spaces + shelter.available, 0) : '—'} icon={<HousePlus size={18} />} detail="Available for admission" tone="metric-purple" />
     </div>
     {offline && <div className="notice"><Activity size={17} /> No connection. Live operations resume when HydroGrid is reachable.</div>}
+    <Copilot offline={offline} />
     <div className="command-top">
       <section className="panel command-map-panel">
         <PanelTitle icon={<MapPinned size={17} />} title="Operating map" detail="Flood zones, closed roads, and rescue teams" actions={<span className={cn('connection-status', live && 'connection-live')}><i />{live ? 'Live' : offline ? 'Offline' : 'Connecting'}</span>} />

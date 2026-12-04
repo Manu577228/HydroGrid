@@ -670,3 +670,11 @@ OpenStreetMap contributors supply the bounded street extract under ODbL. Open-Me
 ---
 
 [Explore my other engineering projects and algorithm repositories](https://github.com/Manu577228?tab=repositories)
+
+## Optional Kafka and Redis infrastructure
+
+The opt-in streaming overlay adds an at-least-once Kafka outbox relay, idempotent audit receipts, retry/dead-letter handling, and Redis caching of public Bengaluru traffic snapshots. PostgreSQL remains authoritative and existing scoped STOMP delivery is independent. See [streaming setup, limitations and measured CI results](docs/streaming.md). The local single-broker overlay is not a production HA deployment.
+
+## Observed streaming benchmark (2026-12-04)
+
+[CI run 47291219432](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432), revision `a13c6f8506f23d09b3f23409a213bc0df3d0c078`: all three jobs passed. The 200-event synthetic burst delivered 200 receipts in 11.52 seconds (17.37 events/s observed drain throughput); mean receipt latency 5.57 s, p95 10.27 s. Sequential health probes (200 per mode) measured mean/p95 3.073/3.678 ms disabled and 3.671/4.311 ms enabled. This is a single CI runner observation, not a production capacity or dispatch latency claim. Redis cache speed was not measured. The relay's batch size and polling delay limit burst drain rate; the existing scoped PostgreSQL/STOMP path remains independent.

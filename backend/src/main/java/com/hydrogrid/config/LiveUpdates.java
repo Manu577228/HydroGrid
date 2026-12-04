@@ -43,6 +43,8 @@ public class LiveUpdates {
     private final SimpMessagingTemplate messaging;
     private final SimpUserRegistry subscribers;
     private final String instance;
+    @Value("${hydrogrid.kafka-enabled:false}")
+    private boolean kafkaEnabled;
 
     public LiveUpdates(JdbcClient db, SimpMessagingTemplate messaging, SimpUserRegistry subscribers,
                        @Value("${HYDROGRID_EVENT_INSTANCE_ID:}") String instance) {
@@ -102,9 +104,10 @@ public class LiveUpdates {
                 WHERE id IN (
                     SELECT id FROM realtime_outbox
                     WHERE created_at < now() - interval '30 minutes'
+                      AND (NOT :kafkaEnabled OR kafka_published_at IS NOT NULL)
                     ORDER BY created_at, id LIMIT 5000
                 )
-                """).update();
+                """).param("kafkaEnabled", kafkaEnabled).update();
     }
 
     private record OutboxEvent(UUID session, Update update) {}

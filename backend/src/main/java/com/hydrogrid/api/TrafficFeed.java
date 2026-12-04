@@ -63,6 +63,8 @@ class TrafficFeed {
     private final EventReader reader;
     private Instant refreshAfter = Instant.MIN;
     private Snapshot snapshot;
+    @Autowired(required = false)
+    private PublicTrafficCache sharedCache;
 
     @Autowired
     TrafficFeed(ObjectMapper mapper,
@@ -81,9 +83,19 @@ class TrafficFeed {
     synchronized Snapshot events() {
         Instant now = clock.instant();
         if (reader == null || now.isBefore(refreshAfter)) return snapshot;
+        if (sharedCache != null) {
+            Snapshot cached = sharedCache.read();
+            if (cached != null && cached.checkedAt() != null && !cached.checkedAt().isAfter(now)
+                    && now.isBefore(cached.checkedAt().plus(REFRESH_INTERVAL))) {
+                snapshot = cached;
+                refreshAfter = cached.checkedAt().plus(REFRESH_INTERVAL);
+                return snapshot;
+            }
+        }
         Instant since = now.minus(LOOKBACK);
         try {
             snapshot = new Snapshot("available", clock.instant(), since, parse(reader.read(since, now), since, now));
+            if (sharedCache != null) sharedCache.write(snapshot);
         } catch (IOException failure) {
             Instant lastSuccess = snapshot.checkedAt();
             if (lastSuccess != null && now.isBefore(lastSuccess.plus(STALE_LIMIT))) {

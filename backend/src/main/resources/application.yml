@@ -13,6 +13,33 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 3
+  kafka:
+    bootstrap-servers: ${HYDROGRID_KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+        max.block.ms: 2000
+  data:
+    redis:
+      url: ${HYDROGRID_REDIS_URL:redis://localhost:6379}
+      timeout: 500ms
+      connect-timeout: 500ms
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/hydrogrid}
     username: ${SPRING_DATASOURCE_USERNAME:hydrogrid}
@@ -32,6 +59,9 @@ logging:
     format:
       console: ecs
 management:
+  health:
+    redis:
+      enabled: false
   endpoints:
     web:
       discovery:
@@ -55,6 +85,8 @@ management:
       export:
         enabled: false
 hydrogrid:
+  kafka-enabled: ${HYDROGRID_KAFKA_ENABLED:false}
+  redis-enabled: ${HYDROGRID_REDIS_ENABLED:false}
   demo-enabled: ${HYDROGRID_DEMO_ENABLED:true}
   frontend-origin: ${HYDROGRID_FRONTEND_ORIGIN:}
   jwt-secret: ${HYDROGRID_JWT_SECRET:}

@@ -468,24 +468,18 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 
 ### 1. HydroGrid — Complete Product Demo & Technical Walkthrough
 
-Watch the complete HydroGrid demonstration directly below, with narration and colorful animated subtitles. Follow citizen SOS reporting, offline synchronization, intelligent rescue dispatch, flood-aware routing, reproducible simulations, and the full-stack architecture.
+Watch the updated complete HydroGrid demonstration, covering citizen SOS reporting, offline synchronization, intelligent rescue dispatch, flood-aware routing, reproducible simulations, and the full-stack architecture.
 
-https://github.com/user-attachments/assets/2ca5c4f7-a96b-4b7b-9644-85ac0f1a0b78
+**4K Ultra HD edition · 5 minutes 13 seconds · 21 sequential clips**
 
-**Embedded demo:** 2 minutes 55 seconds · Compressed for GitHub · Narrated with animated subtitles
-
-[**Watch the Full HD (1080p) version on Google Drive**](https://drive.google.com/file/d/1jJ8GMaX2-H7PTDvZ0NfsGTn9CX2Muchb/view?usp=drive_link)
-
-#### 4K Ultra HD edition — 21 parts
-
-Watch the extended product demonstration in order using the native GitHub video players below. Each clip is a separate attachment; select the next part to continue.
-
-<details>
-<summary><b>Watch the complete 4K demonstration (21 clips)</b></summary>
+[**Watch the complete video without interruptions on Google Drive**](https://drive.google.com/file/d/1jJ8GMaX2-H7PTDvZ0NfsGTn9CX2Muchb/view?usp=drive_link)
 
 **Part 1 of 21**
 
 https://github.com/user-attachments/assets/2f901ead-cd12-4acb-92ff-91f92ff5a6a8
+
+<details open>
+<summary><b>Continue the 4K demonstration — Parts 2–21</b></summary>
 
 **Part 2 of 21**
 
@@ -566,6 +560,13 @@ https://github.com/user-attachments/assets/08f56070-7c75-4fc8-8880-2e683fff5632
 **Part 21 of 21**
 
 https://github.com/user-attachments/assets/56661e0e-2d4b-4da0-8c25-963b4f4804eb
+
+</details>
+
+<details>
+<summary>Earlier product demonstration — archival edition (2:55)</summary>
+
+https://github.com/user-attachments/assets/2ca5c4f7-a96b-4b7b-9644-85ac0f1a0b78
 
 </details>
 

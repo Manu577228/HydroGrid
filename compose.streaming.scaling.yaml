@@ -1,0 +1,7 @@
+services:
+  replica:
+    environment:
+      HYDROGRID_KAFKA_ENABLED: "true"
+      HYDROGRID_KAFKA_BOOTSTRAP: kafka:9092
+      HYDROGRID_REDIS_ENABLED: "true"
+      HYDROGRID_REDIS_URL: redis://redis:6379

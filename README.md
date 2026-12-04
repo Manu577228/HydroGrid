@@ -468,18 +468,20 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 
 ### 1. HydroGrid — Complete Product Demo & Technical Walkthrough
 
+[**Watch the complete video without interruptions on Google Drive**](https://drive.google.com/file/d/1jJ8GMaX2-H7PTDvZ0NfsGTn9CX2Muchb/view?usp=drive_link)
+
 Watch the updated complete HydroGrid demonstration, covering citizen SOS reporting, offline synchronization, intelligent rescue dispatch, flood-aware routing, reproducible simulations, and the full-stack architecture.
 
 **4K Ultra HD edition · 5 minutes 13 seconds · 21 sequential clips**
 
-[**Watch the complete video without interruptions on Google Drive**](https://drive.google.com/file/d/1jJ8GMaX2-H7PTDvZ0NfsGTn9CX2Muchb/view?usp=drive_link)
+<details>
+<summary><b>▶ Watch the complete 4K product demo on GitHub — Parts 1–21</b></summary>
+
+Play the clips in numerical order to watch the complete demonstration.
 
 **Part 1 of 21**
 
 https://github.com/user-attachments/assets/2f901ead-cd12-4acb-92ff-91f92ff5a6a8
-
-<details open>
-<summary><b>Continue the 4K demonstration — Parts 2–21</b></summary>
 
 **Part 2 of 21**
 
@@ -572,20 +574,20 @@ https://github.com/user-attachments/assets/2ca5c4f7-a96b-4b7b-9644-85ac0f1a0b78
 
 ### 2. HydroGrid — Project Presentation
 
+[**Watch the project presentation on Internet Archive**](https://archive.org/details/nova-hydro-grid)
+
 Discover the motivation behind HydroGrid, its core capabilities, and its development for the Build with Codex challenge by GeeksforGeeks.
 
-https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
+**4K Ultra HD edition · 5 sequential clips**
 
-#### 4K Ultra HD edition — five parts
+<details>
+<summary><b>▶ Watch the complete 4K Nova presentation on GitHub — Parts 1–5</b></summary>
 
-Watch the presentation in order using the native GitHub video players below. Each clip is a separate attachment; select the next part to continue.
+Play the clips in numerical order to watch the complete presentation.
 
 **Part 1 of 5**
 
 https://github.com/user-attachments/assets/33c19277-e963-4910-a7e8-adcb88321977
-
-<details open>
-<summary><b>Continue the 4K presentation — Parts 2–5</b></summary>
 
 **Part 2 of 5**
 
@@ -605,7 +607,12 @@ https://github.com/user-attachments/assets/1544968a-43d7-4060-9dd7-998f3d38b5a2
 
 </details>
 
-[**Watch the project presentation on Internet Archive**](https://archive.org/details/nova-hydro-grid)
+<details>
+<summary>Earlier project presentation — archival edition</summary>
+
+https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
+
+</details>
 
 ---
 

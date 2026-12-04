@@ -1,5 +1,19 @@
 # Model and reasoning decision log
 
+## December 4 — media workflow and evidence provenance
+
+See the [complete media delivery and README integration audit](CODEX_EVIDENCE_PACK.md#december-4-media-delivery-and-readme-integration-audit) for the step-by-step interaction record, seven README commits, failed compression approach, human corrections and verification.
+
+| Ref | Task | Actual model / effort evidence | Decision and verification |
+| --- | --- | --- | --- |
+| E17 | Media constraints and alternative design | Earlier ChatGPT turn model and effort not independently verified; not a Codex CLI record | Compared single-file compression, external hosting and segmented inline playback; participant selected quality-preserving segments. |
+| E18 | GitHub integration and review | Earlier ChatGPT turn model and effort not independently verified; connected GitHub actions observed | SHA-guarded README edits, read-back checks, manual binary uploads and human-reported ordering defect; [final correction](https://github.com/Manu577228/HydroGrid/commit/27ba06ccaf02711cb084aa03bd5623e4acfe7ed9). |
+| E19 | Evidence reconciliation and publication | ChatGPT GPT-6.2 in the final evidence-writing interaction; exact effort not independently recorded; not a Codex CLI record | [Evidence supplement](https://github.com/Manu577228/HydroGrid/commit/29b25dc25a9635826b3112501600ac3c17aec37a); preserve previous model records and label unsupported claims. |
+
+No measured model-switching, model diversity, token cost, latency comparison or new Codex delegation record is available for this media workflow. Historical verified Codex metadata below remains unchanged. For additional rubric evidence, collect sanitized actual session model/effort fields and recorded reasons for any changes, then link them to concrete tests and outcomes. Do not publish raw credentials or private reasoning.
+
+---
+
 ## 3.0 extension — model evidence boundary
 
 The original recorded configuration below covers 21 inspected root contexts and matching settings events from 26–27 November. It remains the only locally sourced Codex model/effort record available to this audit. The 3.0 Git history is available, but post-27-November Codex session records were not inspected. **Do not extend the historical setting to new sessions by inference.**

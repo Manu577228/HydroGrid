@@ -105,7 +105,18 @@ flowchart LR
     B --> S
     S --> UI
     UI -->|"Reconnect / refresh"| API
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    class UI,A cyan
+    class API,P,B teal
+    class DB,O blue
+    class S green
 ```
+
 
 ## Experience HydroGrid in 90 Seconds
 
@@ -213,7 +224,19 @@ flowchart LR
     E --> H["Committed audit and dashboard"]
     F --> H
     G --> H
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    class A cyan
+    class B teal
+    class C,E,F violet
+    class D blue
+    class G,H green
 ```
+
 
 </details>
 
@@ -594,7 +617,20 @@ flowchart TB
     Git["GitHub release branches"] -->|"Vercel production branch"| Vercel
     Git -->|"Render tracks main"| Render
     Git -->|"Runs checks"| CI["GitHub Actions"]
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    class Users,Web cyan
+    class Browser,Hosting,Vercel,Render violet
+    class Worker,Gate,Weather,Feeds red
+    class Outbox,Sql blue
+    class Api,Core teal
+    class Git,CI green
 ```
+
 
 </details>
 
@@ -612,6 +648,38 @@ flowchart TB
 [Detailed C4 views](docs/architecture/README.md) · [ER and security views](docs/architecture/data-security.md) · [Deployment and CI architecture](docs/architecture/deployment.md) · [Operational sequences](docs/workflows/README.md) · [Stack and engineering trade-offs](docs/engineering.md)
 
 ## Optional Kafka and Redis infrastructure
+
+### Optional streaming architecture — event and cache paths
+
+```mermaid
+flowchart LR
+    UI["React / PWA"] --> API["Spring Boot REST"]
+    API --> DB[("PostgreSQL / PostGIS")]
+    DB --> OUT["Committed outbox"]
+    OUT --> STOMP["Scoped STOMP"]
+    STOMP --> UI
+    OUT --> RELAY["Optional Kafka relay"]
+    RELAY --> K["Kafka topic"]
+    K --> AUDIT["Idempotent audit consumer"]
+    AUDIT --> DB
+    K -.-> DLT["Retry / dead-letter topic"]
+    API --> CACHE[("Optional Redis public cache")]
+    API -.-> FEED["Public traffic provider"]
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef amber fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    class UI,STOMP cyan
+    class API,RELAY teal
+    class DB,OUT blue
+    class AUDIT green
+    class CACHE,DLT red
+    class K,FEED amber
+```
+
+
 
 The opt-in streaming overlay adds an at-least-once Kafka outbox relay, idempotent audit receipts, retry/dead-letter handling, and Redis caching of public Bengaluru traffic snapshots. PostgreSQL remains authoritative and existing scoped STOMP delivery is independent. See [streaming setup, limitations and measured CI results](docs/streaming.md). The local single-broker overlay is not a production HA deployment.
 
@@ -680,7 +748,19 @@ flowchart LR
     F --> C["Compare matched replays with a 120-minute horizon"]
     H --> C
     C --> D["Critical coverage · served totals · latency · utilization"]
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    class A cyan
+    class B teal
+    class F,C violet
+    class H green
+    class D blue
 ```
+
 
 </details>
 
@@ -746,7 +826,19 @@ flowchart LR
     U["Understand"] --> P["Plan"] --> B["Build"] --> T["Test"]
     T --> R["Review"] --> D["Document"] --> S["Ship"] --> A["Automate"]
     A -.->|"Evidence and feedback inform the next iteration"| U
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
+    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    class U,A cyan
+    class P,B teal
+    class T,R violet
+    class D blue
+    class S green
 ```
+
 
 </details>
 

@@ -482,6 +482,30 @@ Discover the motivation behind HydroGrid, its core capabilities, and its develop
 
 https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
 
+#### 4K Ultra HD edition — five parts
+
+Watch the presentation in order using the native GitHub video players below. Each clip is a separate attachment; select the next part to continue.
+
+**Part 1 of 5**
+
+https://github.com/user-attachments/assets/33c19277-e963-4910-a7e8-adcb88321977
+
+**Part 2 of 5**
+
+https://github.com/user-attachments/assets/345fbe35-b7f9-4a84-ba3b-52f5d30a4625
+
+**Part 3 of 5**
+
+https://github.com/user-attachments/assets/539cf23a-dc19-4df0-87ac-f0abc598aeb3
+
+**Part 4 of 5**
+
+https://github.com/user-attachments/assets/bde25567-a8c5-43e5-a925-41c78fc291cf
+
+**Part 5 of 5**
+
+https://github.com/user-attachments/assets/1544968a-43d7-4060-9dd7-998f3d38b5a2
+
 [**Watch the project presentation on Internet Archive**](https://archive.org/details/nova-hydro-grid)
 
 ---

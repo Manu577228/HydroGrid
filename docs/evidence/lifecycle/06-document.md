@@ -1,5 +1,17 @@
 # Document
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- Judge path: [main pack](../CODEX_EVIDENCE_PACK.md), [walkthrough](../../demo.md), [checklist](../../submission-checklist.md).
+- Engineer path: [README](../../../README.md), [roadmap](../../../HYDROGRID_ROADMAP.md), [architecture](../../architecture/README.md), [workflows](../../workflows/README.md).
+- Verifier path: [release evidence](../../3.0-release-evidence.md), [tests](../../testing.md), [review](../REVIEW_FINDINGS.md), [traceability](../TRACEABILITY_MATRIX.md).
+- Codex provenance: [capabilities](../CAPABILITY_MATRIX.md), [decision log](../MODEL_DECISION_LOG.md), [AGENTS.md](../../../AGENTS.md). Preserve original exact prompts and settings rather than reconstruct new ones.
+- [PR #57](https://github.com/Manu577228/HydroGrid/pull/57) and [PR #59](https://github.com/Manu577228/HydroGrid/pull/59) record roadmap/showcase and README updates. This documentation-only pass distinguishes source, local measurements, deployment and missing session evidence. No new screenshots or transcripts were fabricated.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · The repository documentation and evidence are assembled for review. Public availability follows the documented branch and participant approval.
 
 The participant asked for a judge-ready README, source-linked documentation and genuine Codex evidence. Codex audited the repository, existing rollout records and previously captured outputs. A separate workstream compared the browser guide with actual controls and recorded the exercise on an isolated app. This audit turns the previously compact evidence into individually inspectable lifecycle records. [Recorded brief](../CODEX_EVIDENCE_PACK.md#recorded-prompt-excerpts) · [Documentation commit](https://github.com/Manu577228/HydroGrid/commit/fda9b8edc7609aab0458f30429c9b1491a86999a)

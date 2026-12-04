@@ -1,5 +1,17 @@
 # Ship
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- Historical 2.0 split deployment records below are retained. Do not treat a public URL or successful GitHub merge as proof of 3.0 production deployment.
+- Integrated release evidence: [PR #56](https://github.com/Manu577228/HydroGrid/pull/56), [PR #58](https://github.com/Manu577228/HydroGrid/pull/58), [PR #59](https://github.com/Manu577228/HydroGrid/pull/59), [PR #60](https://github.com/Manu577228/HydroGrid/pull/60); main CI [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) passed at `f25b1a4`.
+- Before publication, obtain provider-side deployment IDs and exact SHA for Vercel and Render; verify Neon connectivity without revealing secrets. Check signed-out UI, REST health, secure WebSocket delivery, offline replay and rollback route.
+- Participant reported the custom domain `hydrogrid.is-pro.dev`; this pass did not independently verify it or exact served revision. Record a timestamped health result separately from deployment provenance.
+- Do not merge or deploy from this documentation branch without participant approval. [Deployment guide](../../deployment.md).
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · The combined Render fallback and the dedicated Vercel rollout are live and verified at the deployment record’s revisions. The participant authorized publication of this documentation to the submission branch.
 
 The participant chose Neon PostgreSQL and approved successive releases, including the dedicated frontend. Codex prepared Git changes, checked provider revision status, ran deployment verification and recorded recovery scope. The original combined build was reviewed through PRs #1 and #2. Vercel follows `submission-final-audit`. The Render service now follows `main`, where PR #3 merged the same tested application files. [Release PR](https://github.com/Manu577228/HydroGrid/pull/1) · [Keyboard correction PR](https://github.com/Manu577228/HydroGrid/pull/2) · [Release record](../../deployment.md)

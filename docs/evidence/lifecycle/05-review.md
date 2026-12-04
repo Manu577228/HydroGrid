@@ -1,5 +1,17 @@
 # Review
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- Authorization and Copilot scope: [PR #23](https://github.com/Manu577228/HydroGrid/pull/23); transactional rollback and failed broker handoff: [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50). Preserve operator confirmation and workspace isolation.
+- [Release audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517): three Java packages with advisory matches; six full frontend-tree findings including one critical. Zero frontend runtime/Playwright findings in that run does not establish vulnerability-free software.
+- 160 sampled accessibility scans do not establish full WCAG compliance. Physical recovery addresses a single application replica, not database failover.
+- [CI 47226455074](https://github.com/Manu577228/HydroGrid/actions/runs/47226455074) failed the release job at Compose startup; [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) later passed. Root cause not established.
+- Remaining: exact production revision, manual accessibility, telemetry captures, advisory remediation and new local Codex records. [Full findings](../REVIEW_FINDINGS.md). This is repository evidence reconciliation, not an independent penetration test.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · Source and regression review complete for the documented findings. Production assurance and ongoing operational risk are separate.
 
 Codex assigned a fresh source workstream during the competition audit. The root integrated findings and repeated the highest-risk integration checks. Earlier hosted smoke and CI runs supply independently reproducible timing and readiness failures. The participant asked for both engineering corrections and explicit publication approval. GitHub PRs provide the reviewed diffs. The record contains no automated `@codex` PR review. [Evidence request](../CODEX_EVIDENCE_PACK.md#recorded-prompt-excerpts) · [Issue register](../REVIEW_FINDINGS.md)

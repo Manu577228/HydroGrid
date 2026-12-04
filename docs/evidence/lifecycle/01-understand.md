@@ -1,5 +1,16 @@
 # Understand
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- 3.0 addresses larger incidents, multi-unit allocation, interrupted connectivity, operational insight and resilient events while retaining the original synthetic exercise boundary.
+- Citizens need durable reporting; coordinators need feasible advice; responders need consistent mission state; shelter operators need capacity protection. The [roadmap](../../../HYDROGRID_ROADMAP.md) and [PR #41](https://github.com/Manu577228/HydroGrid/pull/41) document the next engineering scope.
+- Acceptance criteria: scoped data, deterministic eligibility, coordinator confirmation, matched benchmark inputs, clear source provenance and reproducible recovery.
+- No new field research, actual rescues or private Codex prompts were inspected.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · Complete for the competition prototype. Participant eligibility, interviews, usability in a real disaster, and agency validation are outside the recorded evidence.
 
 The participant asked for a working end-to-end project and later asked what was genuinely live. The original build request and later source-scope request established two jobs: make the response exercise usable through an outage, and show sourced Bengaluru conditions with their own coverage and timestamps. A message queued in a browser, a sourced road, and an authorized emergency dispatch have different meanings. The product assigns each its own permission and status. [Recorded prompts P1 and P4](../CODEX_EVIDENCE_PACK.md#recorded-prompt-excerpts) · [Persistent instructions](../../../AGENTS.md)

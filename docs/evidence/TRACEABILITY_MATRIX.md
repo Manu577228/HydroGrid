@@ -1,5 +1,37 @@
 # Competition traceability matrix
 
+## 3.0 traceability extension
+
+The following rows extend rather than replace the original competition requirements. “Verified” always refers to the documented test scope and revision; a PR link is implementation evidence, not proof of a live deployment.
+
+| Requirement / claim | Stage | Implementation or change | Verification | Limit |
+| --- | --- | --- | --- | --- |
+| Maintain offline responder operations | Build/Test | [PR #14](https://github.com/Manu577228/HydroGrid/pull/14), [PR #15](https://github.com/Manu577228/HydroGrid/pull/15) | [PR #16](https://github.com/Manu577228/HydroGrid/pull/16), [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839) | Synthetic fixture and browser scope |
+| Compare policies with common inputs | Plan/Test | [PR #19](https://github.com/Manu577228/HydroGrid/pull/19), [PR #20](https://github.com/Manu577228/HydroGrid/pull/20), [PR #51](https://github.com/Manu577228/HydroGrid/pull/51), [PR #52](https://github.com/Manu577228/HydroGrid/pull/52) | [nine paired runs](../3.0-release-evidence.md) | Not real rescue outcomes |
+| Support multi-unit planning without automatic dispatch | Plan/Build/Review | [PR #49](https://github.com/Manu577228/HydroGrid/pull/49), [PR #53](https://github.com/Manu577228/HydroGrid/pull/53), [PR #54](https://github.com/Manu577228/HydroGrid/pull/54) | [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839), [release evidence](../3.0-release-evidence.md) | Bounded advisory, not optimal allocation |
+| Read-only scoped Copilot | Build/Review | [PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #23](https://github.com/Manu577228/HydroGrid/pull/23), [PR #55](https://github.com/Manu577228/HydroGrid/pull/55) | [CI 47220929656](https://github.com/Manu577228/HydroGrid/actions/runs/47220929656) | Provider availability and broader security not guaranteed |
+| Durable committed events with rollback | Build/Test | [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50) | [release evidence](../3.0-release-evidence.md) | Not exactly-once client delivery |
+| Recover from killed application replica | Test/Automate | [script](../../deploy/check-replica-recovery.mjs), [PR #56](https://github.com/Manu577228/HydroGrid/pull/56) | Developer local SIGKILL output recorded | Exact local SHA not independently captured; no DB failover |
+| Keep management exposure bounded | Review/Automate | [PR #45](https://github.com/Manu577228/HydroGrid/pull/45), [PR #47](https://github.com/Manu577228/HydroGrid/pull/47) | Default local smoke check | Production config separate |
+| Measure local read traffic | Test | [k6 script](../../deploy/k6-smoke.js), [PR #48](https://github.com/Manu577228/HydroGrid/pull/48) | 76,209 requests, zero observed failures | No production capacity claim |
+| Instrument operations | Build/Automate | [PR #46](https://github.com/Manu577228/HydroGrid/pull/46) | Local stack startup recorded | Dashboard and end-to-end trace proof pending |
+| Verify responsive interface and dependencies | Test/Review | [PR #58](https://github.com/Manu577228/HydroGrid/pull/58) | [audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) | 160 sampled scans; residual advisories |
+| Preserve failure chronology | Review/Automate | [failed release job](https://github.com/Manu577228/HydroGrid/actions/runs/47226455074) | [later success](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) | Failure root cause not established |
+| Maintain CI tooling | Automate | [PR #60](https://github.com/Manu577228/HydroGrid/pull/60) | [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) | Not production deployment verification |
+| Preserve Codex provenance | Document | [capabilities](CAPABILITY_MATRIX.md), [decision log](MODEL_DECISION_LOG.md) | Historical local metadata and public Git | New local Codex sessions unavailable |
+| Establish exact deployed revision | Ship | [deployment guide](../deployment.md) | Historical 2.0 only; 3.0 gate open | Provider records and fresh hosted checks required |
+| Human authorization | Review/Ship | Reviewable documentation-only branch | Participant review and merge pending | No deployment or form submission authorized by this evidence |
+
+### Rubric navigation
+
+- Lifecycle 30: [all eight stages](CODEX_EVIDENCE_PACK.md#3-0-architecture-in-plain-language) and the [3.0 lifecycle table](CODEX_EVIDENCE_PACK.md#lifecycle-eight-stages-now-covering-both-generations).
+- Capability 25 and model discipline 20: [capability reconciliation](CAPABILITY_MATRIX.md), [model evidence boundary](MODEL_DECISION_LOG.md).
+- Engineering 15 and originality 10: [paired policies and load/recovery](../3.0-release-evidence.md), [review](REVIEW_FINDINGS.md), [engineering](../engineering.md).
+
+---
+
+## Original competition traceability (historical 2.0)
+
 Requirements come from the supplied submission brief. A status of **Verified** means the cited evidence supports that requirement on the indicated release or branch. **Participant** and **Publication** mean a human attestation or permission is still required. [Decision IDs](MODEL_DECISION_LOG.md) give the recorded configuration.
 
 ## Judging criteria

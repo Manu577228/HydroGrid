@@ -1,5 +1,17 @@
 # Plan
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- Keep same-origin REST, scoped STOMP, forward-only migrations and the existing hosting topology. [Roadmap](../../../HYDROGRID_ROADMAP.md).
+- Separate offline/UI ([PR #15](https://github.com/Manu577228/HydroGrid/pull/15), [PR #39](https://github.com/Manu577228/HydroGrid/pull/39)), Copilot ([PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #23](https://github.com/Manu577228/HydroGrid/pull/23)), transactional events ([PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50)), fleet planning ([PR #49](https://github.com/Manu577228/HydroGrid/pull/49), [PR #52](https://github.com/Manu577228/HydroGrid/pull/52)) and final audit ([PR #58](https://github.com/Manu577228/HydroGrid/pull/58)).
+- Use deterministic eligibility and bounded search, not a global optimality promise. Preserve human dispatch authority. Use paired seeded workloads and publish unfavorable results.
+- Commit events alongside state; use per-replica receipts and REST reconciliation. Separate local failure tests from production topology claims.
+- These are documented architecture choices and retrospective rationale; new model/effort records remain unverified.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · Complete for the shipped prototype and its scoped exercise acceptance criteria.
 
 The original brief required a reproducible product that could be explored without emergency infrastructure. Codex planned a Java engine, PostGIS operational state and a browser exercise with persistent local work. The participant specified free deployment, later chose Neon for the database and approved a dedicated Vercel frontend. The planning record uses Git and the recorded requests. Architectural fit below is a retrospective explanation where the original session did not record a choice between alternatives. [Record of requests](../CODEX_EVIDENCE_PACK.md#recorded-prompt-excerpts) · [Initial scaffold and plan](https://github.com/Manu577228/HydroGrid/commit/8214ee577bec0b8b5e1c247532d055749d398d08)

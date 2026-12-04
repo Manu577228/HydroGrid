@@ -1,4 +1,139 @@
-# HydroGrid 2.0 Codex evidence pack
+# HydroGrid 3.0 Codex evidence pack
+
+## HydroGrid 3.0 — competition evidence and engineering audit
+
+**Evidence snapshot:** 4 December 2026 IST · integrated repository baseline [`f25b1a4`](https://github.com/Manu577228/HydroGrid/commit/f25b1a449e15ce639ad118d1f862be6d870a4dd3) · [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) successful. This is a source and development evidence snapshot, not a certification of the deployed application. The original 26–27 November evidence is retained below with its historical anchors, exact prompts and source references.
+
+### Start here: judge's reading route
+
+- **Two-minute overview:** HydroGrid is an offline-capable disaster-response decision-support prototype. A resident queues an SOS, a coordinator reviews incidents and confirms assignments, responders record progress, and a shelter admits arrivals. Each action is scoped to an exercise workspace.
+- **Try it:** [judge walkthrough](../demo.md), [live Vercel exercise](https://hydrogrid-response.vercel.app/), [local setup](../setup.md). Hosted revision and availability need a fresh release check; never infer a deployed SHA from GitHub alone.
+- **Understand the implementation:** [architecture](../architecture/README.md), [engineering](../engineering.md), [3.0 release evidence](../3.0-release-evidence.md), [roadmap](../../HYDROGRID_ROADMAP.md).
+- **Audit the engineering:** [testing](../testing.md), [review findings](REVIEW_FINDINGS.md), [requirement traceability](TRACEABILITY_MATRIX.md).
+- **Audit Codex itself:** [capability matrix](CAPABILITY_MATRIX.md), [actual model/effort records](MODEL_DECISION_LOG.md), [persistent instructions](../../AGENTS.md). The documented 2.0 session records are evidence of Codex use; 3.0 Git/CI artifacts are evidence of engineering outcomes, not independent proof of particular prompts or models.
+- **Before submitting:** [checklist](../submission-checklist.md), [deployment guide](../deployment.md). Eligibility, final publication, official form, and permission for disclosure remain participant decisions.
+
+### What changed from 2.0 to 3.0
+
+| Area | Historical 2.0 | Integrated 3.0 development evidence |
+| --- | --- | --- |
+| Offline response | IndexedDB SOS and mission replay, scoped idempotency | Additional offline/responder workflow and UI work ([PR #14](https://github.com/Manu577228/HydroGrid/pull/14), [PR #15](https://github.com/Manu577228/HydroGrid/pull/15), [PR #16](https://github.com/Manu577228/HydroGrid/pull/16)) |
+| Allocation | Capacity, equipment and reachability checks, ranked single units | Multi-unit planning, replay comparison and experimental bounded beam search ([PR #49](https://github.com/Manu577228/HydroGrid/pull/49), [PR #51](https://github.com/Manu577228/HydroGrid/pull/51), [PR #52](https://github.com/Manu577228/HydroGrid/pull/52)) |
+| Advisory | Deterministic dispatch ranking | Coordinator-scoped fleet advisory, read-only operational Copilot, scoped references and follow-ups ([PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #53](https://github.com/Manu577228/HydroGrid/pull/53), [PR #54](https://github.com/Manu577228/HydroGrid/pull/54), [PR #55](https://github.com/Manu577228/HydroGrid/pull/55)) |
+| Realtime | Scoped STOMP invalidation after commit | PostgreSQL transactional outbox, replica receipts, retries, local two-process failure recovery ([PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50), [PR #56](https://github.com/Manu577228/HydroGrid/pull/56)) |
+| Operations | Health, build and release checks | Local observability stack, management exposure check, bounded k6 smoke test, on-demand audit, Node 24 action migration ([PR #46](https://github.com/Manu577228/HydroGrid/pull/46), [PR #47](https://github.com/Manu577228/HydroGrid/pull/47), [PR #48](https://github.com/Manu577228/HydroGrid/pull/48), [PR #58](https://github.com/Manu577228/HydroGrid/pull/58), [PR #60](https://github.com/Manu577228/HydroGrid/pull/60)) |
+| Verification | 25 backend / 17 local browser/API / 120 scans (split release) | 54 backend / 28 browser/API at [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839); 160 accessibility scans at [CI 47225519517](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) |
+
+### 3.0 architecture in plain language
+
+```mermaid
+flowchart TD
+    C["Citizen / responder browser"] --> Q["IndexedDB pending actions"]
+    Q --> A["Scoped REST and security checks"]
+    O["Coordinator"] --> A
+    A --> E["Deterministic route / fleet advisory"]
+    A --> T["Transactional state change"]
+    T --> P["PostgreSQL + PostGIS"]
+    T --> X["Transactional event outbox"]
+    X --> R1["Replica relay + receipt"]
+    X --> R2["Other replica relay + receipt"]
+    R1 --> S["Scoped STOMP invalidations"]
+    R2 --> S
+    S --> C
+    C -->|"Reconnect: authoritative snapshot"| A
+    E --> AI["Read-only Copilot explanation"]
+    AI --> O
+```
+
+This logical view shows the local replicated implementation, not a claim that production runs two replicas. Advisory and Copilot do not independently dispatch units. The database transaction is the state boundary; broker receipt is not client acknowledgement. A reconnect fetches authoritative REST state.
+
+### Measured outcomes: what the evidence actually supports
+
+**Paired synthetic policy evaluation** (nine runs, 930 reports including 141 critical, 120-minute horizon; [method and limits](../3.0-release-evidence.md)):
+
+| Policy | Critical reached | Overall reached | Unserved |
+| --- | ---: | ---: | ---: |
+| FIFO | 92/141 (65.2%) | 670/930 | 260 |
+| HydroGrid 2.0 | 135/141 (95.7%) | 659/930 | 271 |
+| Initial multi-unit 3.0 | 138/141 (97.9%) | 648/930 | 282 |
+| Experimental beam advisory | 138/141 (97.9%) | 654/930 | 276 |
+
+- The 3.0 strategies reach 46 more critical reports than FIFO, but beam reaches 16 fewer reports overall than FIFO. Against 2.0, beam reaches three more critical and five fewer overall.
+- Beam reaches six more reports than initial multi-unit with the same critical coverage. Some individual runs worsen; one scenario gained seven reports while mean response rose from 35.28 to 37.41 minutes.
+- This is controlled synthetic replay, not lives saved, a guarantee of optimal scheduling, or a field trial. The current fleet advisory is read-only; the dispatch operator remains responsible.
+- [Beam verification](https://github.com/Manu577228/HydroGrid/actions/runs/47217642093) recorded 53 backend and 28 browser tests. The integrated audit later recorded 54/28.
+
+**Bounded local HTTP performance** ([recorded workload and caveats](../3.0-release-evidence.md)):
+
+| VUs | Requests | Requests/s | Mean ms | p95 ms | p99 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 25 public | 3,158 | 29.91 | 4.55 | 8.76 | 15.00 |
+| 50 authenticated | 18,865 | 117.78 | 5.25 | 17.73 | 29.23 |
+| 100 authenticated | 35,217 | 219.64 | 8.05 | 28.17 | 40.73 |
+| 50 repeat | 18,969 | 117.95 | 3.81 | 11.24 | 18.44 |
+
+- 76,209 requests and 152,412 checks; zero observed request/check failures in the supplied local runs; configured thresholds passed.
+- Authenticated traffic was read-only within a synthetic workspace. VUs are not simultaneous in-flight requests. The exact running SHA, CPU/memory utilization and production capacity were not independently captured.
+- Do not present these figures as hosted latency, maximum throughput, a write-heavy stress test or an SLA.
+
+**Reliability and engineering quality**
+
+- Outbox transaction rollback, independent replica receipts, failed broker handoff and retry semantics are covered by [PR #44](https://github.com/Manu577228/HydroGrid/pull/44) and [PR #50](https://github.com/Manu577228/HydroGrid/pull/50).
+- Developer-recorded two-container SIGKILL recovery passed with a surviving replica, durable handoff receipt, REST reconciliation, resumed live delivery and disposable resource cleanup. [Recovery script](../../deploy/check-replica-recovery.mjs) · [PR #56](https://github.com/Manu577228/HydroGrid/pull/56). Exact local SHA was not independently captured.
+- Final integrated checks at [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839): 54 backend tests and 28 browser/API checks. The separate [release audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) reported 160 axe/layout scans with no detected issues in the sampled states, zero frontend runtime/Playwright advisories, three Java packages with advisory matches and six full frontend dependency-tree findings (including one critical).
+- The checks were not universally green: [run 47226455074](https://github.com/Manu577228/HydroGrid/actions/runs/47226455074) had successful backend and failed release job at Docker Compose startup. Later [main checks](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) passed after the Node 24 workflow maintenance. Do not infer root cause or claim the maintenance fixed that particular failure.
+- Local Prometheus, Grafana and Jaeger startup is recorded; dashboard captures and end-to-end tracing remain unrecorded. Neither database failover nor exactly-once client delivery has been established.
+
+### 3.0 development chronology (merged PR records)
+
+| Engineering milestone | Public audit trail |
+| --- | --- |
+| Initial 3.0 UI, responder, offline, verification | [PR #11](https://github.com/Manu577228/HydroGrid/pull/11)–[PR #16](https://github.com/Manu577228/HydroGrid/pull/16) |
+| Simulation UI, regression and three-policy benchmark | [PR #17](https://github.com/Manu577228/HydroGrid/pull/17)–[PR #20](https://github.com/Manu577228/HydroGrid/pull/20) |
+| Read-only Copilot, authorization and provider debugging | [PR #21](https://github.com/Manu577228/HydroGrid/pull/21)–[PR #32](https://github.com/Manu577228/HydroGrid/pull/32) |
+| AI resilience, provider integration, Copilot intelligence and UI | [PR #33](https://github.com/Manu577228/HydroGrid/pull/33)–[PR #40](https://github.com/Manu577228/HydroGrid/pull/40) |
+| Roadmap, distributed implementation checkpoint and correction | [PR #41](https://github.com/Manu577228/HydroGrid/pull/41), [PR #42](https://github.com/Manu577228/HydroGrid/pull/42), [PR #43](https://github.com/Manu577228/HydroGrid/pull/43) |
+| Outbox rollback/replica receipts, management security, observability, load smoke | [PR #44](https://github.com/Manu577228/HydroGrid/pull/44)–[PR #48](https://github.com/Manu577228/HydroGrid/pull/48) |
+| Fleet planner, outbox retry, replay, beam, advisory and fleet UI/Copilot | [PR #49](https://github.com/Manu577228/HydroGrid/pull/49)–[PR #55](https://github.com/Manu577228/HydroGrid/pull/55) |
+| Physical failure recovery, documentation, final audit and README | [PR #56](https://github.com/Manu577228/HydroGrid/pull/56)–[PR #59](https://github.com/Manu577228/HydroGrid/pull/59) |
+| CI action-runtime maintenance | [PR #60](https://github.com/Manu577228/HydroGrid/pull/60) · [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) |
+
+PR chronology establishes the engineering sequence. It does not establish private conversation contents, exact local execution environments or who performed each subtask. See the individual PRs for timestamps, files and review history.
+
+### Lifecycle: eight stages, now covering both generations
+
+| Stage | 3.0 extension | Where to verify |
+| --- | --- | --- |
+| Understand | Need for coordinated multi-unit advice, outage recovery, performance and operational visibility | [01](lifecycle/01-understand.md), [roadmap](../../HYDROGRID_ROADMAP.md) |
+| Plan | Keep existing topology and safety boundaries; isolate advisory, replay, outbox and telemetry | [02](lifecycle/02-plan.md), [PR #41](https://github.com/Manu577228/HydroGrid/pull/41) |
+| Build | Implement offline/role UI, Copilot, distributed events and fleet planning in scoped changes | [03](lifecycle/03-build.md), [PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #49](https://github.com/Manu577228/HydroGrid/pull/49), [PR #55](https://github.com/Manu577228/HydroGrid/pull/55) |
+| Test | Pair seeded workloads, inspect CI, test security, physical recovery and load | [04](lifecycle/04-test.md), [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839), [CI 47225519517](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) |
+| Review | Record failed jobs, security residuals, benchmark trade-offs and proof boundaries | [05](lifecycle/05-review.md), [findings](REVIEW_FINDINGS.md) |
+| Document | Preserve the original prompt/model evidence; reconcile all evidence pages with 3.0 source | [06](lifecycle/06-document.md), [PR #57](https://github.com/Manu577228/HydroGrid/pull/57), [PR #59](https://github.com/Manu577228/HydroGrid/pull/59) |
+| Ship | Separate merged, tested, locally verified and actually deployed revisions | [07](lifecycle/07-ship.md), [deployment](../deployment.md) |
+| Automate | CI, audit, smoke, recovery script and runtime retry | [08](lifecycle/08-automate.md), [PR #47](https://github.com/Manu577228/HydroGrid/pull/47), [PR #48](https://github.com/Manu577228/HydroGrid/pull/48), [PR #58](https://github.com/Manu577228/HydroGrid/pull/58), [PR #60](https://github.com/Manu577228/HydroGrid/pull/60) |
+
+### Competition scoring: evidence, not self-awarded marks
+
+- **Lifecycle coverage (30):** every stage has a historical record, a current extension, a public artifact and a limitation.
+- **Codex capability fit (25):** historical session metadata, agent scopes, repository instructions, tools, and reviewed artifacts establish actual recorded use. New PRs alone cannot prove new Codex capabilities.
+- **Model and reasoning discipline (20):** actual historic model/effort values and inherited settings are preserved. No fabricated model switching, prompts, cost comparison, chain-of-thought or new metadata. [Decision log](MODEL_DECISION_LOG.md)
+- **Working result (15):** code, tests, reproducible setup, load, recovery and advisory comparisons. Explicit unresolved security and deployment gates.
+- **Originality (10):** offline coordination across roles, explainable spatial and allocation algorithms, and paired policy evaluation with unfavorable as well as favorable outcomes.
+
+### Evidence integrity and remaining gates
+
+- **Publicly inspectable:** source and PR history, CI outcomes, workflow definitions, reproducible commands and checked-in documentation.
+- **Developer-reported:** local k6 measurements, physical recovery terminal output, local telemetry stack startup. Retain the original limitations instead of upgrading them to independently replicated results.
+- **Participant-only:** actual post-27-November Codex prompt snippets, tool/subagent events, model/effort fields, approval history and any unrecorded session evidence. Extract credential-safe facts from local records before claiming them.
+- **Production:** custom domain `hydrogrid.is-pro.dev` was reported by the participant; provider deployment ID, exact SHA, domain health, route and WebSocket checks have not been independently verified in this documentation pass. Existing URLs and 2.0 records remain historical, not a current deployment assertion.
+- **Final approval:** inspect the proposed documentation diff, link validity, CI, remaining security findings, signed-out demo and exact deployment revision; participant approval is required before merging or submitting.
+
+---
+
+## Original 2.0 evidence archive — preserved for provenance
+
+The following sections retain the original recorded prompts, model metadata, historical deployment checks and 2.0 timelines. Interpret dates, release URLs and test counts in that historical context, not as current 3.0 results.
 
 **Creator and solo participant** · [Manu Bharadwaj](https://github.com/Manu577228)
 

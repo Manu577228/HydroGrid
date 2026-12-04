@@ -1,5 +1,35 @@
 # Model and reasoning decision log
 
+## 3.0 extension — model evidence boundary
+
+The original recorded configuration below covers 21 inspected root contexts and matching settings events from 26–27 November. It remains the only locally sourced Codex model/effort record available to this audit. The 3.0 Git history is available, but post-27-November Codex session records were not inspected. **Do not extend the historical setting to new sessions by inference.**
+
+The following decision ledger is a retrospective engineering interpretation of public changes, not a transcript, actual model choice or private chain-of-thought.
+
+| Ref | Task / stage | Risk and suitable verification | Public outcome | Actual Codex model / effort |
+| --- | --- | --- | --- | --- |
+| E9 | Offline responder and workspace workflow (Build/Test) | High correctness risk for replay and role isolation; browser/API regression | [PR #14](https://github.com/Manu577228/HydroGrid/pull/14), [PR #15](https://github.com/Manu577228/HydroGrid/pull/15), [PR #16](https://github.com/Manu577228/HydroGrid/pull/16) | Not verified |
+| E10 | Multi-policy benchmark (Plan/Test) | Matched deterministic scenario and invariant checks; report unfavorable outcomes | [PR #19](https://github.com/Manu577228/HydroGrid/pull/19), [PR #20](https://github.com/Manu577228/HydroGrid/pull/20), [release evidence](../3.0-release-evidence.md) | Not verified |
+| E11 | Read-only operational Copilot and provider resilience (Build/Review) | Scope, data minimization, fallback, provider errors; regression and source review | [PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #23](https://github.com/Manu577228/HydroGrid/pull/23), [PR #32](https://github.com/Manu577228/HydroGrid/pull/32), [PR #34](https://github.com/Manu577228/HydroGrid/pull/34), [PR #35](https://github.com/Manu577228/HydroGrid/pull/35) | Not verified |
+| E12 | Distributed events (Plan/Build/Test) | Transaction interleavings, rollback, retry, replica isolation; physical failure injection | [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50), [PR #56](https://github.com/Manu577228/HydroGrid/pull/56) | Not verified |
+| E13 | Observability and k6 (Test/Automate) | Bound local read-only workload; distinguish throughput from production capacity | [PR #46](https://github.com/Manu577228/HydroGrid/pull/46), [PR #47](https://github.com/Manu577228/HydroGrid/pull/47), [PR #48](https://github.com/Manu577228/HydroGrid/pull/48) | Not verified |
+| E14 | Fleet advisory and beam (Plan/Build/Review) | Combinatorial choices, bounded heuristic, paired seeded comparisons, coordinator control | [PR #49](https://github.com/Manu577228/HydroGrid/pull/49), [PR #51](https://github.com/Manu577228/HydroGrid/pull/51), [PR #52](https://github.com/Manu577228/HydroGrid/pull/52), [PR #53](https://github.com/Manu577228/HydroGrid/pull/53), [PR #55](https://github.com/Manu577228/HydroGrid/pull/55) | Not verified |
+| E15 | Release audit and CI runtime update (Review/Ship/Automate) | Dependency findings, responsive scanning, failed and later passing CI | [PR #58](https://github.com/Manu577228/HydroGrid/pull/58), [PR #60](https://github.com/Manu577228/HydroGrid/pull/60), [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) | Not verified |
+| E16 | Evidence reconciliation (Document) | Preserve historical record, reconcile public facts, distinguish missing primary data | This documentation branch | ChatGPT/GitHub documentation work; not a new Codex model record |
+
+### Model discipline checklist
+
+- Extract actual local model and reasoning-effort fields with participant approval; record session date and a safe task label.
+- Record any actual override or switch and the participant's stated reason, if available. If the reason was not recorded, say so.
+- For comparisons, keep acceptance conditions fixed and report observed test quality, latency or cost only if measured.
+- Distinguish application AI provider/model configuration from the model used to develop HydroGrid.
+- A successful test validates the tested behavior, not a particular reasoning setting.
+- Avoid fabricating model diversity to satisfy the rubric. The original inherited configuration and its limitations are meaningful evidence in their own right.
+
+---
+
+## Original inspected Codex metadata and decisions
+
 The local Codex session metadata records `gpt-6.2-sol` and `ultra` in 21 inspected root turn contexts, from the original build request on 26 November 2026 through the architecture and lifecycle audit on 27 November 2026. The corresponding 21 `thread_settings_applied` events report the same settings. Times below use IST (UTC+05:30).
 
 The root's delegation records contained no model or effort override. The historical engine, backend, frontend, site-data and 2.0 agents, and the final audit's engineering, evidence and demo agents, each independently recorded `gpt-6.2-sol` at `ultra`. These are inherited settings. The records show no switch or escalation in reasoning effort. The reasons below explain task fit in retrospect. They do not establish the participant's original reason for a session setting.

@@ -57,7 +57,7 @@
 
 ![Ultra-high-definition monochrome animated atlas of all twelve algorithms](docs/assets/algorithms/hydrogrid-monochrome-algorithm-atlas-uhd.svg)
 
-[Browse original colorful GIFs](docs/assets/monochrome-gifs/) · [Browse monochrome GIFs](docs/assets/monochrome-gifs/) · [Review static algorithm diagrams](docs/assets/algorithms/) · [See the full engineering methods](#algorithmic-engineering-and-decision-intelligence)
+[Browse original colorful GIFs](docs/assets/readme-gifs/) · [Browse monochrome GIFs](docs/assets/monochrome-gifs/) · [Review static algorithm diagrams](docs/assets/algorithms/) · [See the full engineering methods](#algorithmic-engineering-and-decision-intelligence)
 
 
 ## Technology stack — what powers HydroGrid 3.0
@@ -446,6 +446,8 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 
 ### Quick navigation
 
+- [Six languages, typography and monochrome GIFs](#every-sos-counts--six-languages-one-mission)
+
 - [Product demonstrations](#product-demo--video-showcase)
 - [Try the exercise](#experience-hydrogrid-in-90-seconds)
 - [Step-by-step role guide](#step-by-step-role-guide)
@@ -741,7 +743,7 @@ HydroGrid combines graph algorithms, data structures, computational geometry, an
 
 ### Visual guide to every algorithm
 
-The worked examples use small illustrative graphs and seeded exercise data. Each short animation follows a concrete input through to the result.
+The worked examples use small illustrative graphs and seeded exercise data. Each short animation follows a concrete input through to the result. **All 12 GIFs below are monochrome**, with the source animations preserved in the original-color archive. For crisp UHD viewing, open the [3840 × 2160 vector algorithm atlas](docs/assets/algorithms/hydrogrid-monochrome-algorithm-atlas-uhd.svg). **Italic insight:** the GIFs retain their original raster typography; the companion vector titles use the requested Isometra and Indie Flower font declarations with fallbacks.
 
 #### 1. State-augmented Dijkstra — Bengaluru street routing
 

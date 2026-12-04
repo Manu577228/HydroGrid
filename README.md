@@ -474,7 +474,7 @@ https://github.com/user-attachments/assets/2ca5c4f7-a96b-4b7b-9644-85ac0f1a0b78
 
 **Embedded demo:** 2 minutes 55 seconds · Compressed for GitHub · Narrated with animated subtitles
 
-[**Watch the Full HD (1080p) version on Google Drive**](https://drive.google.com/file/d/1M9YPNAIICdGXn-bo57Y_f1nO062_-aNY/view?usp=drive_link)
+[**Watch the Full HD (1080p) version on Google Drive**](https://drive.google.com/file/d/1jJ8GMaX2-H7PTDvZ0NfsGTn9CX2Muchb/view?usp=drive_link)
 
 #### 4K Ultra HD edition — 21 parts
 

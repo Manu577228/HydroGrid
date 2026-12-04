@@ -83,6 +83,7 @@ The stack below distinguishes application dependencies, infrastructure, external
 **Start here if you have never run HydroGrid before.** Choose one installation path. Docker is recommended because it builds the frontend, Java API and spatial database together. The public demo requires no installation.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart TD
     A["Start here"] --> B{"How do you want to use HydroGrid?"}
     B -->|"Just explore"| C["Open hosted demo"]
@@ -101,11 +102,11 @@ flowchart TD
     C --> N
     G -.-> O["Optional Kafka + Redis"]
     G -.-> P["Optional monitoring"]
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef amber fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
-    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef amber fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef violet fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class A,B blue
     class D,E,F,J,K cyan
     class C,I,L,M,N green
@@ -171,6 +172,7 @@ docker compose ps
 - **First run:** Image downloads and compilation may take several minutes.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     A["Docker Compose"] --> B["PostGIS 16 / 3.5"]
     A --> C["Node 24 builds React"]
@@ -180,9 +182,9 @@ flowchart LR
     E --> F["REST + STOMP + UI"]
     F --> G["Browser :8080"]
     B --> H[("Persistent volume")]
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111
     class A,C,D blue
     class B,E,H teal
     class F,G green
@@ -215,6 +217,7 @@ curl --fail --silent --show-error --retry 25 --retry-delay 2 --retry-all-errors 
 - **Analytics:** Inspect the simulation and compare policies using the same seeded scenario.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     A["Citizen SOS"] --> B["Triage and routing"]
     B --> C["Coordinator confirms"]
@@ -223,10 +226,10 @@ flowchart LR
     E --> F["Audit and analytics"]
     A -.-> G["Offline queue"]
     G -->|"Reconnect"| B
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111
     class A red
     class B,C,D blue
     class E,F green
@@ -253,6 +256,7 @@ curl --fail http://127.0.0.1:8080/api/health
 - **Safety:** The overlay is local-only, single broker and unauthenticated. Do not expose it publicly or mix enabled and disabled replicas.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     A["Committed Java transaction"] --> B[("PostgreSQL outbox")]
     B --> C["Existing STOMP relay"]
@@ -264,10 +268,10 @@ flowchart LR
     F -.-> I["Retry / DLT"]
     J["Public traffic provider"] --> K["Optional Redis cache"]
     K --> L["Public traffic view"]
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111
     class A,B,C,D blue
     class E,F,G,H teal
     class I red
@@ -318,13 +322,14 @@ npm run dev
 - Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Use the exact origin printed by Vite for cookie authentication.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     A["Browser :5173"] --> B["Vite dev server"]
     B -->|"/api and /ws proxy"| C["Spring Boot :8081"]
     C --> D[("PostGIS :5433")]
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111
     class A,B cyan
     class C blue
     class D green
@@ -648,6 +653,7 @@ These are synthetic simulation and isolated local test results, not real emergen
 [Measured release evidence](docs/3.0-release-evidence.md) · [Engineering roadmap](HYDROGRID_ROADMAP.md) · [Local monitoring](docs/monitoring.md)
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     UI["Command center / Copilot"] --> API["Scoped REST API"]
     API --> P["Read-only fleet advisory"]
@@ -660,12 +666,12 @@ flowchart LR
     B --> S
     S --> UI
     UI -->|"Reconnect / refresh"| API
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
-    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef violet fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class UI,A cyan
     class API,P,B teal
     class DB,O blue
@@ -773,12 +779,13 @@ The project contribution is the integration of those decisions into a small, rep
 
 ## Disaster response intelligence loop
 
-![A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/readme-gifs/response-workflow.gif)
+[Historical animated illustration: A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/readme-gifs/response-workflow.gif)
 
 <details>
-<summary>Detailed response workflow</summary>
+<summary>Detailed response workflow — monochrome vector diagram</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     A["Practice SOS<br/>Choose an exercise location"] --> B["IndexedDB outbox<br/>Retry with the same request ID"]
     B --> C["API receipt and triage"]
@@ -789,12 +796,12 @@ flowchart LR
     E --> H["Committed audit and dashboard"]
     F --> H
     G --> H
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
-    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef violet fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class A cyan
     class B teal
     class C,E,F violet
@@ -826,6 +833,7 @@ The browser records the report and its identifier before sending. If connectivit
 <summary>Detailed synchronization sequence</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 sequenceDiagram
     participant C as Citizen SOS
     participant Q as IndexedDB outbox
@@ -971,6 +979,7 @@ Reverse the predecessor chain to get **S → B → T in 7 minutes**. Before the 
 <summary>Static unit selection diagram</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart TB
     I(["Incident: 5 people<br/>medical assistance"]) --> A{"Unit available<br/>and equipped?"}
     A -- "No" --> N["Reject"]
@@ -980,9 +989,9 @@ flowchart TB
     C -- "No" --> N
     C -- "Yes" --> R["Score: travel minutes<br/>+ 0.35 × spare seats<br/>+ specialist penalties"]
     R --> W(["Rank ascending<br/>coordinator confirms"])
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef select fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
-    classDef reject fill:#fee2e2,stroke:#dc2626,color:#991b1b,stroke-width:2px
+    classDef input fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef select fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:3px
+    classDef reject fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class I,A,B,C input
     class R,W select
     class N reject
@@ -1061,15 +1070,16 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 <summary>Static priority scheduling diagram</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     I["Incident report<br/>severity + people + medical<br/>vulnerability + depth"] --> S["Severity band base<br/>+ bounded factor points"]
     T["Elapsed waiting minutes"] --> S
     S --> P["Recalculate score<br/>at current replay minute"]
     P --> Q["Sort pending incidents<br/>highest score first"]
     Q --> D(["Try feasible unit dispatch"])
-    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef score fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:3px
-    classDef result fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef input fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef score fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:3px
+    classDef result fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:3px
     class I,T input
     class S,P score
     class Q,D result
@@ -1095,6 +1105,7 @@ flowchart LR
 <summary>Static simulation clock diagram</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     T0["Minute 0<br/>initialize fleet"] --> T1["Minute 1<br/>enqueue delivered SOS"]
     T1 --> T2["Minute 2<br/>check free units"]
@@ -1102,8 +1113,8 @@ flowchart LR
     T3 --> TN["… repeat each minute …"]
     TN --> T119["Minute 119<br/>last decision tick"]
     T119 --> M["Calculate 120-min<br/>outcome metrics"]
-    classDef time fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
-    classDef action fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef time fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef action fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:3px
     class T0,T1,T2,T119 time
     class T3,TN,M action
 ```
@@ -1127,6 +1138,7 @@ flowchart LR
 <summary>Static seeded generation diagram</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart TB
     S(["Scenario seed<br/>e.g. 42"]) --> R["SplittableRandom"]
     R --> A["Split stream A<br/>incidents, urgency,<br/>arrival and offline delay"]
@@ -1137,9 +1149,9 @@ flowchart TB
     I --> H["HydroGrid policy replay"]
     F --> C["Compare like-for-like metrics"]
     H --> C
-    classDef seed fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:3px
-    classDef stream fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
-    classDef output fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:3px
+    classDef seed fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:3px
+    classDef stream fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef output fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:3px
     class S,R seed
     class A,B stream
     class I,F,H,C output
@@ -1175,12 +1187,13 @@ flowchart TB
 
 ## System architecture
 
-![A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/readme-gifs/system-architecture.gif)
+[Historical animated illustration: A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/readme-gifs/system-architecture.gif)
 
 <details>
-<summary>Detailed system architecture</summary>
+<summary>Detailed system architecture — monochrome vector diagram</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart TB
     Users["Citizens · coordinators · responders · shelter operators"]
     subgraph Browser["Presentation and offline storage"]
@@ -1212,12 +1225,12 @@ flowchart TB
     Git["GitHub release branches"] -->|"Vercel production branch"| Vercel
     Git -->|"Render tracks main"| Render
     Git -->|"Runs checks"| CI["GitHub Actions"]
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
-    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef violet fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class Users,Web cyan
     class Browser,Hosting,Vercel,Render violet
     class Worker,Gate,Weather,Feeds red
@@ -1251,6 +1264,7 @@ flowchart TB
 ### Optional streaming architecture — event and cache paths
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     UI["React / PWA"] --> API["Spring Boot REST"]
     API --> DB[("PostgreSQL / PostGIS")]
@@ -1264,12 +1278,12 @@ flowchart LR
     K -.-> DLT["Retry / dead-letter topic"]
     API --> CACHE[("Optional Redis public cache")]
     API -.-> FEED["Public traffic provider"]
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
-    classDef amber fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef amber fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class UI,STOMP cyan
     class API,RELAY teal
     class DB,OUT blue
@@ -1344,6 +1358,7 @@ Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tun
 <summary>Detailed comparison workflow</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     A["Seed + workload configuration"] --> B["Generate one scenario"]
     B --> F["FIFO queue and nearest eligible unit"]
@@ -1351,12 +1366,12 @@ flowchart LR
     F --> C["Compare matched replays with a 120-minute horizon"]
     H --> C
     C --> D["Critical coverage · served totals · latency · utilization"]
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
-    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef violet fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class A cyan
     class B teal
     class F,C violet
@@ -1431,16 +1446,17 @@ Open [localhost:8080](http://127.0.0.1:8080/). Use another loopback port with `H
 <summary>Static development lifecycle</summary>
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
 flowchart LR
     U["Understand"] --> P["Plan"] --> B["Build"] --> T["Test"]
     T --> R["Review"] --> D["Document"] --> S["Ship"] --> A["Automate"]
     A -.->|"Evidence and feedback inform the next iteration"| U
-    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
-    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
-    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a,stroke-width:2px
-    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
-    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d,stroke-width:2px
-    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    classDef blue fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef cyan fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef teal fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef green fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef red fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    classDef violet fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
     class U,A cyan
     class P,B teal
     class T,R violet

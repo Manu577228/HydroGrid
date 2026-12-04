@@ -16,6 +16,50 @@
   <a href="docs/evidence/CODEX_EVIDENCE_PACK.md">Explore the complete Codex Evidence Pack</a>
 </p>
 
+
+## Every SOS Counts — six languages, one mission
+
+**Read this section in the requested order:** English, Kannada, Hindi, Telugu, Tamil and Malayalam. These are short *project explanations*, not translations of every API, algorithm, or detailed setup instruction. The English technical documentation remains authoritative.
+
+| Language | Project promise | Safety disclosure | Practice workflow |
+| --- | --- | --- | --- |
+| **English** | **Every SOS counts.** | *This is a synthetic practice simulation, not an emergency service.* | Report an SOS · Review routes · Confirm rescue |
+| **ಕನ್ನಡ · Kannada** | **ಪ್ರತಿ SOS ಮುಖ್ಯವಾಗಿದೆ.** | *ಇದು ಅಭ್ಯಾಸದ ಅನುಕರಣೆಯಾಗಿದೆ; ತುರ್ತು ಸೇವೆಯಲ್ಲ.* | SOS ವರದಿ · ಮಾರ್ಗ ಪರಿಶೀಲನೆ · ರಕ್ಷಣೆಗೆ ಅನುಮೋದನೆ |
+| **हिन्दी · Hindi** | **हर SOS महत्वपूर्ण है।** | *यह अभ्यास के लिए बनाया गया सिमुलेशन है, आपातकालीन सेवा नहीं।* | SOS दर्ज करें · मार्ग जाँचें · बचाव की पुष्टि करें |
+| **తెలుగు · Telugu** | **ప్రతి SOS ముఖ్యమైనది.** | *ఇది సాధన కోసం రూపొందించిన అనుకరణ మాత్రమే; అత్యవసర సేవ కాదు.* | SOS నమోదు · మార్గం పరిశీలన · రక్షణకు ఆమోదం |
+| **தமிழ் · Tamil** | **ஒவ்வொரு SOS-உம் முக்கியமானது.** | *இது பயிற்சிக்கான மாதிரி செயல்முறை; அவசரச் சேவை அல்ல.* | SOS பதிவு · பாதையைச் சரிபார் · மீட்பை உறுதிசெய் |
+| **മലയാളം · Malayalam** | **ഓരോ SOS-ഉം പ്രധാനമാണ്.** | *ഇത് പരിശീലനത്തിനുള്ള അനുകരണമാണ്; അടിയന്തര സേവനമല്ല.* | SOS റിപ്പോർട്ട് · വഴി പരിശോധിക്കുക · രക്ഷാപ്രവർത്തനം അംഗീകരിക്കുക |
+
+> **Important / ಮುಖ್ಯ / महत्वपूर्ण / ముఖ్యం / முக்கியம் / പ്രധാനം:** HydroGrid is a **prototype for synthetic practice exercises**, not an operational rescue dispatch service. In India, call **112** for real emergencies. [Official ERSS](https://112.gov.in/).
+
+### Visual identity — purposeful typography, not decorative overload
+
+| Type role | Requested family | Application | Compatibility |
+| --- | --- | --- | --- |
+| **Headings and algorithm titles** | **Isometra** | Monochrome UHD algorithm atlas and technical title cards | Serif / sans fallback if unavailable |
+| **Creator signature** | **Mr De Haviland** | Creator artwork and signature line | Script fallback if unavailable |
+| **Handwritten explanation notes** | **Indie Flower** | Marginal notes and algorithm insights | Handwriting / sans fallback |
+| **Engineering icons and symbols** | **Noto Sans Symbols** | Flow symbols, warnings and proof labels | Unicode symbol fallback |
+| **Gentle human-readable annotations** | **Playwrite NG Modern** | Short introductions and human-centred callouts | Rounded serif / sans fallback |
+| **Six Indian-language scripts** | **Browser script-aware fonts** | Kannada, Devanagari, Telugu, Tamil and Malayalam | Local fallback is required for correct shaping |
+
+![Monochrome UHD typographic identity with six-language message](docs/assets/hydrogrid-monochrome-typography-uhd.svg)
+
+**GitHub rendering note:** Markdown cannot reliably select a reader's installed typeface. SVG artwork declares the requested font families with fallbacks. GitHub, browsers and operating systems may substitute a fallback font, and animations can be suppressed by reduced-motion preferences.
+
+### Monochrome moving-image collection
+
+- **23 GIFs recolored:** all original animation frames and timings preserved, now presented in grayscale. Old original-color files remain under `docs/assets/readme-gifs/`.
+- **12 algorithm explainers:** Dijkstra routing, turn-restriction trie, min-heap, weighted routes, unit fit, route precomputation, polygon intersection, nearest-node lookup, Haversine, triage priority, simulation clock and seeded replay.
+- **Other animations:** command centre, dashboard, SOS and offline sync, simulations, benchmarks, architecture and the Codex lifecycle.
+- **UHD visual supplement:** the **3840 × 2160 scalable SVG atlas** below. Source GIFs have native dimensions between **320 and 900 pixels wide**; they remain that size and are **not labeled as native 4K GIFs**.
+- **Readability:** high-contrast light/dark blocks, bold labels, italic notes, and links from the algorithm section to each worked example.
+
+![Ultra-high-definition monochrome animated atlas of all twelve algorithms](docs/assets/algorithms/hydrogrid-monochrome-algorithm-atlas-uhd.svg)
+
+[Browse original colorful GIFs](docs/assets/monochrome-gifs/) · [Browse monochrome GIFs](docs/assets/monochrome-gifs/) · [Review static algorithm diagrams](docs/assets/algorithms/) · [See the full engineering methods](#algorithmic-engineering-and-decision-intelligence)
+
+
 ## Technology stack — what powers HydroGrid 3.0
 
 The stack below distinguishes application dependencies, infrastructure, external data and engineering tools. Kafka and Redis are optional extensions, not requirements for the ordinary exercise.
@@ -564,15 +608,15 @@ Short walkthroughs from HydroGrid’s original practice workspace (2.0 media ret
 
 | Operations dashboard | Command center |
 | --- | --- |
-| ![Practice dashboard walkthrough shows incident and fleet totals, the exercise map, and the critical incident queue.](docs/assets/readme-gifs/dashboard.gif) | ![Command center walkthrough selects a ranked SOS, inspects the route, and reviews the River 02 recommendation.](docs/assets/readme-gifs/command.gif) |
+| ![Practice dashboard walkthrough shows incident and fleet totals, the exercise map, and the critical incident queue.](docs/assets/monochrome-gifs/dashboard.gif) | ![Command center walkthrough selects a ranked SOS, inspects the route, and reviews the River 02 recommendation.](docs/assets/monochrome-gifs/command.gif) |
 | Time-window metrics and committed exercise activity. | Review priorities, route availability, and unit fit before dispatch. |
 
 | Offline SOS | Dispatch simulation |
 | --- | --- |
-| ![Practice SOS is saved on the device, appears as queued offline, and is ready for delivery after reconnect.](docs/assets/readme-gifs/sos-offline.gif) | ![Simulation lab shows the scenario seed, playback controls, and a FIFO versus HydroGrid comparison for the exercise run.](docs/assets/readme-gifs/simulation.gif) |
+| ![Practice SOS is saved on the device, appears as queued offline, and is ready for delivery after reconnect.](docs/assets/monochrome-gifs/sos-offline.gif) | ![Simulation lab shows the scenario seed, playback controls, and a FIFO versus HydroGrid comparison for the exercise run.](docs/assets/monochrome-gifs/simulation.gif) |
 | IndexedDB preserves the practice report until delivery. | Inspect coverage, elapsed response, utilization, and unserved reports. |
 
-<img src="docs/assets/readme-gifs/sos-mobile.gif" width="300" alt="Mobile practice SOS walkthrough shows selecting hazard and urgency, choosing a landmark, and adding people, depth, and conditions." />
+<img src="docs/assets/monochrome-gifs/sos-mobile.gif" width="300" alt="Mobile practice SOS walkthrough shows selecting hazard and urgency, choosing a landmark, and adding people, depth, and conditions." />
 
 [Full screenshot gallery, including light and dark themes](docs/showcase.md)
 
@@ -590,7 +634,7 @@ The project contribution is the integration of those decisions into a small, rep
 
 ## Disaster response intelligence loop
 
-![A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/readme-gifs/response-workflow.gif)
+![A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/monochrome-gifs/response-workflow.gif)
 
 <details>
 <summary>Detailed response workflow</summary>
@@ -637,7 +681,7 @@ A browser can use a manual practice location or, with permission, use GPS to sug
 
 The browser records the report and its identifier before sending. If connectivity fails before the receipt comes back, a later attempt uses the same identifier. The server can return the existing incident, and the browser records delivery once it receives that receipt.
 
-![The browser saves ID demo-42 offline, retries the same ID after reconnect, and marks the report sent after it receives a receipt.](docs/assets/readme-gifs/offline-sync.gif)
+![The browser saves ID demo-42 offline, retries the same ID after reconnect, and marks the report sent after it receives a receipt.](docs/assets/monochrome-gifs/offline-sync.gif)
 
 <details>
 <summary>Detailed synchronization sequence</summary>
@@ -701,7 +745,7 @@ The worked examples use small illustrative graphs and seeded exercise data. Each
 
 #### 1. State-augmented Dijkstra — Bengaluru street routing
 
-![Dijkstra compares two arrivals at D. The 700 m route completes a forbidden turn, so the legal route via C and D wins at 800 m.](docs/assets/readme-gifs/street-dijkstra.gif)
+![Dijkstra compares two arrivals at D. The 700 m route completes a forbidden turn, so the legal route via C and D wins at 800 m.](docs/assets/monochrome-gifs/street-dijkstra.gif)
 
 [View static diagram](docs/assets/algorithms/street-dijkstra.svg)
 
@@ -720,7 +764,7 @@ HydroGrid uses the junction and active prefix IDs together to look up the best d
 
 #### 2. Trie (prefix tree) — prohibited turn sequences
 
-![The trie follows edges 0 and 1, keeps prefixes 0–1 and 1 active, and rejects edge 4 when it completes the prohibited sequence 0–1–4.](docs/assets/readme-gifs/restriction-trie.gif)
+![The trie follows edges 0 and 1, keeps prefixes 0–1 and 1 active, and rejects edge 4 when it completes the prohibited sequence 0–1–4.](docs/assets/monochrome-gifs/restriction-trie.gif)
 
 [View static diagram](docs/assets/algorithms/restriction-trie.svg)
 
@@ -735,7 +779,7 @@ The router repeats this lookup for each candidate edge, carrying forward matchin
 
 #### 3. Binary min-heap — selecting the next best street candidate
 
-![Insert a 350 m candidate, then extract the 300 m root. The 350 m candidate becomes the new root after sifting.](docs/assets/readme-gifs/min-heap.gif)
+![Insert a 350 m candidate, then extract the 300 m root. The 350 m candidate becomes the new root after sifting.](docs/assets/monochrome-gifs/min-heap.gif)
 
 [View static diagram](docs/assets/algorithms/min-heap.svg)
 
@@ -751,7 +795,7 @@ The custom TypeScript **min-heap** inserts and extracts in worst-case `O(log n)`
 
 #### 4. Weighted Dijkstra — flood-aware rescue routing
 
-![The original 4-minute route uses A–T. After flooding closes A–T, weighted Dijkstra finds a 7-minute detour through B.](docs/assets/readme-gifs/weighted-dijkstra.gif)
+![The original 4-minute route uses A–T. After flooding closes A–T, weighted Dijkstra finds a 7-minute detour through B.](docs/assets/monochrome-gifs/weighted-dijkstra.gif)
 
 [View static diagram](docs/assets/algorithms/weighted-dijkstra.svg)
 
@@ -768,7 +812,7 @@ Reverse the predecessor chain to get **S → B → T in 7 minutes**. Before the 
 
 #### 5. Greedy constrained resource allocation — choosing a rescue unit
 
-![A medical SOS for five people filters out a unit without medical gear. M1 scores 7.00 and ranks ahead of M2 at 7.75.](docs/assets/readme-gifs/unit-fit.gif)
+![A medical SOS for five people filters out a unit without medical gear. M1 scores 7.00 and ranks ahead of M2 at 7.75.](docs/assets/monochrome-gifs/unit-fit.gif)
 
 <details>
 <summary>Static unit selection diagram</summary>
@@ -803,7 +847,7 @@ flowchart TB
 
 #### 6. All-pairs route precomputation — fair policy replay
 
-![Close A–T, precompute all 16 route pairs, and reuse the 7-minute route from S to T in both simulation policies.](docs/assets/readme-gifs/all-pairs.gif)
+![Close A–T, precompute all 16 route pairs, and reuse the 7-minute route from S to T in both simulation policies.](docs/assets/monochrome-gifs/all-pairs.gif)
 
 [View static diagram](docs/assets/algorithms/all-pairs.svg)
 
@@ -815,7 +859,7 @@ flowchart TB
 
 #### 7. Line–polygon intersection — identifying flooded roads
 
-![R04 lies outside active flood polygon F01. R05 crosses its boundary twice and is blocked.](docs/assets/readme-gifs/flood-intersection.gif)
+![R04 lies outside active flood polygon F01. R05 crosses its boundary twice and is blocked.](docs/assets/monochrome-gifs/flood-intersection.gif)
 
 [View static diagram](docs/assets/algorithms/flood-intersection.svg)
 
@@ -827,7 +871,7 @@ The exercise database uses `ST_Intersects` on the road geometry and flood footpr
 
 #### 8. Geospatial nearest-neighbor lookup — snap SOS to a graph node
 
-![The exercise SOS is compared with nearby nodes. N06 is closest at 311 m, so the report snaps to N06.](docs/assets/readme-gifs/nearest-node.gif)
+![The exercise SOS is compared with nearby nodes. N06 is closest at 311 m, so the report snaps to N06.](docs/assets/monochrome-gifs/nearest-node.gif)
 
 [View static diagram](docs/assets/algorithms/nearest-node.svg)
 
@@ -837,7 +881,7 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 
 #### 9. Haversine formula — geographic waypoint distances
 
-![Waypoint coordinates give a central angle and a 1.123 km great-circle arc. The bend allowance yields a 1.258 km exercise road length.](docs/assets/readme-gifs/haversine.gif)
+![Waypoint coordinates give a central angle and a 1.123 km great-circle arc. The bend allowance yields a 1.258 km exercise road length.](docs/assets/monochrome-gifs/haversine.gif)
 
 [View static diagram](docs/assets/algorithms/haversine.svg)
 
@@ -848,7 +892,7 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 
 #### 10. Dynamic priority scheduling — triage changes over time
 
-![Report A leads at minute 26. Scores tie at minute 33. At minute 34, report B moves first with 139 points while A stays at 138.](docs/assets/readme-gifs/triage-priority.gif)
+![Report A leads at minute 26. Scores tie at minute 33. At minute 34, report B moves first with 139 points while A stays at 138.](docs/assets/monochrome-gifs/triage-priority.gif)
 
 <details>
 <summary>Static priority scheduling diagram</summary>
@@ -880,7 +924,7 @@ flowchart LR
 
 #### 11. Fixed-time-step simulation — tracking the rescue clock
 
-![In the seeded exercise the unit dispatches at minute 5, reaches the report at minute 11, and is available again at minute 21.](docs/assets/readme-gifs/replay-timeline.gif)
+![In the seeded exercise the unit dispatches at minute 5, reaches the report at minute 11, and is available again at minute 21.](docs/assets/monochrome-gifs/replay-timeline.gif)
 
 <details>
 <summary>Static simulation clock diagram</summary>
@@ -910,7 +954,7 @@ flowchart LR
 
 #### 12. Seeded pseudorandom generation — reproducible scenarios
 
-![Seed 42 generates three incidents and two starting units. FIFO and HydroGrid each replay the same scenario.](docs/assets/readme-gifs/seed-replay.gif)
+![Seed 42 generates three incidents and two starting units. FIFO and HydroGrid each replay the same scenario.](docs/assets/monochrome-gifs/seed-replay.gif)
 
 <details>
 <summary>Static seeded generation diagram</summary>
@@ -962,7 +1006,7 @@ flowchart TB
 
 ## System architecture
 
-![A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/readme-gifs/system-architecture.gif)
+![A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/monochrome-gifs/system-architecture.gif)
 
 <details>
 <summary>Detailed system architecture</summary>
@@ -1117,7 +1161,7 @@ Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tun
 
 ### Historical 2.0 simulation and policy comparison
 
-![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/readme-gifs/paired-benchmark.gif)
+![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/monochrome-gifs/paired-benchmark.gif)
 
 <details>
 <summary>Detailed comparison workflow</summary>
@@ -1198,7 +1242,7 @@ Open [localhost:8080](http://127.0.0.1:8080/). Use another loopback port with `H
 
 ## Complete Software Development Lifecycle — Built with Codex
 
-![The project moves through understand and plan, build and test, review and document, then ship and automate.](docs/assets/readme-gifs/development-lifecycle.gif)
+![The project moves through understand and plan, build and test, review and document, then ship and automate.](docs/assets/monochrome-gifs/development-lifecycle.gif)
 
 <details>
 <summary>Static development lifecycle</summary>

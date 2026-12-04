@@ -1,6 +1,59 @@
 # HydroGrid 3.0 Codex evidence pack
 
-**Latest supplement:** 4 December 2026 · Streaming, measured optimization, merged implementation, frontend hosting inspection, final visual documentation and reproducible setup. [Jump to the final audit](#final-december-4-engineering-and-documentation-audit--main).
+**Latest media supplement:** [December 4 media delivery and README integration audit](#december-4-media-delivery-and-readme-integration-audit).
+
+**Earlier engineering supplement:** 4 December 2026 · Streaming, measured optimization, merged implementation, frontend hosting inspection, final visual documentation and reproducible setup. [Jump to the final audit](#final-december-4-engineering-and-documentation-audit--main).
+
+## December 4 media delivery and README integration audit
+
+**Scope:** 4 December 2026 IST; ChatGPT-assisted documentation and media workflow, culminating in [README commit 27ba06c](https://github.com/Manu577228/HydroGrid/commit/27ba06ccaf02711cb084aa03bd5623e4acfe7ed9). This supplement complements the historical Codex records; it is not a new Codex CLI session or proof of model switching. The participant supplied the video files and attachment URLs, approved the repository changes and reviewed the resulting presentation.
+
+### End-to-end interaction and engineering decisions
+
+| Step | Participant requirement / observed interaction | Action, outcome and evidence boundary |
+| --- | --- | --- |
+| 1 | Improve the original README before committing | ChatGPT reviewed the supplied README and proposed competition-first ordering: product, measured outcomes, demo, evidence, architecture and setup. A draft was produced; no claim that this draft was committed. The actual remote README was subsequently retrieved and used as the source of truth. |
+| 2 | Explore Vimeo, YouTube, 4K and 8K delivery | Evaluated external hosting versus native GitHub attachment playback. External iframe players were rejected for README inline playback. Native attachments and a full-video external link were chosen. No Vimeo or YouTube upload occurred in this workflow. |
+| 3 | Preserve the complete video under the participant's free GitHub 10 MB attachment constraint | Original product video reported as 3840 × 2160, 30 fps, H.264, approximately 124.88 MB and 5:13. The earlier 1 GB estimate was not the reported size of the uploaded file. Lossless compression to 10 MB was not established. |
+| 4 | Attempt a single 4K file below 10 MB | The conversation reports a higher-frame-rate processing attempt exceeding its limit, followed by a 4.98 MB, 1 fps, mono, 4K-dimension version. This preserved duration and dimensions but not motion or original fidelity. Rejected as unsuitable for the demo. |
+| 5 | Compress normally | The conversation reports a 9.31 MB MP4 at 360p, 24 fps, mono, full 5:13 duration. This improved smoothness relative to the 1 fps version but sacrificed resolution. Not selected as the final primary edition. |
+| 6 | Preserve original quality with native playback | A GitHub Releases original-file download was considered, but not uploaded; release download was not guaranteed inline playback. The participant preferred segmented native playback. The original was reportedly stream-copied into 21 MP4 clips, largest 8.27 MB, with H.264/AAC and 4K/30 fps retained. The historical chat reports these measurements; raw ffprobe logs, exact commands and checksums are not preserved here, so independent byte/packet verification is outstanding. |
+| 7 | Add the second Nova presentation | Participant supplied five pre-split files (Nova-1.mp4 through nova-5.mp4). Earlier assistant reported 9.49, 9.17, 9.46, 5.01 and 9.12 MB, approximately 88 seconds total, 4K/25 fps. Treat these as conversation-reported rather than independently replicated measurements. No new compression was requested. |
+| 8 | Upload directly to HydroGrid | Connected GitHub actions could fetch and replace UTF-8 README text but did not expose a binary attachment upload action. Participant manually uploaded the clips and supplied the generated URLs. No fictitious upload or placeholder attachment was committed. |
+| 9 | Integrate Nova | Five URLs inserted in supplied order, preserving the earlier presentation and Internet Archive link. [0b6dc1a](https://github.com/Manu577228/HydroGrid/commit/0b6dc1aed75be11f3728da122281a2b0f98d7b0a). |
+| 10 | Integrate the complete product demo | Twenty-one URLs inserted in supplied order, with an expandable section, preserving existing content. Read-back matched the intended README and all 21 links were found. [97c45a2](https://github.com/Manu577228/HydroGrid/commit/97c45a2cdd349eee26bd20f99f4eb0ac49404549). |
+| 11 | Replace the Google Drive link | Changed only the existing product-demo destination to the participant-provided URL; read-back matched. [ff3f8a7](https://github.com/Manu577228/HydroGrid/commit/ff3f8a76c92163a250da977b8acacecaa490120f). |
+| 12 | Correct old demo still appearing as primary | Promoted the new 5:13 edition and moved the older 2:55 video to an archival disclosure. Removed the outdated Full HD label rather than attributing unverified quality to the new external file. [c09ffe8](https://github.com/Manu577228/HydroGrid/commit/c09ffe88f41b210ad5229686933288acfb39fc65). |
+| 13 | Match Nova collapsible layout | Wrapped Nova parts 2–5 in a disclosure; retained first clip and external link. [19b3057](https://github.com/Manu577228/HydroGrid/commit/19b3057c4373e4ea403987eada79455239f26f42). |
+| 14 | Collapse both complete collections and promote uninterrupted viewing | Both 4K sets now use closed-by-default details blocks including part 1. Google Drive and Internet Archive links appear above the respective clip collections. Both historical videos remain in separate archival disclosures. Read-back confirmed all 28 attachments (26 new plus two archival) preserved. [5c944f9](https://github.com/Manu577228/HydroGrid/commit/5c944f9c6920c11a4f40da6d6ca539c2a135bd5c). |
+| 15 | Correct playback sequence after participant review | Participant reported actual content order was reversed despite ascending labels. Reversed each group's URL mapping independently, keeping labels 1–21 and 1–5, with read-back equality and 26 numbered attachments. [27ba06c](https://github.com/Manu577228/HydroGrid/commit/27ba06ccaf02711cb084aa03bd5623e4acfe7ed9). Actual chronological playback remains to be confirmed by the participant. |
+| 16 | Capture complete evidence | Add this dated supplement and model decision log cross-reference; retain the existing lifecycle, model records and engineering evidence rather than replacing them. |
+
+### Final deliverable and reproducibility
+
+- [Immutable README at final media revision](https://github.com/Manu577228/HydroGrid/blob/27ba06ccaf02711cb084aa03bd5623e4acfe7ed9/README.md#product-demo--video-showcase) contains every numbered attachment URL, the final mapping, both original archive URLs and the external full-video destinations.
+- [Current video showcase](../../README.md#product-demo--video-showcase).
+- [Uninterrupted product demo](https://drive.google.com/file/d/1jJ8GMaX2-H7PTDvZ0NfsGTn9CX2Muchb/view?usp=drive_link) and [Nova presentation](https://archive.org/details/nova-hydro-grid). External permissions, availability and actual streaming resolution have not been independently checked.
+- Reproducible repository procedure: fetch current README and blob SHA; locate exact section; verify expected counts and unique anchors; edit only intended text; commit with current SHA to main; fetch again and compare complete content. The GitHub connector returned commit and content SHAs. No application code, hosting configuration or database was changed by these README commits.
+- For a future media audit, use ffprobe to record duration, dimensions, frame rates, codecs and file sizes; split at keyframes using stream copy rather than re-encoding; check each output against the actual upload limit; compare decoded frame/audio continuity and record SHA-256 checksums for unchanged originals. These are recommended reproducibility steps, not a claim that these exact commands or checks were executed in the historical session.
+- Final acceptance gates: signed-out access to both external links; expand each collection; inspect first and last frames of each clip and adjacency of all 26 clips; confirm audio, native playback and effective resolution in a supported browser. No browser playback test, CI run or codec-level quality comparison was established by the README read-back.
+
+### Capability use, model discipline and scoring relevance
+
+| Dimension | Evidence and task fit |
+| --- | --- |
+| Understand / Plan | Participant iteratively clarified free hosting, inline playback, quality, uninterrupted viewing and competition presentation. Alternatives were evaluated against conflicting constraints rather than pretending all could be satisfied simultaneously. |
+| Build / Document / Ship | ChatGPT used connected GitHub file reads and SHA-guarded writes; participant performed binary upload; seven linked README commits establish a public change trail. |
+| Test / Review | Source equality checks, unique anchor and count guards, preservation of attachment links and participant-reported ordering defect followed by corrective commit. Source checks do not prove browser playback. |
+| Automate | Repeated connector operations performed bounded, deterministic text transformations and read-back checks. No new CI automation was added for this media workflow. |
+| Model and reasoning | The final evidence-writing interaction is ChatGPT GPT-6.2; exact effort and earlier per-turn model IDs are not independently available. No deliberate multi-model comparison or switch was established in this media workflow. See [actual historical Codex model metadata and decision log](MODEL_DECISION_LOG.md). |
+| Risk-based task fit | Routine link substitution and Markdown wrapping need limited complexity; video size/quality trade-offs and chronological verification warrant additional checking. This is a retrospective task-fit rationale, not a claim of measured model or effort changes. |
+| Human oversight | Participant chose GitHub Free, supplied the media and URLs, approved direct commits, requested archival preservation/layout revisions and identified the ordering regression. |
+| Integrity and confidentiality | Publish evidence-bearing prompts/requirements, public artifact links, commit SHAs, measured outcomes with provenance and known failures. Exclude credentials, tokens, cookies, private identifiers, internal reasoning and raw sensitive logs. Do not fabricate model diversity to obtain marks. |
+
+The competition's Codex capability and model discipline marks should be assessed against actual Codex session metadata, not inferred from this ChatGPT/GitHub workflow. To extend the existing historical model evidence, the participant should supply sanitized post-November-27 Codex records containing actual model/effort fields, task labels, overrides, recorded rationale and verification artifacts. No new Codex CLI session logs were available to this interaction.
+
+---
 
 ## HydroGrid 3.0 — competition evidence and engineering audit
 

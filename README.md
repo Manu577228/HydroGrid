@@ -1,64 +1,53 @@
-![HydroGrid 3.0 — Every SOS Counts](docs/assets/hydrogrid-3-banner.svg)
+<p align="center">
+  <img src="docs/assets/readme-v3/hero.svg" width="100%" alt="HydroGrid 3.0 — Every SOS counts. Real-time disaster response and rescue coordination, created and built by Manu Bharadwaj.">
+</p>
 
-# HydroGrid 3.0 — Real-Time Disaster Response and Rescue Coordination Platform
+<h1 align="center">HydroGrid 3.0</h1>
+<h3 align="center"><b>Real-Time Disaster Response and Rescue Coordination Platform</b></h3>
+<p align="center"><i>Every SOS counts — from an offline citizen report to a human-confirmed rescue, a responder milestone and a shelter bed.</i></p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Manu577228/HydroGrid/main/docs/assets/manu-bharadwaj.png" width="120" alt="Portrait of HydroGrid creator Manu Bharadwaj">
 </p>
 
-<h2 align="center">Created and built by <a href="https://github.com/Manu577228">Manu Bharadwaj</a></h2>
+<p align="center"><b>Created and built by <a href="https://github.com/Manu577228">Manu Bharadwaj</a></b><br><i>Solo developer · Built with Codex · HydroGrid 3.0</i></p>
 
 <p align="center">
-  Solo developer · Built with Codex · HydroGrid 3.0
+  <a href="https://hydrogrid-response.vercel.app/"><b>Live app</b></a> ·
+  <a href="docs/demo.md"><b>Judge walkthrough</b></a> ·
+  <a href="#algorithmic-engineering-and-decision-intelligence"><b>12 animated algorithms</b></a> ·
+  <a href="docs/evidence/CODEX_EVIDENCE_PACK.md"><b>Codex Evidence Pack</b></a>
 </p>
 
-<p align="center">
-  <a href="docs/evidence/CODEX_EVIDENCE_PACK.md">Explore the complete Codex Evidence Pack</a>
-</p>
+### HydroGrid in six languages
 
-
-## Every SOS Counts — six languages, one mission
-
-**Read this section in the requested order:** English, Kannada, Hindi, Telugu, Tamil and Malayalam. These are short *project explanations*, not translations of every API, algorithm, or detailed setup instruction. The English technical documentation remains authoritative.
-
-| Language | Project promise | Safety disclosure | Practice workflow |
+| Language | *Every SOS counts* | *What it is* | *What it is not* |
 | --- | --- | --- | --- |
-| **English** | **Every SOS counts.** | *This is a synthetic practice simulation, not an emergency service.* | Report an SOS · Review routes · Confirm rescue |
-| **ಕನ್ನಡ · Kannada** | **ಪ್ರತಿ SOS ಮುಖ್ಯವಾಗಿದೆ.** | *ಇದು ಅಭ್ಯಾಸದ ಅನುಕರಣೆಯಾಗಿದೆ; ತುರ್ತು ಸೇವೆಯಲ್ಲ.* | SOS ವರದಿ · ಮಾರ್ಗ ಪರಿಶೀಲನೆ · ರಕ್ಷಣೆಗೆ ಅನುಮೋದನೆ |
-| **हिन्दी · Hindi** | **हर SOS महत्वपूर्ण है।** | *यह अभ्यास के लिए बनाया गया सिमुलेशन है, आपातकालीन सेवा नहीं।* | SOS दर्ज करें · मार्ग जाँचें · बचाव की पुष्टि करें |
-| **తెలుగు · Telugu** | **ప్రతి SOS ముఖ్యమైనది.** | *ఇది సాధన కోసం రూపొందించిన అనుకరణ మాత్రమే; అత్యవసర సేవ కాదు.* | SOS నమోదు · మార్గం పరిశీలన · రక్షణకు ఆమోదం |
-| **தமிழ் · Tamil** | **ஒவ்வொரு SOS-உம் முக்கியமானது.** | *இது பயிற்சிக்கான மாதிரி செயல்முறை; அவசரச் சேவை அல்ல.* | SOS பதிவு · பாதையைச் சரிபார் · மீட்பை உறுதிசெய் |
-| **മലയാളം · Malayalam** | **ഓരോ SOS-ഉം പ്രധാനമാണ്.** | *ഇത് പരിശീലനത്തിനുള്ള അനുകരണമാണ്; അടിയന്തര സേവനമല്ല.* | SOS റിപ്പോർട്ട് · വഴി പരിശോധിക്കുക · രക്ഷാപ്രവർത്തനം അംഗീകരിക്കുക |
+| **English** | Every SOS counts | Real-time disaster response and rescue coordination | A practice exercise — not a real emergency service |
+| **ಕನ್ನಡ** | ಪ್ರತಿ SOS ಮುಖ್ಯ | ನೈಜ-ಸಮಯದ ವಿಪತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ರಕ್ಷಣಾ ಸಮನ್ವಯ | ಅಭ್ಯಾಸ ಮಾತ್ರ — ನಿಜವಾದ ತುರ್ತು ಸೇವೆಯಲ್ಲ |
+| **हिन्दी** | हर SOS मायने रखता है | रीयल-टाइम आपदा प्रतिक्रिया और बचाव समन्वय | केवल अभ्यास — वास्तविक आपातकालीन सेवा नहीं |
+| **తెలుగు** | ప్రతి SOS ముఖ్యమే | రియల్-టైమ్ విపత్తు ప్రతిస్పందన & రక్షణ సమన్వయం | కేవలం అభ్యాసం — నిజమైన అత్యవసర సేవ కాదు |
+| **தமிழ்** | ஒவ்வொரு SOS-ம் முக்கியம் | நிகழ்நேர பேரிடர் மீட்பு ஒருங்கிணைப்பு | பயிற்சி மட்டுமே — உண்மையான அவசர சேவை அல்ல |
+| **മലയാളം** | ഓരോ SOS-ഉം പ്രധാനം | തത്സമയ ദുരന്ത പ്രതികരണവും രക്ഷാ ഏകോപനവും | പരിശീലനം മാത്രം — യഥാർത്ഥ അടിയന്തര സേവനമല്ല |
 
-> **Important / ಮುಖ್ಯ / महत्वपूर्ण / ముఖ్యం / முக்கியம் / പ്രധാനം:** HydroGrid is a **prototype for synthetic practice exercises**, not an operational rescue dispatch service. In India, call **112** for real emergencies. [Official ERSS](https://112.gov.in/).
+> **In an emergency in India, call [112](https://112.gov.in/).** · ತುರ್ತು: 112 · आपातकाल: 112 · అత్యవసరం: 112 · அவசரம்: 112 · അടിയന്തരം: 112
 
-### Visual identity — purposeful typography, not decorative overload
+<details>
+<summary><b>Typography system used in this README's graphics</b></summary>
 
-| Type role | Requested family | Application | Compatibility |
-| --- | --- | --- | --- |
-| **Headings and algorithm titles** | **Isometra** | Monochrome UHD algorithm atlas and technical title cards | Serif / sans fallback if unavailable |
-| **Creator signature** | **Mr De Haviland** | Creator artwork and signature line | Script fallback if unavailable |
-| **Handwritten explanation notes** | **Indie Flower** | Marginal notes and algorithm insights | Handwriting / sans fallback |
-| **Engineering icons and symbols** | **Noto Sans Symbols** | Flow symbols, warnings and proof labels | Unicode symbol fallback |
-| **Gentle human-readable annotations** | **Playwrite NG Modern** | Short introductions and human-centred callouts | Rounded serif / sans fallback |
-| **Six Indian-language scripts** | **Browser script-aware fonts** | Kannada, Devanagari, Telugu, Tamil and Malayalam | Local fallback is required for correct shaping |
+| Role | Typeface | Where you see it |
+| --- | --- | --- |
+| **Headings** | ***Isometra*** | Hero, all 22 section banners, every algorithm GIF title |
+| **Body and translations** | *Playwrite NG Modern* | Sub-titles, GIF trace panels, English captions |
+| **Notes** | *Indie Flower* | Note cards and handwritten annotations inside GIFs |
+| **Signature** | *Mr De Haviland* | Hero, banners, GIF footers and the closing signature |
+| **Symbols** | *Noto Sans Symbols* | Section icons, ① – ⑫ step markers |
+| **Indian scripts** | *Noto Sans Kannada · Devanagari · Telugu · Tamil · Malayalam* | Six-language captions |
 
-![Monochrome UHD typographic identity with six-language message](docs/assets/hydrogrid-monochrome-typography-uhd.svg)
+All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fonts), and baked into the GIFs, so the typography renders identically everywhere. Fonts are from Google Fonts under the SIL Open Font License.
+</details>
 
-**GitHub rendering note:** Markdown cannot reliably select a reader's installed typeface. SVG artwork declares the requested font families with fallbacks. GitHub, browsers and operating systems may substitute a fallback font, and animations can be suppressed by reduced-motion preferences.
-
-### Monochrome moving-image collection
-
-- **23 GIFs recolored:** all original animation frames and timings preserved, now presented in grayscale. Old original-color files remain under `docs/assets/readme-gifs/`.
-- **12 algorithm explainers:** Dijkstra routing, turn-restriction trie, min-heap, weighted routes, unit fit, route precomputation, polygon intersection, nearest-node lookup, Haversine, triage priority, simulation clock and seeded replay.
-- **Other animations:** command centre, dashboard, SOS and offline sync, simulations, benchmarks, architecture and the Codex lifecycle.
-- **UHD visual supplement:** the **3840 × 2160 scalable SVG atlas** below. Source GIFs have native dimensions between **320 and 900 pixels wide**; they remain that size and are **not labeled as native 4K GIFs**.
-- **Readability:** high-contrast light/dark blocks, bold labels, italic notes, and links from the algorithm section to each worked example.
-
-![Ultra-high-definition monochrome animated atlas of all twelve algorithms](docs/assets/algorithms/hydrogrid-monochrome-algorithm-atlas-uhd.svg)
-
-[Browse original colorful GIFs](docs/assets/readme-gifs/) · [Browse monochrome GIFs](docs/assets/monochrome-gifs/) · [Review static algorithm diagrams](docs/assets/algorithms/) · [See the full engineering methods](#algorithmic-engineering-and-decision-intelligence)
-
+<p align="center"><img src="docs/assets/readme-v3/sec-01.svg" width="100%" alt="Section 1 of 22 — Technology stack — what powers HydroGrid 3.0"></p>
 
 ## Technology stack — what powers HydroGrid 3.0
 
@@ -85,7 +74,11 @@ The stack below distinguishes application dependencies, infrastructure, external
 | Public data | OpenStreetMap, Open-Meteo, NDMA SACHET, Bengaluru Traffic Police via IUDX | Attributed street, weather, bulletin and traffic information |
 | Development assistance | Codex, repository AGENTS.md, recorded MCP workflows | Development lifecycle and traceable engineering evidence |
 
+<p align="center"><img src="docs/assets/readme-v3/sec-02.svg" width="100%" alt="Section 2 of 22 — Complete setup — from zero to a working application"></p>
+
 ## Complete setup — from zero to a working application
+
+<p align="center"><img src="docs/assets/readme-v3/note-setup.svg" width="100%" alt="Note: Docker is the easiest path; the hosted demo needs no installation."></p>
 
 **Start here if you have never run HydroGrid before.** Choose one installation path. Docker is recommended because it builds the frontend, Java API and spatial database together. The public demo requires no installation.
 
@@ -435,6 +428,8 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 
 ---
 
+<p align="center"><img src="docs/assets/readme-v3/sec-03.svg" width="100%" alt="Section 3 of 22 — Start here — project at a glance"></p>
+
 ## Start here — project at a glance
 
 - **What:** A full-stack disaster-response practice platform that connects a citizen's SOS to human-confirmed rescue dispatch, responder milestones and shelter admission.
@@ -445,8 +440,6 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 - **What it is not:** An operational emergency dispatch service. Exercise incidents and rescue outcomes are synthetic. Use [112](https://112.gov.in/) for real emergencies in India.
 
 ### Quick navigation
-
-- [Six languages, typography and monochrome GIFs](#every-sos-counts--six-languages-one-mission)
 
 - [Product demonstrations](#product-demo--video-showcase)
 - [Try the exercise](#experience-hydrogrid-in-90-seconds)
@@ -468,6 +461,8 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 - **Streaming:** 200/200 synthetic event receipts, 81.71 events/s observed burst drain throughput, 1.73 s p95 receipt latency.
 - **Optimization:** 4.70× observed throughput and 83.1% lower p95 receipt latency versus the original relay in separate CI runs.
 - **Verification:** [Main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852) passed. These are revision-specific local and CI measurements, not production guarantees.
+
+<p align="center"><img src="docs/assets/readme-v3/sec-04.svg" width="100%" alt="Section 4 of 22 — Product Demo & Video Showcase"></p>
 
 ## Product Demo & Video Showcase
 
@@ -502,6 +497,8 @@ https://github.com/user-attachments/assets/161b0c16-f3d1-4666-b992-380caf237bcb
 HydroGrid is an accountable disaster-response prototype for citizens, coordinators, responders, and shelter operators. A practice report survives interrupted connectivity. A coordinator can inspect its priority, compare equipped units and open routes, then approve a dispatch. Responders and shelter operators record separate milestones, which the dashboard and audit history reflect after commit. **Rescue operations in the exercise are synthetic.** Live Bengaluru shows independently sourced geographic and environmental information. For an emergency in India, use the official 112 service. [Emergency Response Support System](https://112.gov.in/)
 
 **On this page** · [Try the exercise](#experience-hydrogrid-in-90-seconds) · [See the product](#product-showcase) · [Follow its workflows](#disaster-response-intelligence-loop) · [Understand the system](#system-architecture) · [Compare policies](#scientific-benchmark) · [Run locally](#run-the-demo) · [Review the full lifecycle](#complete-software-development-lifecycle--built-with-codex)
+
+<p align="center"><img src="docs/assets/readme-v3/sec-05.svg" width="100%" alt="Section 5 of 22 — HydroGrid 3.0 — engineering upgrade"></p>
 
 ## HydroGrid 3.0 — engineering upgrade
 
@@ -546,6 +543,8 @@ flowchart LR
 ```
 
 
+<p align="center"><img src="docs/assets/readme-v3/sec-06.svg" width="100%" alt="Section 6 of 22 — Experience HydroGrid in 90 Seconds"></p>
+
 ## Experience HydroGrid in 90 Seconds
 
 | Time after load | Try this | Look for |
@@ -555,6 +554,8 @@ flowchart LR
 | 0:55–1:30 | Open **Shelters** to see capacity, **Analytics & audit** to see committed events, and **Simulation lab** to compare the included dispatch policies. | Reservations and admissions have separate counts. The compared policies replay the same scenario inputs. |
 
 Free hosting may need about a minute to wake before the first step. The extended walkthrough covers a real browser outage, reconnect and deduplication, an exercise flood detour, and a linked shelter check-in. Use Docker if the hosted service is unavailable. [Verified judge walkthrough](docs/demo.md) · [Two-minute demo storyboard](docs/demo-script.md) · [Local quick start](#run-the-demo)
+
+<p align="center"><img src="docs/assets/readme-v3/sec-07.svg" width="100%" alt="Section 7 of 22 — Step-by-step role guide"></p>
 
 ## Step-by-step role guide
 
@@ -604,23 +605,27 @@ Free hosting may need about a minute to wake before the first step. The extended
 - Private device location and agency actions require their own access; they are not part of the anonymous exercise.
 - Never interpret the exercise flood polygons as actual road closures.
 
+<p align="center"><img src="docs/assets/readme-v3/sec-08.svg" width="100%" alt="Section 8 of 22 — Product showcase"></p>
+
 ## Product showcase
 
 Short walkthroughs from HydroGrid’s original practice workspace (2.0 media retained as historical examples).
 
 | Operations dashboard | Command center |
 | --- | --- |
-| ![Practice dashboard walkthrough shows incident and fleet totals, the exercise map, and the critical incident queue.](docs/assets/monochrome-gifs/dashboard.gif) | ![Command center walkthrough selects a ranked SOS, inspects the route, and reviews the River 02 recommendation.](docs/assets/monochrome-gifs/command.gif) |
+| ![Practice dashboard walkthrough shows incident and fleet totals, the exercise map, and the critical incident queue.](docs/assets/readme-gifs/dashboard.gif) | ![Command center walkthrough selects a ranked SOS, inspects the route, and reviews the River 02 recommendation.](docs/assets/readme-gifs/command.gif) |
 | Time-window metrics and committed exercise activity. | Review priorities, route availability, and unit fit before dispatch. |
 
 | Offline SOS | Dispatch simulation |
 | --- | --- |
-| ![Practice SOS is saved on the device, appears as queued offline, and is ready for delivery after reconnect.](docs/assets/monochrome-gifs/sos-offline.gif) | ![Simulation lab shows the scenario seed, playback controls, and a FIFO versus HydroGrid comparison for the exercise run.](docs/assets/monochrome-gifs/simulation.gif) |
+| ![Practice SOS is saved on the device, appears as queued offline, and is ready for delivery after reconnect.](docs/assets/readme-gifs/sos-offline.gif) | ![Simulation lab shows the scenario seed, playback controls, and a FIFO versus HydroGrid comparison for the exercise run.](docs/assets/readme-gifs/simulation.gif) |
 | IndexedDB preserves the practice report until delivery. | Inspect coverage, elapsed response, utilization, and unserved reports. |
 
-<img src="docs/assets/monochrome-gifs/sos-mobile.gif" width="300" alt="Mobile practice SOS walkthrough shows selecting hazard and urgency, choosing a landmark, and adding people, depth, and conditions." />
+<img src="docs/assets/readme-gifs/sos-mobile.gif" width="300" alt="Mobile practice SOS walkthrough shows selecting hazard and urgency, choosing a landmark, and adding people, depth, and conditions." />
 
 [Full screenshot gallery, including light and dark themes](docs/showcase.md)
+
+<p align="center"><img src="docs/assets/readme-v3/sec-09.svg" width="100%" alt="Section 9 of 22 — Why this problem matters"></p>
 
 ## Why this problem matters
 
@@ -634,9 +639,11 @@ A report can arrive late during a network outage. The team that receives it stil
 
 The project contribution is the integration of those decisions into a small, reproducible exercise. The ranking rules, shortest-path algorithm, spatial queries, and transaction mechanisms are established techniques.
 
+<p align="center"><img src="docs/assets/readme-v3/sec-10.svg" width="100%" alt="Section 10 of 22 — Disaster response intelligence loop"></p>
+
 ## Disaster response intelligence loop
 
-![A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/monochrome-gifs/response-workflow.gif)
+![A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/readme-gifs/response-workflow.gif)
 
 <details>
 <summary>Detailed response workflow</summary>
@@ -683,7 +690,7 @@ A browser can use a manual practice location or, with permission, use GPS to sug
 
 The browser records the report and its identifier before sending. If connectivity fails before the receipt comes back, a later attempt uses the same identifier. The server can return the existing incident, and the browser records delivery once it receives that receipt.
 
-![The browser saves ID demo-42 offline, retries the same ID after reconnect, and marks the report sent after it receives a receipt.](docs/assets/monochrome-gifs/offline-sync.gif)
+![The browser saves ID demo-42 offline, retries the same ID after reconnect, and marks the report sent after it receives a receipt.](docs/assets/readme-gifs/offline-sync.gif)
 
 <details>
 <summary>Detailed synchronization sequence</summary>
@@ -722,6 +729,8 @@ sequenceDiagram
 
 [Dispatch, responder, shelter and real-time diagrams](docs/workflows/README.md) · [Transactional integration tests](backend/src/test/java/com/hydrogrid/HydroGridIntegrationTest.java)
 
+<p align="center"><img src="docs/assets/readme-v3/sec-11.svg" width="100%" alt="Section 11 of 22 — Algorithmic engineering and decision intelligence"></p>
+
 ## Algorithmic engineering and decision intelligence
 
 HydroGrid combines graph algorithms, data structures, computational geometry, and constrained resource allocation to make disaster-response decisions explainable and reproducible.
@@ -743,11 +752,15 @@ HydroGrid combines graph algorithms, data structures, computational geometry, an
 
 ### Visual guide to every algorithm
 
-The worked examples use small illustrative graphs and seeded exercise data. Each short animation follows a concrete input through to the result. **All 12 GIFs below are monochrome**, with the source animations preserved in the original-color archive. For crisp UHD viewing, open the [3840 × 2160 vector algorithm atlas](docs/assets/algorithms/hydrogrid-monochrome-algorithm-atlas-uhd.svg). **Italic insight:** the GIFs retain their original raster typography; the companion vector titles use the requested Isometra and Indie Flower font declarations with fallbacks.
+<p align="center"><img src="docs/assets/readme-v3/note-algos.svg" width="100%" alt="Note"></p>
+
+The worked examples use small illustrative graphs and seeded exercise data. Each short animation follows a concrete input through to the result.
 
 #### 1. State-augmented Dijkstra — Bengaluru street routing
 
-![Dijkstra compares two arrivals at D. The 700 m route completes a forbidden turn, so the legal route via C and D wins at 800 m.](docs/assets/monochrome-gifs/street-dijkstra.gif)
+> *ಸ್ಥಿತಿ-ವರ್ಧಿತ ಡೈಕ್ಸ್ಟ್ರಾ — ಬೀದಿ ಮಾರ್ಗ ನಿರ್ಧಾರ · स्थिति-संवर्धित डाइक्स्ट्रा — सड़क मार्ग निर्धारण · స్థితి-వర్ధిత డైక్‌స్ట్రా — వీధి మార్గ నిర్ణయం · நிலை-மேம்படுத்திய டைக்ஸ்ட்ரா — தெரு வழித்தடம் · അവസ്ഥ-വർദ്ധിത ഡൈക്സ്ട്ര — തെരുവ് റൂട്ടിംഗ്*
+
+![Dijkstra compares two arrivals at D. The 700 m route completes a forbidden turn, so the legal route via C and D wins at 800 m.](docs/assets/readme-gifs-mono/street-dijkstra.gif)
 
 [View static diagram](docs/assets/algorithms/street-dijkstra.svg)
 
@@ -766,7 +779,9 @@ HydroGrid uses the junction and active prefix IDs together to look up the best d
 
 #### 2. Trie (prefix tree) — prohibited turn sequences
 
-![The trie follows edges 0 and 1, keeps prefixes 0–1 and 1 active, and rejects edge 4 when it completes the prohibited sequence 0–1–4.](docs/assets/monochrome-gifs/restriction-trie.gif)
+> *ಟ್ರೈ (ಪೂರ್ವಪದ ವೃಕ್ಷ) — ನಿಷೇಧಿತ ತಿರುವು ಅನುಕ್ರಮಗಳು · ट्राई (उपसर्ग वृक्ष) — निषिद्ध मोड़ अनुक्रम · ట్రై (ఉపసర్గ వృక్షం) — నిషేధిత మలుపు క్రమాలు · ட்ரை (முன்னொட்டு மரம்) — தடைசெய்யப்பட்ட திருப்ப வரிசைகள் · ട്രൈ (പ്രിഫിക്സ് ട്രീ) — നിരോധിത തിരിവ് ശ്രേണികൾ*
+
+![The trie follows edges 0 and 1, keeps prefixes 0–1 and 1 active, and rejects edge 4 when it completes the prohibited sequence 0–1–4.](docs/assets/readme-gifs-mono/restriction-trie.gif)
 
 [View static diagram](docs/assets/algorithms/restriction-trie.svg)
 
@@ -781,7 +796,9 @@ The router repeats this lookup for each candidate edge, carrying forward matchin
 
 #### 3. Binary min-heap — selecting the next best street candidate
 
-![Insert a 350 m candidate, then extract the 300 m root. The 350 m candidate becomes the new root after sifting.](docs/assets/monochrome-gifs/min-heap.gif)
+> *ಬೈನರಿ ಮಿನ್-ಹೀಪ್ — ಮುಂದಿನ ಉತ್ತಮ ಅಭ್ಯರ್ಥಿ · बाइनरी मिन-हीप — अगला सर्वश्रेष्ठ उम्मीदवार · బైనరీ మిన్-హీప్ — తదుపరి ఉత్తమ అభ్యర్థి · பைனரி மின்-ஹீப் — அடுத்த சிறந்த வேட்பாளர் · ബൈനറി മിൻ-ഹീപ്പ് — അടുത്ത മികച്ച സ്ഥാനാർത്ഥി*
+
+![Insert a 350 m candidate, then extract the 300 m root. The 350 m candidate becomes the new root after sifting.](docs/assets/readme-gifs-mono/min-heap.gif)
 
 [View static diagram](docs/assets/algorithms/min-heap.svg)
 
@@ -797,7 +814,9 @@ The custom TypeScript **min-heap** inserts and extracts in worst-case `O(log n)`
 
 #### 4. Weighted Dijkstra — flood-aware rescue routing
 
-![The original 4-minute route uses A–T. After flooding closes A–T, weighted Dijkstra finds a 7-minute detour through B.](docs/assets/monochrome-gifs/weighted-dijkstra.gif)
+> *ತೂಕದ ಡೈಕ್ಸ್ಟ್ರಾ — ಪ್ರವಾಹ-ಅರಿವಿನ ರಕ್ಷಣಾ ಮಾರ್ಗ · भारित डाइक्स्ट्रा — बाढ़-सजग बचाव मार्ग · భారిత డైక్‌స్ట్రా — వరద-అవగాహన రక్షణ మార్గం · எடையிட்ட டைக்ஸ்ட்ரா — வெள்ள-விழிப்பு மீட்பு வழி · ഭാരിത ഡൈക്സ്ട്ര — പ്രളയ-ബോധമുള്ള രക്ഷാ റൂട്ട്*
+
+![The original 4-minute route uses A–T. After flooding closes A–T, weighted Dijkstra finds a 7-minute detour through B.](docs/assets/readme-gifs-mono/weighted-dijkstra.gif)
 
 [View static diagram](docs/assets/algorithms/weighted-dijkstra.svg)
 
@@ -814,7 +833,9 @@ Reverse the predecessor chain to get **S → B → T in 7 minutes**. Before the 
 
 #### 5. Greedy constrained resource allocation — choosing a rescue unit
 
-![A medical SOS for five people filters out a unit without medical gear. M1 scores 7.00 and ranks ahead of M2 at 7.75.](docs/assets/monochrome-gifs/unit-fit.gif)
+> *ನಿರ್ಬಂಧಿತ ಸಂಪನ್ಮೂಲ ಹಂಚಿಕೆ — ರಕ್ಷಣಾ ತಂಡ ಆಯ್ಕೆ · बाधित संसाधन आवंटन — बचाव इकाई चयन · నిర్బంధిత వనరుల కేటాయింపు — రక్షణ బృంద ఎంపిక · கட்டுப்பாட்டு வள ஒதுக்கீடு — மீட்புக் குழு தேர்வு · നിയന്ത്രിത വിഭവ വിന്യാസം — രക്ഷാ യൂണിറ്റ് തിരഞ്ഞെടുപ്പ്*
+
+![A medical SOS for five people filters out a unit without medical gear. M1 scores 7.00 and ranks ahead of M2 at 7.75.](docs/assets/readme-gifs-mono/unit-fit.gif)
 
 <details>
 <summary>Static unit selection diagram</summary>
@@ -849,7 +870,9 @@ flowchart TB
 
 #### 6. All-pairs route precomputation — fair policy replay
 
-![Close A–T, precompute all 16 route pairs, and reuse the 7-minute route from S to T in both simulation policies.](docs/assets/monochrome-gifs/all-pairs.gif)
+> *ಎಲ್ಲಾ-ಜೋಡಿ ಮಾರ್ಗ ಪೂರ್ವಗಣನೆ — ನ್ಯಾಯಯುತ ಮರುಪ್ರದರ್ಶನ · सर्व-युग्म मार्ग पूर्वगणना — निष्पक्ष नीति पुनरावृत्ति · అన్ని-జతల మార్గ ముందస్తు గణన — న్యాయమైన పునఃప్రదర్శన · அனைத்து-இணை வழி முன்கணிப்பு — நியாயமான மறுஓட்டம் · എല്ലാ-ജോഡി റൂട്ട് മുൻകണക്കുകൂട്ടൽ — നീതിയുക്ത പുനരാവർത്തനം*
+
+![Close A–T, precompute all 16 route pairs, and reuse the 7-minute route from S to T in both simulation policies.](docs/assets/readme-gifs-mono/all-pairs.gif)
 
 [View static diagram](docs/assets/algorithms/all-pairs.svg)
 
@@ -861,7 +884,9 @@ flowchart TB
 
 #### 7. Line–polygon intersection — identifying flooded roads
 
-![R04 lies outside active flood polygon F01. R05 crosses its boundary twice and is blocked.](docs/assets/monochrome-gifs/flood-intersection.gif)
+> *ರೇಖೆ–ಬಹುಭುಜ ಛೇದನ — ಮುಳುಗಿದ ರಸ್ತೆಗಳ ಗುರುತು · रेखा–बहुभुज प्रतिच्छेदन — बाढ़ग्रस्त सड़कों की पहचान · రేఖ–బహుభుజి ఖండన — మునిగిన రహదారుల గుర్తింపు · கோடு–பலகோண வெட்டு — வெள்ளச் சாலைகளை அடையாளம் காணுதல் · രേഖ–ബഹുഭുജ ഛേദനം — വെള്ളം കയറിയ റോഡുകൾ കണ്ടെത്തൽ*
+
+![R04 lies outside active flood polygon F01. R05 crosses its boundary twice and is blocked.](docs/assets/readme-gifs-mono/flood-intersection.gif)
 
 [View static diagram](docs/assets/algorithms/flood-intersection.svg)
 
@@ -873,7 +898,9 @@ The exercise database uses `ST_Intersects` on the road geometry and flood footpr
 
 #### 8. Geospatial nearest-neighbor lookup — snap SOS to a graph node
 
-![The exercise SOS is compared with nearby nodes. N06 is closest at 311 m, so the report snaps to N06.](docs/assets/monochrome-gifs/nearest-node.gif)
+> *ಸಮೀಪದ ನೆರೆ ಹುಡುಕಾಟ — SOS ಅನ್ನು ಗ್ರಾಫ್ ನೋಡ್‌ಗೆ ಜೋಡಿಸು · निकटतम पड़ोसी खोज — SOS को ग्राफ़ नोड से जोड़ें · సమీప పొరుగు శోధన — SOSను గ్రాఫ్ నోడ్‌కు జతచేయి · அருகிலுள்ள அண்டை தேடல் — SOS-ஐ வரைபட முனையுடன் இணை · ഏറ്റവും അടുത്ത അയൽ തിരയൽ — SOS ഗ്രാഫ് നോഡിലേക്ക്*
+
+![The exercise SOS is compared with nearby nodes. N06 is closest at 311 m, so the report snaps to N06.](docs/assets/readme-gifs-mono/nearest-node.gif)
 
 [View static diagram](docs/assets/algorithms/nearest-node.svg)
 
@@ -883,7 +910,9 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 
 #### 9. Haversine formula — geographic waypoint distances
 
-![Waypoint coordinates give a central angle and a 1.123 km great-circle arc. The bend allowance yields a 1.258 km exercise road length.](docs/assets/monochrome-gifs/haversine.gif)
+> *ಹ್ಯಾವರ್ಸೈನ್ ಸೂತ್ರ — ಭೌಗೋಳಿಕ ದೂರ · हैवरसाइन सूत्र — भौगोलिक दूरी · హావర్‌సైన్ సూత్రం — భౌగోళిక దూరం · ஹேவர்சைன் சூத்திரம் — புவியியல் தூரம் · ഹാവെർസൈൻ സൂത്രവാക്യം — ഭൂമിശാസ്ത്ര ദൂരം*
+
+![Waypoint coordinates give a central angle and a 1.123 km great-circle arc. The bend allowance yields a 1.258 km exercise road length.](docs/assets/readme-gifs-mono/haversine.gif)
 
 [View static diagram](docs/assets/algorithms/haversine.svg)
 
@@ -894,7 +923,9 @@ The query orders by `position::geography <-> point`, then by node ID to break ti
 
 #### 10. Dynamic priority scheduling — triage changes over time
 
-![Report A leads at minute 26. Scores tie at minute 33. At minute 34, report B moves first with 139 points while A stays at 138.](docs/assets/monochrome-gifs/triage-priority.gif)
+> *ಕ್ರಿಯಾಶೀಲ ಆದ್ಯತೆ ವೇಳಾಪಟ್ಟಿ — ಸಮಯದೊಂದಿಗೆ ಬದಲಾಗುವ ತುರ್ತು · गतिशील प्राथमिकता निर्धारण — समय के साथ बदलती तात्कालिकता · డైనమిక్ ప్రాధాన్య షెడ్యూలింగ్ — కాలంతో మారే అత్యవసరత · இயங்கு முன்னுரிமை அட்டவணை — நேரத்துடன் மாறும் அவசரம் · ചലനാത്മക മുൻഗണനാ ക്രമീകരണം — സമയത്തിനൊപ്പം മാറുന്ന അടിയന്തരത*
+
+![Report A leads at minute 26. Scores tie at minute 33. At minute 34, report B moves first with 139 points while A stays at 138.](docs/assets/readme-gifs-mono/triage-priority.gif)
 
 <details>
 <summary>Static priority scheduling diagram</summary>
@@ -926,7 +957,9 @@ flowchart LR
 
 #### 11. Fixed-time-step simulation — tracking the rescue clock
 
-![In the seeded exercise the unit dispatches at minute 5, reaches the report at minute 11, and is available again at minute 21.](docs/assets/monochrome-gifs/replay-timeline.gif)
+> *ಸ್ಥಿರ-ಕಾಲಹಂತ ಅನುಕರಣೆ — ರಕ್ಷಣಾ ಗಡಿಯಾರ · स्थिर-समय-चरण अनुकरण — बचाव घड़ी · స్థిర-కాల-దశ అనుకరణ — రక్షణ గడియారం · நிலையான நேர-படி உருவகப்படுத்தல் — மீட்புக் கடிகாரம் · സ്ഥിര-സമയഘട്ട സിമുലേഷൻ — രക്ഷാ ഘടികാരം*
+
+![In the seeded exercise the unit dispatches at minute 5, reaches the report at minute 11, and is available again at minute 21.](docs/assets/readme-gifs-mono/replay-timeline.gif)
 
 <details>
 <summary>Static simulation clock diagram</summary>
@@ -956,7 +989,9 @@ flowchart LR
 
 #### 12. Seeded pseudorandom generation — reproducible scenarios
 
-![Seed 42 generates three incidents and two starting units. FIFO and HydroGrid each replay the same scenario.](docs/assets/monochrome-gifs/seed-replay.gif)
+> *ಬೀಜಾಧಾರಿತ ಯಾದೃಚ್ಛಿಕ ಉತ್ಪಾದನೆ — ಪುನರುತ್ಪಾದಿಸಬಹುದಾದ ಸನ್ನಿವೇಶಗಳು · बीज-आधारित छद्म-यादृच्छिक उत्पादन — पुनरुत्पादनीय परिदृश्य · విత్తన-ఆధారిత యాదృచ్ఛిక ఉత్పత్తి — పునరుత్పాదక దృశ్యాలు · விதை-அடிப்படை போலி-சீரற்ற உருவாக்கம் — மீளுருவாக்கக் காட்சிகள் · സീഡ് അധിഷ്ഠിത വ്യാജ-യാദൃച്ഛിക ഉത്പാദനം — പുനരുത്പാദിപ്പിക്കാവുന്ന സാഹചര്യങ്ങൾ*
+
+![Seed 42 generates three incidents and two starting units. FIFO and HydroGrid each replay the same scenario.](docs/assets/readme-gifs-mono/seed-replay.gif)
 
 <details>
 <summary>Static seeded generation diagram</summary>
@@ -1006,9 +1041,11 @@ flowchart TB
 
 [Engineering details](docs/engineering.md) · [Backend architecture](docs/architecture/backend.md) · [Benchmark methodology and results](docs/benchmarks.md)
 
+<p align="center"><img src="docs/assets/readme-v3/sec-12.svg" width="100%" alt="Section 12 of 22 — System architecture"></p>
+
 ## System architecture
 
-![A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/monochrome-gifs/system-architecture.gif)
+![A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/readme-gifs/system-architecture.gif)
 
 <details>
 <summary>Detailed system architecture</summary>
@@ -1075,7 +1112,11 @@ flowchart TB
 
 [Detailed C4 views](docs/architecture/README.md) · [ER and security views](docs/architecture/data-security.md) · [Deployment and CI architecture](docs/architecture/deployment.md) · [Operational sequences](docs/workflows/README.md) · [Stack and engineering trade-offs](docs/engineering.md)
 
+<p align="center"><img src="docs/assets/readme-v3/sec-13.svg" width="100%" alt="Section 13 of 22 — Optional Kafka and Redis infrastructure"></p>
+
 ## Optional Kafka and Redis infrastructure
+
+<p align="center"><img src="docs/assets/readme-v3/note-streaming.svg" width="100%" alt="Note"></p>
 
 ### Optional streaming architecture — event and cache paths
 
@@ -1141,6 +1182,8 @@ docker compose -f compose.yaml -f compose.streaming.yaml up -d --build --wait
 - See [streaming documentation](docs/streaming.md) for replica configuration, benchmark reproduction and limitations.
 - Do not expose the local broker or cache publicly.
 
+<p align="center"><img src="docs/assets/readme-v3/sec-14.svg" width="100%" alt="Section 14 of 22 — Observed streaming benchmark"></p>
+
 ## Observed streaming benchmark (2026-12-04)
 
 [CI run 47291219432](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432), revision `a13c6f8506f23d09b3f23409a213bc0df3d0c078`: all three jobs passed. The 200-event synthetic burst delivered 200 receipts in 11.52 seconds (17.37 events/s observed drain throughput); mean receipt latency 5.57 s, p95 10.27 s. Sequential health probes (200 per mode) measured mean/p95 3.073/3.678 ms disabled and 3.671/4.311 ms enabled. This is a single CI runner observation, not a production capacity or dispatch latency claim. Redis cache speed was not measured. The relay's batch size and polling delay limit burst drain rate; the existing scoped PostgreSQL/STOMP path remains independent.
@@ -1159,11 +1202,13 @@ docker compose -f compose.yaml -f compose.streaming.yaml up -d --build --wait
 
 Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tuned health probes measured mean/p95 2.913/3.410 ms disabled and 2.999/3.461 ms enabled (200 requests per mode). Separate CI runs, synthetic bursts and sequential probes limit causal and production-capacity conclusions. Redis cache acceleration remains unmeasured.
 
+<p align="center"><img src="docs/assets/readme-v3/sec-15.svg" width="100%" alt="Section 15 of 22 — Scientific benchmark"></p>
+
 ## Scientific benchmark
 
 ### Historical 2.0 simulation and policy comparison
 
-![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/monochrome-gifs/paired-benchmark.gif)
+![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/readme-gifs/paired-benchmark.gif)
 
 <details>
 <summary>Detailed comparison workflow</summary>
@@ -1214,6 +1259,8 @@ HydroGrid reached 43 more critical reports and 11 fewer reports overall. The mea
 
 The beam advisory serves six more reports than the initial multi-unit policy in these nine synthetic replays, without increasing critical coverage. It is a bounded heuristic, not a globally optimal or automatically executed dispatch policy. [Full results and trade-offs](docs/3.0-release-evidence.md)
 
+<p align="center"><img src="docs/assets/readme-v3/sec-16.svg" width="100%" alt="Section 16 of 22 — Security, privacy, and test evidence"></p>
+
 ## Security, privacy, and test evidence
 
 Citizen accounts, exercise roles, and private field and agency access use separate authorization. The exercise has a browser-held ownership proof. Real GPS sharing is opt-in and restricted to the private field test. Local security and browser tests cover session revocation, isolation, cross-workspace events, offline replay, and competing writes. [Security review](docs/security.md) · [Independent findings](docs/evidence/REVIEW_FINDINGS.md)
@@ -1221,6 +1268,8 @@ Citizen accounts, exercise roles, and private field and agency access use separa
 The historical 2.0 split release passed **25 backend tests**, **17 local browser/API checks**, and **15 hosted Vercel Playwright checks**. The final sanity rerun passed **14 public Playwright checks** after an initial SOS delivery timeout and three successful focused retries. Two private write workflows passed against isolated fixtures. The Vercel frontend also passed **120** automated accessibility and layout scans. [Verification details](docs/testing.md) · [GitHub Actions on the deployment branch](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Asubmission-final-audit)
 
 The integrated 3.0 code at `4f5e1d6` passed [CI #332](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839): **54 backend tests and 28 browser/API checks**. The [final audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) recorded **160 accessibility scans with zero detected issues**, zero frontend runtime and Playwright dependency advisories, and three Java packages with remaining advisory matches. The full frontend dependency tree retains six findings, including one critical. Scanner completion does not establish vulnerability-free software or full WCAG compliance. Exact production deployment of 3.0 is not verified here.
+
+<p align="center"><img src="docs/assets/readme-v3/sec-17.svg" width="100%" alt="Section 17 of 22 — Run the demo"></p>
 
 ## Run the demo
 
@@ -1242,9 +1291,11 @@ Open [localhost:8080](http://127.0.0.1:8080/). Use another loopback port with `H
 
 [API reference and synthetic examples](docs/api.md) · [Vercel, Render, Neon, and rollback](docs/deployment.md) · [Direct backend health](https://hydrogrid-demo-7v9f.onrender.com/api/health) · [3.0 release evidence](docs/3.0-release-evidence.md) · [Historical 2.0 release notes](docs/release-2.0.md)
 
+<p align="center"><img src="docs/assets/readme-v3/sec-18.svg" width="100%" alt="Section 18 of 22 — Complete Software Development Lifecycle — Built with Codex"></p>
+
 ## Complete Software Development Lifecycle — Built with Codex
 
-![The project moves through understand and plan, build and test, review and document, then ship and automate.](docs/assets/monochrome-gifs/development-lifecycle.gif)
+![The project moves through understand and plan, build and test, review and document, then ship and automate.](docs/assets/readme-gifs/development-lifecycle.gif)
 
 <details>
 <summary>Static development lifecycle</summary>
@@ -1281,6 +1332,8 @@ flowchart LR
 | [Ship](docs/evidence/lifecycle/07-ship.md) | Connected Vercel to the Render API and Neon-backed state, retaining the combined app. | Verified exact provider revisions, public health, WebSockets and auth. | The Vercel app, Render API and fallback are publicly reachable. |
 | [Automate](docs/evidence/lifecycle/08-automate.md) | Connected pushes and PRs to verification and the approved branch to deployment. | Configured CI and verified migration, event and retry behavior. | Git-triggered Vercel deploy and successful backend and image-release jobs. |
 
+<p align="center"><img src="docs/assets/readme-v3/sec-19.svg" width="100%" alt="Section 19 of 22 — Built with Codex — Competition Evidence"></p>
+
 ## Built with Codex — Competition Evidence
 
 **The 1-Month Build Challenge — Build with Codex.** The Evidence Pack records the request, engineering decisions, implementation, and verification for **Understand → Plan → Build → Test → Review → Document → Ship → Automate**. It distinguishes terminal and browser work, parallel Codex agents, repository instructions, Neon skills and MCP configuration, and external delivery services. Local session metadata shows `gpt-6.2-sol` with `ultra` for the recorded root turns and inherited subagent settings. It documents the absence of measured model switching or comparative reasoning runs. [Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) · [Capability matrix](docs/evidence/CAPABILITY_MATRIX.md) · [Model decision log](docs/evidence/MODEL_DECISION_LOG.md)
@@ -1295,6 +1348,8 @@ flowchart LR
 
 [Full traceability matrix](docs/evidence/TRACEABILITY_MATRIX.md) · [Submission branch history](https://github.com/Manu577228/HydroGrid/commits/submission-final-audit/) · [Submission checklist](docs/submission-checklist.md)
 
+<p align="center"><img src="docs/assets/readme-v3/sec-20.svg" width="100%" alt="Section 20 of 22 — Repository map"></p>
+
 ## Repository map
 
 | Path | Contents |
@@ -1304,12 +1359,18 @@ flowchart LR
 | [e2e](e2e/) and [deploy](deploy/) | Browser and API regression suites, benchmark runner and startup |
 | [Documentation index](docs/README.md) and [Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) | Engineering, setup, data sources, verification and judging evidence |
 
+<p align="center"><img src="docs/assets/readme-v3/sec-21.svg" width="100%" alt="Section 21 of 22 — Limitations and responsible use"></p>
+
 ## Limitations and responsible use
+
+<p align="center"><img src="docs/assets/readme-v3/note-safety.svg" width="100%" alt="Note"></p>
 
 - HydroGrid is a practice tool. Use official emergency services for actual incidents. Dispatch, flood depth, closure polygons, and the exercise shelter register are synthetic.
 - The sourced map covers a bounded part of central Bengaluru. Modeled weather and published bulletins have independent update cadences. The authenticated traffic source can return no recent reports. Use the issuing authorities for live safety decisions.
 - Citizen accounts lack email verification and password recovery. Private operator enrollment requires local administrator configuration. Free hosting can sleep. The benchmark and isolated load checks establish prototype behavior.
 - Production extension would require authorized event feeds and operators, verified identity recovery and retention policies, and field validation with an agency. [Security and residual risks](docs/security.md) · [Data attribution and roadmap](docs/attribution.md)
+
+<p align="center"><img src="docs/assets/readme-v3/sec-22.svg" width="100%" alt="Section 22 of 22 — Copyright and credits"></p>
 
 ## Copyright and credits
 
@@ -1321,5 +1382,9 @@ OpenStreetMap contributors supply the bounded street extract under ODbL. Open-Me
 
 ---
 
-[Explore my other engineering projects and algorithm repositories](https://github.com/Manu577228?tab=repositories)
+<p align="center"><img src="docs/assets/readme-v3/signature.svg" width="520" alt="Signature of Manu Bharadwaj"></p>
+
+<p align="center"><i>Thank you · ಧನ್ಯವಾದಗಳು · धन्यवाद · ధన్యవాదాలు · நன்றி · നന്ദി</i></p>
+
+<p align="center"><a href="https://github.com/Manu577228?tab=repositories"><b>Explore my other engineering projects and algorithm repositories</b></a></p>
 

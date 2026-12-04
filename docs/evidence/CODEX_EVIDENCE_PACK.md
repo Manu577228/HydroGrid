@@ -1,5 +1,7 @@
 # HydroGrid 3.0 Codex evidence pack
 
+**Latest supplement:** 4 December 2026 · Streaming, measured optimization, merged implementation, frontend hosting inspection, final visual documentation and reproducible setup. [Jump to the final audit](#final-december-4-engineering-and-documentation-audit--main).
+
 ## HydroGrid 3.0 — competition evidence and engineering audit
 
 **Evidence snapshot:** 4 December 2026 IST · integrated repository baseline [`f25b1a4`](https://github.com/Manu577228/HydroGrid/commit/f25b1a449e15ce639ad118d1f862be6d870a4dd3) · [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) successful. This is a source and development evidence snapshot, not a certification of the deployed application. The original 26–27 November evidence is retained below with its historical anchors, exact prompts and source references.
@@ -128,6 +130,108 @@ PR chronology establishes the engineering sequence. It does not establish privat
 - **Participant-only:** actual post-27-November Codex prompt snippets, tool/subagent events, model/effort fields, approval history and any unrecorded session evidence. Extract credential-safe facts from local records before claiming them.
 - **Production:** custom domain `hydrogrid.is-pro.dev` was reported by the participant; provider deployment ID, exact SHA, domain health, route and WebSocket checks have not been independently verified in this documentation pass. Existing URLs and 2.0 records remain historical, not a current deployment assertion.
 - **Final approval:** inspect the proposed documentation diff, link validity, CI, remaining security findings, signed-out demo and exact deployment revision; participant approval is required before merging or submitting.
+
+---
+
+## Final December 4 engineering and documentation audit — main
+
+> **Scope and evidence rules.** This dated supplement tracks the completed post-snapshot work through main commit [`5e22877`](https://github.com/Manu577228/HydroGrid/commit/5e22877042f69e05d95ffff77970cd9291bf93a3). All repository changes below are source-backed; CI links show the result for their exact commit. **The 26–27 November Codex prompts, models, effort levels, subagent events and historic evidence remain an archive** below, not a claim that the same model/settings were used for these December actions. We do not publish private reasoning, credentials or unsupported deployment assertions.
+
+### One-page executive overview
+
+- **Creator and accountability:** [Manu Bharadwaj](https://github.com/Manu577228), solo builder, responsible for approving feature scope, integrations and the public-facing README.
+- **Product:** HydroGrid 3.0 links a synthetic offline SOS, explainable triage, coordinator-approved dispatch, responder status changes, shelter reservations/admission, maps, analytics and fixed-seed policy replay.
+- **Role and data boundaries:** Browser-owned practice workspaces, citizen accounts, scoped private field GPS and independently enrolled agency operations remain separate. The Bengaluru view provides attributed public context; simulated incidents are not emergency alerts.
+- **Stack:** React 19, TypeScript, Vite, Tailwind, Leaflet, TanStack Query, IndexedDB/Dexie, Workbox, Java 21, Spring Boot 3.5, Spring Security, PostgreSQL/PostGIS, Flyway, WebSocket/STOMP, Docker, GitHub Actions, Playwright, Testcontainers, Vercel, Render and Neon. Kafka and Redis are **optional**, default-off integrations.
+- **Auditable outcomes:** [Main CI after final README/stack changes](https://github.com/Manu577228/HydroGrid/actions/runs/47298031866) succeeded. The optional streaming path passed dedicated CI smoke/benchmark tests; a separate 200-event CI measurement produced 81.71 event receipts per second of observed burst drain and 1.73 seconds p95 receipt latency.
+- **No unsupported claims:** Synthetic policy results do not establish lives saved; CI measurements are not production SLOs; Redis cache acceleration has not been measured; production Kafka/Redis is not configured by this repository change; and final public deployment end-to-end health is not established by GitHub CI.
+
+### Architecture changes after the earlier 3.0 snapshot
+
+| Component | Implementation | Concrete source / proof | Truth boundary |
+| --- | --- | --- | --- |
+| Transactional publication | New nullable `kafka_published_at` column and partial pending index; relay reads committed `realtime_outbox` rows using `FOR UPDATE SKIP LOCKED`, sends to the `hydrogrid.realtime.v1` topic, and marks **only acknowledged** records published | [Relay](../../backend/src/main/java/com/hydrogrid/config/KafkaOutboxRelay.java) · [Migration 0404](../../backend/src/main/resources/db/migration/V2026120404__kafka_outbox.sql) · [Kafka/Redis PR #64](https://github.com/Manu577228/HydroGrid/pull/64) | At-least-once; uncertain sends may be replayed; not globally exactly-once |
+| Faster bounded relay | Batch size increased to 100, polling delay reduced to 250 ms, concurrent send submissions with a shared bounded acknowledgment deadline | [Optimization commit](https://github.com/Manu577228/HydroGrid/commit/c5f9b2b3df0a074e3ff9e1c6b20d3ac3073a5210) · [optimized CI](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563) | Pipelined publishing improves this synthetic burst, not proof of sustained or strict per-session ordering |
+| Kafka audit consumer | JSON event validation; idempotent `kafka_event_receipts` insertion; accepted/duplicate counters; retry and DLT on failure | [Consumer](../../backend/src/main/java/com/hydrogrid/config/KafkaEventConsumer.java) · [Recovery configuration](../../backend/src/main/java/com/hydrogrid/config/KafkaRecoveryConfiguration.java) · [Migration 0405](../../backend/src/main/resources/db/migration/V2026120405__kafka_event_receipts.sql) | Audit consumer, not the dispatcher or source of truth; DLT access/retention needed |
+| Redis | Five-minute shared cache for **public Bengaluru traffic snapshots**, with local/provider fallback and read/write failure counters | [PublicTrafficCache](../../backend/src/main/java/com/hydrogrid/api/PublicTrafficCache.java) · [TrafficFeed](../../backend/src/main/java/com/hydrogrid/api/TrafficFeed.java) | No SOS, private GPS or credentials stored; Redis speed and full provider-outage fallback were not independently benchmarked |
+| Existing real-time delivery | PostgreSQL-backed per-instance receipt/outbox and scoped STOMP remain separate from Kafka | [LiveUpdates](../../backend/src/main/java/com/hydrogrid/config/LiveUpdates.java) · [architecture](../architecture/README.md) | STOMP events trigger refresh; delivery to the browser is not exactly-once guaranteed |
+| Security boundary | `AccountRateLimiter` remains PostgreSQL-based and private writes retain server-side scopes | [Rate limiter](../../backend/src/main/java/com/hydrogrid/api/AccountRateLimiter.java) · [security](../security.md) | Redis failure cannot silently relax account limits |
+| Local deployment | Opt-in single-broker Apache Kafka 4 and Redis 7.4 Compose overlay, plus optional replica overlay | [Compose streaming](../../compose.streaming.yaml) · [scaling](../../compose.streaming.scaling.yaml) · [guide](../streaming.md) | No broker TLS/auth or HA in the local example; disabled in ordinary hosting unless explicitly configured |
+| Verification | Synthetic outbox injection, Kafka failure/restart and replay, Redis availability/offline application health, CI benchmark of a 200-event burst | [Smoke script](../../deploy/check-streaming.sh) · [benchmark script](../../deploy/benchmark-streaming.sh) · [CI workflow](../../.github/workflows/ci.yml) | These are bounded, disposable CI conditions, not exhaustive chaos tests |
+
+### Streaming development sequence and corrective review
+
+1. **Understand the boundary:** Keep PostgreSQL authoritative, preserve the existing scoped STOMP path, and avoid turning a prototype into a multi-service production dependency. [`AGENTS.md`](../../AGENTS.md) defines the invariant that all publications follow committed writes.
+2. **Plan optional infrastructure:** Introduce Kafka as an audit/event fan-out extension and Redis only for public feed snapshots, both behind configuration flags. No real SOS or private location was to be shared in cache.
+3. **Build initial relay and consumer:** Add Kafka/Redis dependencies, schema migrations, relay, validation, dead-letter recovery, metrics, and focused unit tests. [Initial commit](https://github.com/Manu577228/HydroGrid/commit/0d05b531d8932df958973ecab09b252f54574592) · [supporting commit](https://github.com/Manu577228/HydroGrid/commit/dade5104be7ca02949501a2dde6d33bcd777d32a).
+4. **Fix a real integration regression:** The first CI attempt exposed a duplicated Flyway migration version (`2026120403`). The newly introduced migrations were renumbered to `2026120404` and `2026120405` without rewriting released history. [Correction](https://github.com/Manu577228/HydroGrid/commit/5a6b7018b3269c03fe23a77dc7426562327b9217) · [subsequent successful CI](https://github.com/Manu577228/HydroGrid/actions/runs/47288164063).
+5. **Add failure-oriented checks:** Extend CI with a disposable streaming Compose job that tests pending events during a Kafka outage, recovery after restart, duplicate-eligible replay and application health after Redis stops. [Streaming CI addition](https://github.com/Manu577228/HydroGrid/commit/6b49f8ee6c42d9a02ec5b1ca9a51d3fb7edb93fe). Early CI attempts encountered Maven Central HTTP 429; a rerun completed all three jobs.
+6. **Measure the initial design:** Add same-run 200-request sequential health probes for enabled/disabled operation and a 200-event receipt benchmark. [Benchmark introduction](https://github.com/Manu577228/HydroGrid/commit/a13c6f8506f23d09b3f23409a213bc0df3d0c078) · [successful baseline CI](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432).
+7. **Optimize based on observed bottlenecks:** Replace serial send-and-wait with pipelined submissions and a bounded total acknowledgment deadline; increase batch size and reduce polling interval. [Relay change](https://github.com/Manu577228/HydroGrid/commit/c5f9b2b3df0a074e3ff9e1c6b20d3ac3073a5210) · [successful tuned CI](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563).
+8. **Document limits and merge:** Publish observed results and known weaknesses in [docs/streaming.md](../streaming.md) and [architecture](../architecture/README.md); feature changes merged through [PR #64](https://github.com/Manu577228/HydroGrid/pull/64). [Successful post-merge main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852).
+9. **Review late validation accurately:** A documentation-stage run initially had intermittent Maven HTTP 429 and a release Playwright signed-out/login expectation failure; rerun of failed jobs succeeded. Do not describe the first attempt as green or silently suppress the transient failures. [Run and rerun history](https://github.com/Manu577228/HydroGrid/actions/runs/47292988761).
+
+### Streaming CI — observed measurements (4 December 2026)
+
+| Metric | Initial relay | Tuned relay | Interpretation |
+| --- | ---: | ---: | --- |
+| Synthetic events with Kafka audit receipts | 200/200 | 200/200 | Complete receipt coverage for this injected burst |
+| Observed end-to-end drain | 11.52 s | 2.45 s | Includes poll overhead, not just broker time |
+| Observed drain throughput | 17.37 receipts/s | 81.71 receipts/s | **4.70×** ratio between separate CI runner observations |
+| Mean receipt latency | 5.57 s | 1.12 s | From synthetic event creation to receipt |
+| p95 receipt latency | 10.27 s | 1.73 s | **83.1% reduction** in the observed sample |
+| Health requests, feature off | 200 | 200 | Sequential probe, not high-load concurrency |
+| Health p95, feature off | 3.678 ms | 3.410 ms | Different job executions |
+| Health p95, feature on | 4.311 ms | 3.461 ms | Tuned observed delta: +0.051 ms |
+
+- **Reproduction:** Run [deploy/benchmark-streaming.sh](../../deploy/benchmark-streaming.sh) in the CI-defined disposable streaming environment, or inspect the [initial](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432) and [tuned](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563) run artifacts.
+- **Reasoning boundary:** Ratios are arithmetic comparisons of two observed runs, not isolated proof of causal effect. Neither 100% receipts in a synthetic batch nor at-least-once Kafka acknowledgment means exactly-once client delivery, permanent availability, real rescue outcome, or production capacity.
+- **Redis note:** The cache code and fault-tolerance paths are implemented and unit-tested, but a cache hit-rate/performance benchmark is not on record.
+
+### Final interface, documentation and release work
+
+| Date / milestone | Public artifact | What it establishes |
+| --- | --- | --- |
+| 4 Dec · Elaborated 3.0 README and replaced legacy 2.0 top banner | [README expansion](https://github.com/Manu577228/HydroGrid/commit/41d3c07daef1ce68a256df30548283e33e0961eb) | 806-line README at that revision, new correctly labeled SVG hero and explicit role/workflow walkthroughs |
+| 4 Dec · Color-coded architecture diagrams | [Diagram revision](https://github.com/Manu577228/HydroGrid/commit/a3b2b538ac9299bf25569a5d59d2f64897f40908) | Colored Mermaid class definitions and an optional Kafka/Redis flow; source change, not a pixel-verified browser screenshot |
+| 4 Dec · Monochrome cartoon rescue banner | [Illustrated SVG](https://github.com/Manu577228/HydroGrid/commit/f9066909121654794fcd94d10f1aa9047a210391) | Reproducible image asset in source; not a claim that a generated binary PNG was uploaded |
+| 4 Dec · Colorful illustrated hero and full stack / setup | [Documentation revision](https://github.com/Manu577228/HydroGrid/commit/5e22877042f69e05d95ffff77970cd9291bf93a3) · [successful CI](https://github.com/Manu577228/HydroGrid/actions/runs/47298031866) | 1,046-line README at that revision, versioned tech categories, Docker/native/optional streaming setup and a corrected `docs/setup.md` branch command |
+| 4 Dec · Full-width creator credit and updated evidence | Current README + current document | Improves attribution and traceability; does not change runtime behavior |
+
+**Deployment chronology, not an end-to-end guarantee:** [Vercel](https://hydrogrid-response.vercel.app/) is the preferred frontend domain; `frontend/vercel.json` routes `/api/:path*` to Render and the Java service uses Neon PostgreSQL/PostGIS. Vercel's earlier production deployment was built from `submission-final-audit` (a 2.0-era revision) even while `main` generated ready previews. A new Vercel production build from `main` revision `41d3c07` reached **READY**, according to the connected deployment records. That check confirms a successful production frontend build, **not** a fresh complete API/WebSocket/database acceptance pass or that subsequent README-only commits were redeployed. Optional Kafka/Redis was **not** verified live in production.
+
+### Requirement-to-evidence map for the final revision
+
+| Lifecycle stage | Concrete final-stage work | Reproducible / reviewable anchor |
+| --- | --- | --- |
+| **Understand** | Identify dated 2.0 production and 3.0 preview mismatch; preserve source-of-truth and exercise boundaries | [Deployment guide](../deployment.md) · [Vercel config](../../frontend/vercel.json) |
+| **Plan** | Opt-in Kafka/Redis overlay, keep existing PostgreSQL/STOMP and role scopes; organize evidence by measured scope | [docs/streaming.md](../streaming.md) · [AGENTS](../../AGENTS.md) |
+| **Build** | Kafka relay, idempotent consumer, DLT, Redis public cache, Compose overlays, colorful README banner | [PR #64](https://github.com/Manu577228/HydroGrid/pull/64) · [banner asset](../../docs/assets/hydrogrid-3-banner.svg) |
+| **Test** | New unit checks, broker/cache resilience smoke, synthetic event burst and health probes | [test sources](../../backend/src/test/java/com/hydrogrid) · [streaming CI](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563) |
+| **Review** | Flyway version collision correction, transient CI reruns, explicit security/performance caveats | [Flyway fix](https://github.com/Manu577228/HydroGrid/commit/5a6b7018b3269c03fe23a77dc7426562327b9217) · [review findings](REVIEW_FINDINGS.md) |
+| **Document** | Full stack, setup, differentiated environments, measured before/after metrics and refreshed evidence pack | [README](../../README.md) · [setup](../setup.md) · [streaming guide](../streaming.md) |
+| **Ship** | Feature branch merged via PR #64, main CI passes, Vercel production build inspection | [PR #64](https://github.com/Manu577228/HydroGrid/pull/64) · [main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852) |
+| **Automate** | Disposable streaming smoke job, benchmark artifact, normal backend and release CI | [workflow](../../.github/workflows/ci.yml) · [benchmark](../../deploy/benchmark-streaming.sh) |
+
+### Codex capability and model record: what can actually be attributed
+
+- **Confirmed by existing archived session records:** The historical 2.0 Codex work has inspected prompts, tooling, model/effort settings and agent notes in [the original archive](#original-20-evidence-archive--preserved-for-provenance), [the capability matrix](CAPABILITY_MATRIX.md) and [the model decision log](MODEL_DECISION_LOG.md).
+- **Confirmed by repository/connected workflow audit:** This final engineering phase used repository inspection, structured source edits, Git branches/commits/PR history, automated CI, tool-based release checks, documentation reviews and multiple evidence-driven corrections. These events are source/workflow evidence, not automatically evidence of a specific Codex binary, agent topology or model.
+- **Not asserted:** A new historical `gpt-6.2-sol/ultra` run; a measured model comparison; secret production token setup; unseen private conversation content; final judging or submission status; complete production deployment verification.
+- **Human decision record:** The participant explicitly approved implementation of Kafka/Redis, later approved merge, and requested README and visual documentation improvements. [Merged implementation](https://github.com/Manu577228/HydroGrid/pull/64) and this documentation are the checkable artifacts; conversation authorization is not independently recorded as a repository artifact.
+- **Evidence hygiene:** Do not relabel generated artwork as operational imagery, change a 2.0 data point into a 3.0 measurement, promote one synthetic burst into a load rating, or describe future work as completed.
+
+### Open issues and limitations retained after the final changes
+
+- Optional Kafka/Redis runs locally with a single unauthenticated broker and cache; production requires authenticated and encrypted service connections, DLT/receipt retention, authorization, monitoring and an HA design.
+- Current relay holds PostgreSQL row locks while awaiting Kafka acknowledgments; concurrent instances do not guarantee strict in-session order, and uncertain sends may be retried.
+- Mixed enabled/disabled replicas can violate pending event retention expectations. Configure replicas consistently before using the optional overlay.
+- Redis public cache read/write errors are handled, but a fully observed provider-outage fallback and Redis speedup benchmark are not recorded.
+- The Vercel/Render/Neon split is documented and a Vercel 3.0 frontend production build reached READY; fresh end-to-end public SOS, private-role access, session security, WebSocket upgrade and exact deployed commit validation remain unverified by this documentation change.
+- Browser accessibility scans cover sampled states, not all WCAG criteria. Earlier dependency audit results still matter and should not be described as completely vulnerability-free.
+- The 3.0 seeded dispatch results include unfavorable overall coverage and some response-time trade-offs. No field-validated life-safety performance is claimed.
+
+[Current README](../../README.md) · [Streaming guide](../streaming.md) · [Main CI after final README](https://github.com/Manu577228/HydroGrid/actions/runs/47298031866) · [Original competition checklist](../submission-checklist.md)
 
 ---
 

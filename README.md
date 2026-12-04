@@ -2,10 +2,16 @@
 
 # HydroGrid 3.0 — Real-Time Disaster Response and Rescue Coordination Platform
 
-<table>
+<table width="100%" role="presentation" cellspacing="0" cellpadding="0">
   <tr>
-    <td><img src="docs/assets/manu-bharadwaj.png" width="96" alt="Portrait of HydroGrid creator Manu Bharadwaj" /></td>
-    <td><strong>Created and built by <a href="https://github.com/Manu577228">Manu Bharadwaj</a></strong><br />Solo developer · Built with Codex</td>
+    <td width="132" align="center" valign="middle">
+      <a href="https://github.com/Manu577228"><img src="docs/assets/manu-bharadwaj.png" width="108" alt="Portrait of HydroGrid creator Manu Bharadwaj" /></a>
+    </td>
+    <td width="100%" valign="middle">
+      <strong>Created and built by <a href="https://github.com/Manu577228">Manu Bharadwaj</a></strong><br />
+      Solo developer · Built with Codex · HydroGrid 3.0<br />
+      <a href="docs/evidence/CODEX_EVIDENCE_PACK.md">Explore the complete Codex evidence pack</a>
+    </td>
   </tr>
 </table>
 

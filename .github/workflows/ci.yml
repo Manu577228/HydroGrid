@@ -59,3 +59,16 @@ jobs:
           if-no-files-found: ignore
       - run: docker compose down
         if: always()
+
+  streaming:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash deploy/check-streaming.sh
+      - name: Service logs
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.streaming.yaml logs --no-color
+      - name: Cleanup
+        if: always()
+        run: docker compose -f compose.yaml -f compose.streaming.yaml down -v

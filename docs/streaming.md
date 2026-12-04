@@ -11,3 +11,7 @@ The overlay is local-only, single broker, no TLS or authentication, and is not p
 ## Two replicas
 
 Set a local JWT signing key and run `docker compose -f compose.yaml -f compose.scaling.yaml -f compose.streaming.yaml -f compose.streaming.scaling.yaml up -d --build`. Both replicas use the same broker and Redis. Scheduler pool size is three to avoid a blocked Kafka relay monopolizing the default scheduler. Unit tests cover receipt outcome handling and Redis serialization/failure fallback; these are mock-based, not broker integration evidence.
+
+## Infrastructure smoke checks
+
+`bash deploy/check-streaming.sh` runs against a fresh disposable Compose database in CI. It inserts synthetic outbox rows, checks broker delivery and receipts, republishes an event, stops and restarts Kafka, and checks Redis connectivity and API health during Redis downtime. It does not exercise the actual traffic provider cache during an outage or measure throughput. Never run against production or an existing local database with these fixture IDs.

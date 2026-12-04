@@ -3,7 +3,7 @@
 # HydroGrid 3.0 — Real-Time Disaster Response and Rescue Coordination Platform
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Manu577228/HydroGrid/main/docs/assets/manu-bharadwaj.png" width="100%" alt="Portrait of HydroGrid creator Manu Bharadwaj">
+  <img src="https://raw.githubusercontent.com/Manu577228/HydroGrid/main/docs/assets/manu-bharadwaj.png" width="120" alt="Portrait of HydroGrid creator Manu Bharadwaj">
 </p>
 
 <h2 align="center">Created and built by <a href="https://github.com/Manu577228">Manu Bharadwaj</a></h2>
@@ -43,36 +43,164 @@ The stack below distinguishes application dependencies, infrastructure, external
 
 ## Complete setup — from zero to a working application
 
-### 1. Choose how to run it
+**Start here if you have never run HydroGrid before.** Choose one installation path. Docker is recommended because it builds the frontend, Java API and spatial database together. The public demo requires no installation.
 
-- **No installation:** open [HydroGrid on Vercel](https://hydrogrid-response.vercel.app/). The frontend forwards REST calls to Render; the backend owns database access.
-- **Recommended local setup:** Docker Compose builds the complete application and starts PostGIS.
-- **Developer setup:** run the Java API and Vite separately for faster iteration.
-- **Optional streaming setup:** enable Kafka and Redis with the additional Compose overlay.
+```mermaid
+flowchart TD
+    A["Start here"] --> B{"How do you want to use HydroGrid?"}
+    B -->|"Just explore"| C["Open hosted demo"]
+    B -->|"Run locally"| D["Install Git and Docker"]
+    B -->|"Develop code"| E["Install Java 21, Maven and Node 24"]
+    D --> F["Clone main branch"]
+    F --> G["Start Docker Compose"]
+    G --> H["PostGIS ready + Flyway migrations"]
+    H --> I["Health API returns UP"]
+    E --> J["Start development database"]
+    J --> K["Run Spring Boot and Vite"]
+    K --> L["Open localhost:5173"]
+    I --> M["Open localhost:8080"]
+    M --> N["Try synthetic SOS and rescue workflow"]
+    L --> N
+    C --> N
+    G -.-> O["Optional Kafka + Redis"]
+    G -.-> P["Optional monitoring"]
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:2px
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef amber fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef violet fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:2px
+    class A,B blue
+    class D,E,F,J,K cyan
+    class C,I,L,M,N green
+    class G,H amber
+    class O,P violet
+```
 
-### 2. Install prerequisites
+| Path | Who should choose it? | Entry point |
+| --- | --- | --- |
+| **A — Hosted demo** | Judges and visitors | [Open HydroGrid](https://hydrogrid-response.vercel.app/) |
+| **B — Docker** | First-time local users | [Steps 1–5](#step-1--install-the-required-tools) |
+| **C — Native development** | Developers editing source | [Step 7](#step-7--run-frontend-and-backend-separately) |
+| **D — Extended infrastructure** | Developers evaluating streaming or telemetry | [Steps 6 and 8](#step-6--enable-kafka-and-redis-optional) |
 
-- Git and Docker with Compose v2 for the container setup.
-- JDK 21, Maven 3.9+, Node.js 24 and npm for native development and tests.
-- Enable Linux amd64 emulation if required on ARM hosts: the PostGIS image is explicitly configured for amd64.
-- No paid API keys or cloud accounts are required for the ordinary synthetic exercise.
+### Step 1 — Install the required tools
 
-### 3. Clone and launch
+- **Git:** Install from [git-scm.com](https://git-scm.com/downloads) to download the repository.
+- **Docker:** Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) on macOS/Windows, or Docker Engine with Compose v2 on Linux.
+- **Start Docker:** Ensure the daemon is running before opening your terminal.
+- **ARM / Apple Silicon:** Enable amd64 emulation if required. The PostGIS image is configured for Linux amd64.
+- **Windows:** The shell examples use POSIX syntax; use WSL2 with Docker integration for commands containing `export`, shell substitutions or inline environment variables.
+- **No cloud credentials needed:** The ordinary synthetic exercise uses local data and does not require a paid API key.
+
+**Verify the installation:**
+
+```sh
+git --version
+docker --version
+docker compose version
+docker info
+```
+
+**Expected result:** Git and Docker report their versions, Compose v2 is available, and Docker reports server information without a daemon connection error.
+
+### Step 2 — Download the project
+
+Open a terminal in the folder where you want to keep the source.
 
 ```sh
 git clone --branch main --single-branch https://github.com/Manu577228/HydroGrid.git
 cd HydroGrid
-docker compose up -d --build --wait
-curl --fail --retry 25 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/api/health
+git status
 ```
 
-- Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
-- Select **Start interactive demo**.
-- Flyway applies migrations automatically; the health endpoint checks seeded spatial data.
-- The default database and signing settings are for local use only.
-- The database volume survives a normal shutdown.
+- **What this does:** Downloads the current main branch and enters the project directory.
+- **Check:** The root contains `compose.yaml`, `Dockerfile`, `frontend/`, `backend/`, `e2e/` and `docs/`.
+- **Already cloned?** Use your existing checkout. Review local changes with `git status` before updating.
 
-### 4. Enable Kafka and Redis (optional)
+### Step 3 — Build and start the complete application
+
+From the repository root:
+
+```sh
+docker compose up -d --build --wait
+docker compose ps
+```
+
+- **`--build`:** Builds React assets and packages them into the Java application.
+- **`-d`:** Runs containers in the background.
+- **`--wait`:** Waits for services to be running or healthy.
+- **Database:** PostgreSQL/PostGIS starts first. Flyway applies the application schema during Java startup.
+- **Persistence:** The named database volume retains local exercise data across normal restarts.
+- **First run:** Image downloads and compilation may take several minutes.
+
+```mermaid
+flowchart LR
+    A["Docker Compose"] --> B["PostGIS 16 / 3.5"]
+    A --> C["Node 24 builds React"]
+    C --> D["Java 21 + Spring Boot"]
+    B -->|"Database healthy"| D
+    D --> E["Flyway migrations"]
+    E --> F["REST + STOMP + UI"]
+    F --> G["Browser :8080"]
+    B --> H[("Persistent volume")]
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,C,D blue
+    class B,E,H teal
+    class F,G green
+```
+
+### Step 4 — Verify the application is ready
+
+```sh
+curl --fail --silent --show-error --retry 25 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/api/health
+```
+
+**Expected response:**
+
+```json
+{"status":"UP","synthetic":true}
+```
+
+- **UP:** The application can read its seeded spatial data.
+- **Synthetic:** The rescue exercise is simulated, not a real emergency service.
+- **If the request fails:** Run `docker compose logs --tail=100 app db` and check the troubleshooting section below.
+- **Open the UI:** [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
+
+### Step 5 — Try the first complete rescue exercise
+
+- **Citizen:** Select **Start interactive demo**, open the citizen workflow and submit a synthetic SOS.
+- **Coordinator:** Review the incident, inspect eligible rescue options and confirm a dispatch.
+- **Responder:** Open the assigned mission and record progress through the supported milestones.
+- **Shelter:** Inspect capacity and complete the supported arrival/admission workflow.
+- **Offline test:** In a local exercise, disconnect the browser network, queue a supported action, reconnect and verify reconciliation.
+- **Analytics:** Inspect the simulation and compare policies using the same seeded scenario.
+
+```mermaid
+flowchart LR
+    A["Citizen SOS"] --> B["Triage and routing"]
+    B --> C["Coordinator confirms"]
+    C --> D["Responder mission"]
+    D --> E["Shelter admission"]
+    E --> F["Audit and analytics"]
+    A -.-> G["Offline queue"]
+    G -->|"Reconnect"| B
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63
+    class A red
+    class B,C,D blue
+    class E,F green
+    class G cyan
+```
+
+**Important:** Use the practice workspace, not private field or agency endpoints. For a detailed role walkthrough see [demo.md](docs/demo.md).
+
+### Step 6 — Enable Kafka and Redis (optional)
+
+**Skip this step for the ordinary exercise.** Use it to explore the optional streaming and shared public-data cache.
 
 ```sh
 docker compose -f compose.yaml -f compose.streaming.yaml up -d --build --wait
@@ -80,27 +208,68 @@ docker compose -f compose.yaml -f compose.streaming.yaml ps
 curl --fail http://127.0.0.1:8080/api/health
 ```
 
-- This starts the application, PostGIS, Kafka and Redis together.
-- Kafka and Redis are internal services, not publicly exposed.
-- The default release does not require either service.
-- For replica setup, failure testing and benchmark reproduction, follow [docs/streaming.md](docs/streaming.md).
+- **Kafka:** Publishes committed outbox events and supports an idempotent audit consumer.
+- **Redis:** Caches public Bengaluru traffic snapshots for up to five minutes.
+- **PostgreSQL:** Remains the authoritative store.
+- **Verify Kafka:** `docker compose -f compose.yaml -f compose.streaming.yaml exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list`
+- **Verify Redis:** `docker compose -f compose.yaml -f compose.streaming.yaml exec redis redis-cli ping` should return `PONG`.
+- **Safety:** The overlay is local-only, single broker and unauthenticated. Do not expose it publicly or mix enabled and disabled replicas.
 
-### 5. Run frontend and backend separately
+```mermaid
+flowchart LR
+    A["Committed Java transaction"] --> B[("PostgreSQL outbox")]
+    B --> C["Existing STOMP relay"]
+    C --> D["Browser refresh"]
+    B --> E["Optional Kafka relay"]
+    E --> F["Kafka topic"]
+    F --> G["Audit consumer"]
+    G --> H[("Unique receipts")]
+    F -.-> I["Retry / DLT"]
+    J["Public traffic provider"] --> K["Optional Redis cache"]
+    K --> L["Public traffic view"]
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef teal fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef red fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,B,C,D blue
+    class E,F,G,H teal
+    class I red
+    class J,K,L green
+```
 
-From the repository root, start the development database:
+**Further reading:** [Streaming setup, replica overlay, failure tests and measured benchmark](docs/streaming.md).
+
+### Step 7 — Run frontend and backend separately
+
+**Use this path for active development.** Stop the ordinary Compose app first if it is no longer needed. Install [JDK 21](https://adoptium.net/), [Maven 3.9+](https://maven.apache.org/download.cgi) and [Node.js 24](https://nodejs.org/).
+
+```sh
+java -version
+mvn -version
+node --version
+npm --version
+```
+
+**Terminal 1 — Database (repository root):**
 
 ```sh
 docker compose -p hydrogrid-dev -f compose.yaml -f compose.development.yaml up -d --wait db
 ```
 
-In a second terminal, from the repository root:
+- Starts only PostGIS, exposed locally on port **5433**.
+- Leave the database container running.
+
+**Terminal 2 — Backend (repository root):**
 
 ```sh
 cd backend
 PORT=8081 SPRING_DATASOURCE_PASSWORD="${HYDROGRID_DB_PASSWORD:-hydrogrid-local-only}" mvn spring-boot:run
 ```
 
-In a third terminal, from the repository root:
+- Starts Spring Boot on **8081**, using the development database.
+- Leave the process running. Verify from another terminal with `curl --fail http://127.0.0.1:8081/api/health`.
+
+**Terminal 3 — Frontend (repository root):**
 
 ```sh
 cd frontend
@@ -108,61 +277,119 @@ npm ci
 npm run dev
 ```
 
-- Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/).
-- Vite proxies API and WebSocket requests to the Java API on port 8081.
-- Use the packaged release for service-worker and offline verification.
+- Installs locked dependencies and starts Vite.
+- Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Use the exact origin printed by Vite for cookie authentication.
 
-### 6. Configure optional features safely
-
-| Environment variable | Purpose |
-| --- | --- |
-| HYDROGRID_PORT | Local application port (default 8080) |
-| HYDROGRID_DB_PASSWORD | Local database password, chosen before first initialization |
-| HYDROGRID_JWT_SECRET | Stable signing secret when needed; at least 32 UTF-8 bytes |
-| HYDROGRID_IUDX_CLIENT_ID / HYDROGRID_IUDX_CLIENT_SECRET | Authorized traffic provider access |
-| HYDROGRID_FIELD_ACCESS_CODE | Private field access |
-| HYDROGRID_OPERATOR_ACCOUNTS | Independently enrolled operator configuration |
-| HYDROGRID_KAFKA_ENABLED / HYDROGRID_KAFKA_BOOTSTRAP | Optional broker connection |
-| HYDROGRID_REDIS_ENABLED / HYDROGRID_REDIS_URL | Optional public snapshot cache |
-| HYDROGRID_BASE_URL | Browser test and benchmark target |
-
-- Keep real credentials in platform secret stores, never in Git.
-- For operator fixtures and private workflows see [setup](docs/setup.md) and [operations](docs/operations.md).
-- For public hosting see [deployment](docs/deployment.md); for dashboards see [monitoring](docs/monitoring.md).
-
-### 7. Build and test
-
-Run from the repository root with Docker available and the local application started for browser checks.
-
-```sh
-(cd backend && mvn -B -ntp verify)
-(cd frontend && npm ci && npm run build)
-(cd e2e && npm ci && npx playwright install chromium && npm test)
-(cd e2e && npm run check:accessibility)
-node deploy/benchmark.mjs
-node deploy/benchmark.mjs --study
+```mermaid
+flowchart LR
+    A["Browser :5173"] --> B["Vite dev server"]
+    B -->|"/api and /ws proxy"| C["Spring Boot :8081"]
+    C --> D[("PostGIS :5433")]
+    classDef cyan fill:#cffafe,stroke:#0891b2,color:#164e63
+    classDef blue fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef green fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class A,B cyan
+    class C blue
+    class D green
 ```
 
-- Maven integration tests use Testcontainers.
-- Browser tests target localhost by default; never run destructive exercise fixtures against production.
-- Full private-role browser checks require the local fixtures documented in [docs/setup.md](docs/setup.md).
-- Streaming smoke tests and benchmarks use a disposable environment; follow [docs/streaming.md](docs/streaming.md) before running them.
+**Note:** Use the packaged Docker release to verify production service-worker and offline behavior.
 
-### 8. Troubleshoot and stop
+### Step 8 — Start observability (optional)
+
+Use a separate local project; stop other services occupying the same ports first. Generate local credentials once and retain them for restarts.
 
 ```sh
-docker compose ps
-docker compose logs --tail=100 app db
+export HYDROGRID_MONITORING_TOKEN="$(openssl rand -hex 32)"
+export HYDROGRID_GRAFANA_PASSWORD="$(openssl rand -hex 24)"
+docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml up -d --build --wait
+```
+
+- **Grafana:** [localhost:3000](http://127.0.0.1:3000/) — sign in as `admin` with your generated password.
+- **Prometheus:** [localhost:9090/targets](http://127.0.0.1:9090/targets) — verify the HydroGrid scrape target.
+- **Jaeger:** [localhost:16686](http://127.0.0.1:16686/) — inspect recent traces.
+- **Exercise:** Submit a synthetic action, wait for scrapes, and inspect the HydroGrid dashboards.
+- **Details:** [Monitoring guide](docs/monitoring.md).
+
+### Step 9 — Configure optional settings securely
+
+| Variable | Purpose |
+| --- | --- |
+| `HYDROGRID_PORT` | Local application port; defaults to 8080 |
+| `HYDROGRID_DB_PASSWORD` | Local database password; set before first initialization |
+| `HYDROGRID_JWT_SECRET` | Stable signing secret; at least 32 UTF-8 bytes |
+| `HYDROGRID_IUDX_CLIENT_ID` / `HYDROGRID_IUDX_CLIENT_SECRET` | Authorized traffic data |
+| `HYDROGRID_FIELD_ACCESS_CODE` | Private field access |
+| `HYDROGRID_OPERATOR_ACCOUNTS` | Independently enrolled operator configuration |
+| `HYDROGRID_KAFKA_ENABLED` / `HYDROGRID_KAFKA_BOOTSTRAP` | Optional broker connection |
+| `HYDROGRID_REDIS_ENABLED` / `HYDROGRID_REDIS_URL` | Optional public snapshot cache |
+| `HYDROGRID_BASE_URL` | Browser tests and benchmark target |
+
+- **Never commit credentials.** Keep production values in the hosting platform secret store.
+- **Private fixtures:** Follow [setup.md](docs/setup.md) and [operations.md](docs/operations.md).
+- **Public deployment:** Follow [deployment.md](docs/deployment.md) for Vercel, Render and Neon configuration.
+
+### Step 10 — Build, test and reproduce evidence
+
+Run these commands from the repository root. Docker must be running for Testcontainers; start the local release app before browser tests and benchmarks.
+
+| Check | Command | Purpose |
+| --- | --- | --- |
+| Backend | `(cd backend && mvn -B -ntp verify)` | Java and database integration |
+| Frontend | `(cd frontend && npm ci && npm run build)` | Type checking and production build |
+| Browser | `(cd e2e && npm ci && npx playwright install chromium && npm test)` | End-to-end workflows |
+| Accessibility | `(cd e2e && npm run check:accessibility)` | Sampled axe/layout checks |
+| Benchmark | `node deploy/benchmark.mjs` | Synthetic comparison |
+| Paired study | `node deploy/benchmark.mjs --study` | Repeated seeded workloads |
+
+- **Linux browser dependencies:** Use `npx playwright install --with-deps chromium` if required.
+- **Private-role tests:** Configure the local-only fixtures in [setup.md](docs/setup.md).
+- **Do not target production:** Exercise tests can write synthetic data.
+- **Audit results:** [Testing report](docs/testing.md), [release evidence](docs/3.0-release-evidence.md) and [Codex Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md).
+
+### Step 11 — Troubleshoot common problems
+
+| Symptom | What to do |
+| --- | --- |
+| Docker daemon unavailable | Start Docker Desktop or Docker Engine; run `docker info`. |
+| Port 8080 occupied | Run `HYDROGRID_PORT=8088 docker compose -p hydrogrid-alt up -d --build --wait`; use port 8088 in health checks. |
+| Database not ready | Inspect `docker compose logs db app`; verify architecture support and credentials. |
+| Password changed after initialization | The existing volume retains its original database credentials. Restore matching settings. |
+| Frontend login fails | Use the exact Vite origin and its API proxy. |
+| WebSocket unavailable | Check proxy upgrade support and backend connectivity. |
+| Kafka/Redis unavailable | Inspect the streaming overlay logs; ordinary local setup does not require them. |
+| External public feed missing | Check source status; the synthetic exercise remains separate. |
+
+### Step 12 — Stop the application safely
+
+**Standard Docker setup:**
+
+```sh
 docker compose down
 ```
 
-- Port conflict: use another port, for example `HYDROGRID_PORT=8088 docker compose -p hydrogrid-alt up -d --build --wait`.
-- Database startup failure: check credentials, image architecture and the persisted volume.
-- Login or WebSocket failure: use the exact frontend origin and check the API proxy.
-- Missing public observations: the synthetic exercise remains independent of external feeds.
-- For the streaming overlay, use the same two Compose files when stopping.
-- For native development, stop both servers and run `docker compose -p hydrogrid-dev -f compose.yaml -f compose.development.yaml down`.
-- Avoid `docker compose down -v` unless you intentionally want to delete local data.
+**Streaming setup:**
+
+```sh
+docker compose -f compose.yaml -f compose.streaming.yaml down
+```
+
+**Native development:** Stop Vite and Maven with Ctrl+C, then:
+
+```sh
+docker compose -p hydrogrid-dev -f compose.yaml -f compose.development.yaml down
+```
+
+**Monitoring setup:**
+
+```sh
+docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml down
+```
+
+- **Normal shutdown retains data.** Named volumes are not removed by these commands.
+- **Destructive reset:** Only add `-v` if you deliberately want to delete that project's local volumes. Check the project name first.
+
+---
 
 ## Start here — project at a glance
 

@@ -1,5 +1,7 @@
 # Reproduce HydroGrid locally
 
+For the illustrated beginner walkthrough with twelve steps, see the [complete setup guide in the README](../README.md#complete-setup--from-zero-to-a-working-application). This page retains the detailed local fixture commands and development reference.
+
 ## Start the release container
 
 Install Git and Docker with Compose v2. The Dockerfile builds React with Node 24 and packages the resulting static files in the Java 21 application. The Compose PostGIS image uses Linux amd64, including on Apple Silicon and other ARM hosts. Enable amd64 emulation when your Docker installation requires it.

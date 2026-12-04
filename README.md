@@ -9,6 +9,154 @@
   </tr>
 </table>
 
+## Technology stack — what powers HydroGrid 3.0
+
+The stack below distinguishes application dependencies, infrastructure, external data and engineering tools. Kafka and Redis are optional extensions, not requirements for the ordinary exercise.
+
+| Layer | Technologies | Purpose |
+| --- | --- | --- |
+| Frontend | React 19.2.4, TypeScript 5.9.3, Vite 7.3.8, React DOM, React Router 7 | UI, typed code, build and navigation |
+| Styling and UI | Tailwind CSS 4.1.18, Radix Dialog, Lucide React, class-variance-authority, clsx, tailwind-merge, Inter and Manrope | Responsive accessible interface, icons and typography |
+| Client data | TanStack React Query 5, Dexie 4, dexie-react-hooks, IndexedDB | Server-state queries and durable offline operations |
+| PWA | vite-plugin-pwa, Workbox, service workers, web app manifest | Offline application shell and installation |
+| Maps and charts | Leaflet 1.9.4, React Leaflet 5, Recharts 3.7 | Spatial display, analytics and simulation visualization |
+| Backend | Java 21, Spring Boot 3.5.16, Spring MVC, Bean Validation, Maven | REST API, business rules and build |
+| Security | Spring Security OAuth2 Resource Server, JWT, scoped authorization | Authentication and workspace isolation |
+| Real time | Spring WebSocket, STOMP, @stomp/stompjs | Scoped live updates |
+| Persistence | PostgreSQL 16, PostGIS 3.5, JDBC, Spring Data JPA, Hibernate Spatial, Flyway, PostgreSQL JDBC driver | Transactions, spatial queries and schema migrations |
+| Serialization | Jackson | JSON API and event payloads |
+| Event streaming | Apache Kafka 4.0.0, Spring Kafka | Optional outbox relay, audit consumer and dead-letter handling |
+| Shared cache | Redis 7.4, Spring Data Redis | Optional public traffic snapshot cache |
+| Observability | Spring Boot Actuator, Micrometer, Prometheus, OpenTelemetry/OTLP, Grafana | Health, metrics, tracing and dashboards |
+| Testing | Spring Boot Test, JUnit Jupiter, Testcontainers, Playwright, axe-core | Unit, database, browser and accessibility checks |
+| Packaging and CI | Docker, Docker Compose v2, Git, GitHub, GitHub Actions, Node.js 24, npm | Reproducible builds and automated verification |
+| Hosting | Vercel, Render, Neon | Public frontend, Java API and managed PostgreSQL |
+| Public data | OpenStreetMap, Open-Meteo, NDMA SACHET, Bengaluru Traffic Police via IUDX | Attributed street, weather, bulletin and traffic information |
+| Development assistance | Codex, repository AGENTS.md, recorded MCP workflows | Development lifecycle and traceable engineering evidence |
+
+## Complete setup — from zero to a working application
+
+### 1. Choose how to run it
+
+- **No installation:** open [HydroGrid on Vercel](https://hydrogrid-response.vercel.app/). The frontend forwards REST calls to Render; the backend owns database access.
+- **Recommended local setup:** Docker Compose builds the complete application and starts PostGIS.
+- **Developer setup:** run the Java API and Vite separately for faster iteration.
+- **Optional streaming setup:** enable Kafka and Redis with the additional Compose overlay.
+
+### 2. Install prerequisites
+
+- Git and Docker with Compose v2 for the container setup.
+- JDK 21, Maven 3.9+, Node.js 24 and npm for native development and tests.
+- Enable Linux amd64 emulation if required on ARM hosts: the PostGIS image is explicitly configured for amd64.
+- No paid API keys or cloud accounts are required for the ordinary synthetic exercise.
+
+### 3. Clone and launch
+
+```sh
+git clone --branch main --single-branch https://github.com/Manu577228/HydroGrid.git
+cd HydroGrid
+docker compose up -d --build --wait
+curl --fail --retry 25 --retry-delay 2 --retry-all-errors http://127.0.0.1:8080/api/health
+```
+
+- Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
+- Select **Start interactive demo**.
+- Flyway applies migrations automatically; the health endpoint checks seeded spatial data.
+- The default database and signing settings are for local use only.
+- The database volume survives a normal shutdown.
+
+### 4. Enable Kafka and Redis (optional)
+
+```sh
+docker compose -f compose.yaml -f compose.streaming.yaml up -d --build --wait
+docker compose -f compose.yaml -f compose.streaming.yaml ps
+curl --fail http://127.0.0.1:8080/api/health
+```
+
+- This starts the application, PostGIS, Kafka and Redis together.
+- Kafka and Redis are internal services, not publicly exposed.
+- The default release does not require either service.
+- For replica setup, failure testing and benchmark reproduction, follow [docs/streaming.md](docs/streaming.md).
+
+### 5. Run frontend and backend separately
+
+From the repository root, start the development database:
+
+```sh
+docker compose -p hydrogrid-dev -f compose.yaml -f compose.development.yaml up -d --wait db
+```
+
+In a second terminal, from the repository root:
+
+```sh
+cd backend
+PORT=8081 SPRING_DATASOURCE_PASSWORD="${HYDROGRID_DB_PASSWORD:-hydrogrid-local-only}" mvn spring-boot:run
+```
+
+In a third terminal, from the repository root:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+- Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/).
+- Vite proxies API and WebSocket requests to the Java API on port 8081.
+- Use the packaged release for service-worker and offline verification.
+
+### 6. Configure optional features safely
+
+| Environment variable | Purpose |
+| --- | --- |
+| HYDROGRID_PORT | Local application port (default 8080) |
+| HYDROGRID_DB_PASSWORD | Local database password, chosen before first initialization |
+| HYDROGRID_JWT_SECRET | Stable signing secret when needed; at least 32 UTF-8 bytes |
+| HYDROGRID_IUDX_CLIENT_ID / HYDROGRID_IUDX_CLIENT_SECRET | Authorized traffic provider access |
+| HYDROGRID_FIELD_ACCESS_CODE | Private field access |
+| HYDROGRID_OPERATOR_ACCOUNTS | Independently enrolled operator configuration |
+| HYDROGRID_KAFKA_ENABLED / HYDROGRID_KAFKA_BOOTSTRAP | Optional broker connection |
+| HYDROGRID_REDIS_ENABLED / HYDROGRID_REDIS_URL | Optional public snapshot cache |
+| HYDROGRID_BASE_URL | Browser test and benchmark target |
+
+- Keep real credentials in platform secret stores, never in Git.
+- For operator fixtures and private workflows see [setup](docs/setup.md) and [operations](docs/operations.md).
+- For public hosting see [deployment](docs/deployment.md); for dashboards see [monitoring](docs/monitoring.md).
+
+### 7. Build and test
+
+Run from the repository root with Docker available and the local application started for browser checks.
+
+```sh
+(cd backend && mvn -B -ntp verify)
+(cd frontend && npm ci && npm run build)
+(cd e2e && npm ci && npx playwright install chromium && npm test)
+(cd e2e && npm run check:accessibility)
+node deploy/benchmark.mjs
+node deploy/benchmark.mjs --study
+```
+
+- Maven integration tests use Testcontainers.
+- Browser tests target localhost by default; never run destructive exercise fixtures against production.
+- Full private-role browser checks require the local fixtures documented in [docs/setup.md](docs/setup.md).
+- Streaming smoke tests and benchmarks use a disposable environment; follow [docs/streaming.md](docs/streaming.md) before running them.
+
+### 8. Troubleshoot and stop
+
+```sh
+docker compose ps
+docker compose logs --tail=100 app db
+docker compose down
+```
+
+- Port conflict: use another port, for example `HYDROGRID_PORT=8088 docker compose -p hydrogrid-alt up -d --build --wait`.
+- Database startup failure: check credentials, image architecture and the persisted volume.
+- Login or WebSocket failure: use the exact frontend origin and check the API proxy.
+- Missing public observations: the synthetic exercise remains independent of external feeds.
+- For the streaming overlay, use the same two Compose files when stopping.
+- For native development, stop both servers and run `docker compose -p hydrogrid-dev -f compose.yaml -f compose.development.yaml down`.
+- Avoid `docker compose down -v` unless you intentionally want to delete local data.
+
 ## Start here — project at a glance
 
 - **What:** A full-stack disaster-response practice platform that connects a citizen's SOS to human-confirmed rescue dispatch, responder milestones and shelter admission.

@@ -1,4 +1,4 @@
-![HydroGrid 2.0 — Every SOS Counts](docs/assets/readme-gifs/banner.gif)
+![HydroGrid 3.0 — Every SOS Counts](docs/assets/hydrogrid-3-banner.svg)
 
 # HydroGrid 3.0 — Real-Time Disaster Response and Rescue Coordination Platform
 
@@ -8,6 +8,38 @@
     <td><strong>Created and built by <a href="https://github.com/Manu577228">Manu Bharadwaj</a></strong><br />Solo developer · Built with Codex</td>
   </tr>
 </table>
+
+## Start here — project at a glance
+
+- **What:** A full-stack disaster-response practice platform that connects a citizen's SOS to human-confirmed rescue dispatch, responder milestones and shelter admission.
+- **Why:** Connectivity failures, competing rescue requests, limited fleet capacity and blocked roads make coordination difficult.
+- **Who:** Citizens, coordinators, responders and shelter operators, with separately authorized private field and agency workflows.
+- **How:** Durable browser outboxes, deterministic triage and graph algorithms, transactional state changes, scoped real-time updates and reproducible simulations.
+- **What is new in 3.0:** Fleet-wide advisory, multi-instance real-time delivery, observability, optional Kafka event streaming and Redis public-data caching.
+- **What it is not:** An operational emergency dispatch service. Exercise incidents and rescue outcomes are synthetic. Use [112](https://112.gov.in/) for real emergencies in India.
+
+### Quick navigation
+
+- [Product demonstrations](#product-demo--video-showcase)
+- [Try the exercise](#experience-hydrogrid-in-90-seconds)
+- [Step-by-step role guide](#step-by-step-role-guide)
+- [Algorithms and worked examples](#algorithmic-engineering-and-decision-intelligence)
+- [System architecture](#system-architecture)
+- [Kafka and Redis](#optional-kafka-and-redis-infrastructure)
+- [Scientific benchmarks](#scientific-benchmark)
+- [Security and tests](#security-privacy-and-test-evidence)
+- [Local setup](#run-the-demo)
+- [Codex lifecycle](#complete-software-development-lifecycle--built-with-codex)
+- [Competition evidence](#built-with-codex--competition-evidence)
+- [Limitations](#limitations-and-responsible-use)
+
+### Verified engineering highlights
+
+- **Dispatch:** 138/141 critical reports reached in the experimental 3.0 beam advisory, compared with 92/141 under FIFO; overall coverage trade-offs are documented below.
+- **Load:** 76,209 local HTTP requests with zero failures in the recorded load study.
+- **Streaming:** 200/200 synthetic event receipts, 81.71 events/s observed burst drain throughput, 1.73 s p95 receipt latency.
+- **Optimization:** 4.70× observed throughput and 83.1% lower p95 receipt latency versus the original relay in separate CI runs.
+- **Verification:** [Main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852) passed. These are revision-specific local and CI measurements, not production guarantees.
 
 ## Product Demo & Video Showcase
 
@@ -84,6 +116,54 @@ flowchart LR
 | 0:55–1:30 | Open **Shelters** to see capacity, **Analytics & audit** to see committed events, and **Simulation lab** to compare the included dispatch policies. | Reservations and admissions have separate counts. The compared policies replay the same scenario inputs. |
 
 Free hosting may need about a minute to wake before the first step. The extended walkthrough covers a real browser outage, reconnect and deduplication, an exercise flood detour, and a linked shelter check-in. Use Docker if the hosted service is unavailable. [Verified judge walkthrough](docs/demo.md) · [Two-minute demo storyboard](docs/demo-script.md) · [Local quick start](#run-the-demo)
+
+## Step-by-step role guide
+
+### 1. Citizen — submit an exercise SOS
+
+- Start the interactive demo to obtain an isolated practice workspace.
+- Open Citizen SOS and choose a fictional location or landmark.
+- Enter the hazard, urgency, affected people and relevant conditions.
+- Submit the report; the browser saves a stable client operation ID before attempting delivery.
+- If offline, leave the report queued. Reconnect and let the outbox retry with the same ID.
+- A server receipt identifies the incident; only then does the browser mark the action delivered.
+
+### 2. Coordinator — inspect and approve
+
+- Open the command center and select a pending incident.
+- Read its priority factors rather than treating the score as an unexplained prediction.
+- Inspect equipment requirements, available capacity and reachable routes.
+- Compare the suggested units and the read-only fleet advisory.
+- Confirm an eligible dispatch manually; the backend revalidates constraints in a transaction.
+- If no eligible route or unit exists, leave the report unassigned rather than inventing a recommendation.
+
+### 3. Responder — record progress
+
+- Open the responder console in the appropriate workspace.
+- Review the assigned mission and record departure, arrival and completion as separate milestones.
+- Offline milestone writes retain their operation IDs for retry.
+- The backend validates allowed state transitions and scope before committing.
+
+### 4. Shelter operator — manage capacity
+
+- Inspect shelter capacity and existing reservations.
+- Reserve places for an eligible group.
+- Record admission separately from reservation.
+- Transactional checks prevent competing writes from allocating the same capacity twice.
+
+### 5. Analyst — inspect evidence
+
+- Open the dashboard and audit view to inspect committed activity.
+- Run the simulation lab with a fixed seed and compare policies under identical inputs.
+- Examine critical coverage, total served, unserved reports and response latency together.
+- Treat simulated outcomes as experimental evidence, not real rescue results.
+
+### 6. Live Bengaluru — separate sourced view
+
+- Inspect the bounded OpenStreetMap-derived street network, modeled weather and sourced bulletins.
+- Authorized traffic observations may be unavailable or stale; check timestamps and attribution.
+- Private device location and agency actions require their own access; they are not part of the anonymous exercise.
+- Never interpret the exercise flood polygons as actual road closures.
 
 ## Product showcase
 
@@ -531,6 +611,58 @@ flowchart TB
 
 [Detailed C4 views](docs/architecture/README.md) · [ER and security views](docs/architecture/data-security.md) · [Deployment and CI architecture](docs/architecture/deployment.md) · [Operational sequences](docs/workflows/README.md) · [Stack and engineering trade-offs](docs/engineering.md)
 
+## Optional Kafka and Redis infrastructure
+
+The opt-in streaming overlay adds an at-least-once Kafka outbox relay, idempotent audit receipts, retry/dead-letter handling, and Redis caching of public Bengaluru traffic snapshots. PostgreSQL remains authoritative and existing scoped STOMP delivery is independent. See [streaming setup, limitations and measured CI results](docs/streaming.md). The local single-broker overlay is not a production HA deployment.
+
+### Streaming internals — step by step
+
+- A scoped application transaction writes the business state and a realtime outbox event together.
+- The optional Kafka relay reads committed pending rows with affected-row locking and skip-locked selection.
+- It submits up to 100 events per batch, keyed by session ID, with a default 250 ms polling delay.
+- Only acknowledged sends receive a publication timestamp; uncertain sends remain eligible for replay.
+- The audit consumer validates the event and inserts a unique event receipt. Repeated IDs do not create duplicate receipts.
+- Failed consumption is retried before dead-letter publication. Topic access and retention must be restricted in production.
+- Existing scoped PostgreSQL/STOMP delivery remains independent; Kafka is not the dispatch engine or a replacement for authoritative state.
+
+### Redis cache — step by step
+
+- The public Bengaluru traffic feed checks its local snapshot and optional shared Redis cache.
+- A fresh successful public snapshot can be reused across instances for up to five minutes.
+- On cache miss or cache failure, the application can fall back to the provider and local cache behavior.
+- Private SOS, GPS and credentials are not cached by this integration.
+- Account rate limiting remains PostgreSQL-backed.
+- Redis connectivity and API availability during outages were tested; actual provider fallback and cache speed have not been independently measured.
+
+### Run optional streaming locally
+
+```sh
+docker compose -f compose.yaml -f compose.streaming.yaml up -d --build --wait
+```
+
+- Kafka and Redis are disabled by default without the overlay.
+- The overlay is a local single-broker setup, not production high availability.
+- See [streaming documentation](docs/streaming.md) for replica configuration, benchmark reproduction and limitations.
+- Do not expose the local broker or cache publicly.
+
+## Observed streaming benchmark (2026-12-04)
+
+[CI run 47291219432](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432), revision `a13c6f8506f23d09b3f23409a213bc0df3d0c078`: all three jobs passed. The 200-event synthetic burst delivered 200 receipts in 11.52 seconds (17.37 events/s observed drain throughput); mean receipt latency 5.57 s, p95 10.27 s. Sequential health probes (200 per mode) measured mean/p95 3.073/3.678 ms disabled and 3.671/4.311 ms enabled. This is a single CI runner observation, not a production capacity or dispatch latency claim. Redis cache speed was not measured. The relay's batch size and polling delay limit burst drain rate; the existing scoped PostgreSQL/STOMP path remains independent.
+
+### Optimized streaming benchmark (2026-12-04)
+
+[Verified CI run 47291816563](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563), revision `c5f9b2b3df0a074e3ff9e1c6b20d3ac3073a5210`: all three jobs passed.
+
+| Synthetic burst metric | Baseline | Tuned relay |
+|---|---:|---:|
+| Receipts | 200/200 | 200/200 |
+| Observed drain throughput | 17.37 events/s | 81.71 events/s |
+| Mean receipt latency | 5.57 s | 1.12 s |
+| P95 receipt latency | 10.27 s | 1.73 s |
+| Observed drain time | 11.52 s | 2.45 s |
+
+Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tuned health probes measured mean/p95 2.913/3.410 ms disabled and 2.999/3.461 ms enabled (200 requests per mode). Separate CI runs, synthetic bursts and sequential probes limit causal and production-capacity conclusions. Redis cache acceleration remains unmeasured.
+
 ## Scientific benchmark
 
 ### Historical 2.0 simulation and policy comparison
@@ -671,24 +803,3 @@ OpenStreetMap contributors supply the bounded street extract under ODbL. Open-Me
 
 [Explore my other engineering projects and algorithm repositories](https://github.com/Manu577228?tab=repositories)
 
-## Optional Kafka and Redis infrastructure
-
-The opt-in streaming overlay adds an at-least-once Kafka outbox relay, idempotent audit receipts, retry/dead-letter handling, and Redis caching of public Bengaluru traffic snapshots. PostgreSQL remains authoritative and existing scoped STOMP delivery is independent. See [streaming setup, limitations and measured CI results](docs/streaming.md). The local single-broker overlay is not a production HA deployment.
-
-## Observed streaming benchmark (2026-12-04)
-
-[CI run 47291219432](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432), revision `a13c6f8506f23d09b3f23409a213bc0df3d0c078`: all three jobs passed. The 200-event synthetic burst delivered 200 receipts in 11.52 seconds (17.37 events/s observed drain throughput); mean receipt latency 5.57 s, p95 10.27 s. Sequential health probes (200 per mode) measured mean/p95 3.073/3.678 ms disabled and 3.671/4.311 ms enabled. This is a single CI runner observation, not a production capacity or dispatch latency claim. Redis cache speed was not measured. The relay's batch size and polling delay limit burst drain rate; the existing scoped PostgreSQL/STOMP path remains independent.
-
-### Optimized streaming benchmark (2026-12-04)
-
-[Verified CI run 47291816563](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563), revision `c5f9b2b3df0a074e3ff9e1c6b20d3ac3073a5210`: all three jobs passed.
-
-| Synthetic burst metric | Baseline | Tuned relay |
-|---|---:|---:|
-| Receipts | 200/200 | 200/200 |
-| Observed drain throughput | 17.37 events/s | 81.71 events/s |
-| Mean receipt latency | 5.57 s | 1.12 s |
-| P95 receipt latency | 10.27 s | 1.73 s |
-| Observed drain time | 11.52 s | 2.45 s |
-
-Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tuned health probes measured mean/p95 2.913/3.410 ms disabled and 2.999/3.461 ms enabled (200 requests per mode). Separate CI runs, synthetic bursts and sequential probes limit causal and production-capacity conclusions. Redis cache acceleration remains unmeasured.

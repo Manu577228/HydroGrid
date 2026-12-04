@@ -15,3 +15,7 @@ Set a local JWT signing key and run `docker compose -f compose.yaml -f compose.s
 ## Infrastructure smoke checks
 
 `bash deploy/check-streaming.sh` runs against a fresh disposable Compose database in CI. It inserts synthetic outbox rows, checks broker delivery and receipts, republishes an event, stops and restarts Kafka, and checks Redis connectivity and API health during Redis downtime. It does not exercise the actual traffic provider cache during an outage or measure throughput. Never run against production or an existing local database with these fixture IDs.
+
+## Benchmark protocol
+
+The streaming CI job runs `bash deploy/benchmark-streaming.sh` after smoke checks on a disposable stack. It measures 200 sequential health requests per mode after 20 warmups, and a 200-event synthetic burst with database receipt latency and observed drain throughput. The enabled run precedes the disabled run on the same runner; order and runner noise are confounders. This is burst throughput, not sustained capacity, and health latency is not dispatch latency or Redis cache speed. Raw timings and JSON summary are uploaded as `streaming-benchmark`. No improvement is claimed until measurements are available.

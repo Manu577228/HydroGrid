@@ -476,6 +476,99 @@ https://github.com/user-attachments/assets/2ca5c4f7-a96b-4b7b-9644-85ac0f1a0b78
 
 [**Watch the Full HD (1080p) version on Google Drive**](https://drive.google.com/file/d/1M9YPNAIICdGXn-bo57Y_f1nO062_-aNY/view?usp=drive_link)
 
+#### 4K Ultra HD edition — 21 parts
+
+Watch the extended product demonstration in order using the native GitHub video players below. Each clip is a separate attachment; select the next part to continue.
+
+<details>
+<summary><b>Watch the complete 4K demonstration (21 clips)</b></summary>
+
+**Part 1 of 21**
+
+https://github.com/user-attachments/assets/2f901ead-cd12-4acb-92ff-91f92ff5a6a8
+
+**Part 2 of 21**
+
+https://github.com/user-attachments/assets/09d50a4a-3b77-4520-88ea-bb1f03143386
+
+**Part 3 of 21**
+
+https://github.com/user-attachments/assets/4e3bb2be-8969-4ffa-8810-ecf22e04829e
+
+**Part 4 of 21**
+
+https://github.com/user-attachments/assets/a5a78235-5cc0-4b8b-b1fe-70ed3eeff70c
+
+**Part 5 of 21**
+
+https://github.com/user-attachments/assets/e2ff7cd3-74f8-47cf-b931-5bf45d56b420
+
+**Part 6 of 21**
+
+https://github.com/user-attachments/assets/838be039-d18c-4398-9519-eec24809ff28
+
+**Part 7 of 21**
+
+https://github.com/user-attachments/assets/ecaba2b2-9cc0-4534-98e9-646ae6fed8f1
+
+**Part 8 of 21**
+
+https://github.com/user-attachments/assets/d3f7d17e-92ea-4101-94e7-5e5201af24a6
+
+**Part 9 of 21**
+
+https://github.com/user-attachments/assets/d62a7d1a-99d4-4948-b1ea-5579e7de2c9d
+
+**Part 10 of 21**
+
+https://github.com/user-attachments/assets/ae3517b5-eca4-4473-a654-da420fb34c09
+
+**Part 11 of 21**
+
+https://github.com/user-attachments/assets/d73e8819-27fd-42ee-b953-26d06a4dd433
+
+**Part 12 of 21**
+
+https://github.com/user-attachments/assets/353a50e6-7801-4563-b0c1-4ec585e3d654
+
+**Part 13 of 21**
+
+https://github.com/user-attachments/assets/b2f07b31-200d-4150-b635-e551ce00b15f
+
+**Part 14 of 21**
+
+https://github.com/user-attachments/assets/688e4537-9020-4907-8f9f-c693b4eef854
+
+**Part 15 of 21**
+
+https://github.com/user-attachments/assets/dec4eabe-88e4-4000-ac2b-9a0db90d88db
+
+**Part 16 of 21**
+
+https://github.com/user-attachments/assets/94625d67-1ba9-4315-a02c-5f2811e5a07f
+
+**Part 17 of 21**
+
+https://github.com/user-attachments/assets/a29acac0-677a-4e7e-bea6-123679be22a7
+
+**Part 18 of 21**
+
+https://github.com/user-attachments/assets/679709f0-5658-4594-90c5-a5867e3f6d1d
+
+**Part 19 of 21**
+
+https://github.com/user-attachments/assets/141407db-2a20-436a-8009-c8d9c54d1452
+
+**Part 20 of 21**
+
+https://github.com/user-attachments/assets/08f56070-7c75-4fc8-8880-2e683fff5632
+
+**Part 21 of 21**
+
+https://github.com/user-attachments/assets/56661e0e-2d4b-4da0-8c25-963b4f4804eb
+
+</details>
+
 ### 2. HydroGrid — Project Presentation
 
 Discover the motivation behind HydroGrid, its core capabilities, and its development for the Build with Codex challenge by GeeksforGeeks.

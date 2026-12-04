@@ -1,5 +1,37 @@
 # Review findings
 
+## 3.0 review reconciliation
+
+Scope: public repository history and checked-in release records, with CI metadata inspected through 4 December 2026. This is not a fresh source-level penetration test, independent rerun or new Codex reviewer session.
+
+| Finding / risk | Evidence | Status and next action |
+| --- | --- | --- |
+| Outbox rollback and cross-replica handoff correctness | [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50), [recovery](../3.0-release-evidence.md) | Tested within documented scope; receipt does not guarantee client delivery |
+| Single replica process failure | [PR #56](https://github.com/Manu577228/HydroGrid/pull/56), [script](../../deploy/check-replica-recovery.mjs) | Developer-reported local pass; database failover and simultaneous replica loss not verified |
+| Copilot authorization and advisory boundary | [PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #23](https://github.com/Manu577228/HydroGrid/pull/23), [PR #55](https://github.com/Manu577228/HydroGrid/pull/55) | Scoped test/artifact evidence; no autonomous dispatch claim |
+| Provider configuration/error handling | [PR #28](https://github.com/Manu577228/HydroGrid/pull/28), [PR #29](https://github.com/Manu577228/HydroGrid/pull/29), [PR #30](https://github.com/Manu577228/HydroGrid/pull/30), [PR #31](https://github.com/Manu577228/HydroGrid/pull/31), [PR #32](https://github.com/Manu577228/HydroGrid/pull/32), [PR #34](https://github.com/Manu577228/HydroGrid/pull/34) | Focused changes recorded; no claim of provider uptime or universal fallback success |
+| Allocation trade-offs | [PR #52](https://github.com/Manu577228/HydroGrid/pull/52), [paired results](../3.0-release-evidence.md) | Critical coverage improved over FIFO, total coverage lower; preserve human confirmation |
+| Management endpoint exposure | [PR #45](https://github.com/Manu577228/HydroGrid/pull/45), [PR #47](https://github.com/Manu577228/HydroGrid/pull/47) | Default exposure smoke check added; production configuration needs separate verification |
+| Runtime dependencies | [release audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) | Zero frontend runtime/Playwright advisory findings in that run; full frontend tree retains six findings including one critical; three Java packages with advisory matches. Investigate exploitability, versions and supported remediation before claiming clearance. |
+| Accessibility | [release audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) | 160 sampled scans without detected issues; manual assistive technology and full WCAG assessment not established |
+| Release CI startup failure | [run 47226455074](https://github.com/Manu577228/HydroGrid/actions/runs/47226455074) | Backend succeeded; release failed at Compose startup. [Later main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) passed. Root cause not independently established. |
+| Load claims | [k6 evidence](../3.0-release-evidence.md) | Read-only local workload; exact running SHA and resource measurements absent |
+| Telemetry | [PR #46](https://github.com/Manu577228/HydroGrid/pull/46), [roadmap](../../HYDROGRID_ROADMAP.md) | Local stack started; dashboards and end-to-end trace captures pending |
+| Deployment/source mismatch | [release evidence](../3.0-release-evidence.md), [deployment](../deployment.md) | Exact 3.0 production revision not verified by this audit; do not conflate public URL reachability with deployment provenance |
+
+### Review acceptance principles
+
+- Keep failures visible. A later success does not erase prior failures or prove the cause was resolved.
+- Prioritize cross-workspace access, event isolation, idempotency and admission/assignment invariants over cosmetic changes.
+- Do not weaken authentication, operator separation or scoped events for demo convenience.
+- Treat advisory output as recommendation only, independent of a model provider.
+- Verify secret-safe captures and redact actual device locations or private access data.
+- Preserve participant control over merge, release and final submission.
+
+---
+
+## Historical 2.0 findings and scoped review
+
 The competition audit includes a fresh source review by a separate Codex workstream and integration checks by the root session. Earlier evidence comes from recorded provider checks, Git diffs, runtime regressions and accessibility testing. This review covers authentication, workspace scoping, consistency, offline behavior, routing, performance, accessibility, and release verification. See the [model record](MODEL_DECISION_LOG.md) for inherited settings and the [security guide](../security.md) for scope and remaining risks.
 
 | ID | Severity | Finding and affected area | Evidence | Correction and reference | Verification and status |

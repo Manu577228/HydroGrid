@@ -1,5 +1,17 @@
 # Build
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- UI, offline, responder and simulation: [PR #11](https://github.com/Manu577228/HydroGrid/pull/11)–[PR #20](https://github.com/Manu577228/HydroGrid/pull/20); read-only Copilot and provider resilience: [PR #21](https://github.com/Manu577228/HydroGrid/pull/21)–[PR #35](https://github.com/Manu577228/HydroGrid/pull/35); role-specific interfaces: [PR #38](https://github.com/Manu577228/HydroGrid/pull/38)–[PR #40](https://github.com/Manu577228/HydroGrid/pull/40).
+- Distributed checkpoint and correction: [PR #42](https://github.com/Manu577228/HydroGrid/pull/42), [PR #43](https://github.com/Manu577228/HydroGrid/pull/43); [outbox migration](../../../backend/src/main/resources/db/migration/V2026120401__realtime_outbox.sql), rollback, replica receipts and retry: [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50).
+- Management exposure, telemetry and load smoke: [PR #45](https://github.com/Manu577228/HydroGrid/pull/45)–[PR #48](https://github.com/Manu577228/HydroGrid/pull/48). Fleet planner, replay, beam, advisory, UI and Copilot: [PR #49](https://github.com/Manu577228/HydroGrid/pull/49)–[PR #55](https://github.com/Manu577228/HydroGrid/pull/55).
+- Fleet advisory is read-only and coordinator-scoped. Broker handoff is not client acknowledgement. Reconnect REST state is authoritative.
+- Integrated regression: [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839) (54 backend, 28 browser/API). PR separation does not prove separate Codex agents.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · Complete for the released exercise, public source views and protected prototype workspaces. Production agency integration remains outside the implemented workflow.
 
 The build started with versioned engine and API contracts. Delegated Codex agents implemented the deterministic engine, the spatial backend and the browser experience in separate areas. The root reconciled responses, verified integration and added runtime data boundaries. The participant steered the frontend redesign, chose Neon and requested sourced Bengaluru context. [Initial prompt and redesign excerpt](../CODEX_EVIDENCE_PACK.md#recorded-prompt-excerpts) · [Recorded capability use](../CAPABILITY_MATRIX.md)

@@ -1,5 +1,18 @@
 # Automate
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+- CI checks build, test and combined image readiness. [PR #47](https://github.com/Manu577228/HydroGrid/pull/47) adds a local management exposure check; [PR #48](https://github.com/Manu577228/HydroGrid/pull/48) adds bounded k6 smoke; [PR #58](https://github.com/Manu577228/HydroGrid/pull/58) adds on-demand dependency and accessibility audit; [PR #60](https://github.com/Manu577228/HydroGrid/pull/60) migrates action runtimes to Node 24.
+- [Recovery script](../../../deploy/check-replica-recovery.mjs) provides repeatable disposable two-replica SIGKILL checks and cleanup. Explicit confirmation protects existing resources.
+- Application automation: committed outbox relay, independent receipts, retries and REST reconciliation. These mechanisms do not guarantee exactly-once client delivery.
+- Local telemetry stack startup is recorded; dashboard and end-to-end trace evidence remains outstanding. [Release evidence](../../3.0-release-evidence.md).
+- [CI 47226455074](https://github.com/Manu577228/HydroGrid/actions/runs/47226455074) records an earlier Compose startup failure; [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) later passed. Do not erase failure history or infer the cause.
+- CI automation and runtime retries are not proof of additional Codex scheduled tasks or agent usage.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · The repository runs CI and runtime automation described here. Hosted deployments follow the approved tracked branch. The evidence does not record a Codex schedule or an automated Codex PR review.
 
 Codex added Maven, container and Playwright checks, addressed startup transient errors, and extended benchmark and accessibility tooling. Provider Git integrations publish approved branch updates. Persistent instructions carry commands and boundaries into subsequent Codex sessions. The participant directed the free-host and approved-release requirements. [AGENTS.md](../../../AGENTS.md) · [Versioned CI](../../../.github/workflows/ci.yml) · [Recorded capability use](../CAPABILITY_MATRIX.md)

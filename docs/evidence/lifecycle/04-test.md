@@ -1,5 +1,26 @@
 # Test
 
+## HydroGrid 3.0 extension — 4 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Integrated regression | 54 backend, 28 browser/API | [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839) |
+| Beam checkpoint | 53 backend, 28 browser | [CI 47217642093](https://github.com/Manu577228/HydroGrid/actions/runs/47217642093) |
+| Accessibility | 160 sampled scans, no detected issues | [CI 47225519517](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) |
+| Local HTTP | 76,209 requests, zero observed failures | [release evidence](../../3.0-release-evidence.md) |
+| Replica recovery | Local SIGKILL scenario passed | [PR #56](https://github.com/Manu577228/HydroGrid/pull/56) |
+| Main CI | Successful at f25b1a4 | [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) |
+| Earlier release job | Failed at Compose startup | [CI 47226455074](https://github.com/Manu577228/HydroGrid/actions/runs/47226455074) |
+
+- Nine paired simulations: FIFO 92/141 critical, 670/930 total; 2.0 135/141, 659/930; initial 3.0 138/141, 648/930; beam 138/141, 654/930. Beam improves initial 3.0 total by six but trails FIFO by 16 overall.
+- Local 100 VU read-only workload reached 219.64 requests/s and 28.17 ms p95. Running SHA and resource utilization were not independently captured.
+- Reproduce only in a disposable environment: follow [setup](../../setup.md), [tests](../../testing.md), and run `HYDROGRID_RECOVERY_CONFIRM=disposable-local node deploy/check-replica-recovery.mjs`. No database failover, exactly-once delivery or production capacity claim.
+- No new local test execution was performed during this documentation pass.
+
+---
+
+## Historical 2.0 stage record
+
 **Status** · Completed on the verified combined baseline and split release. The scope below distinguishes containers, hosted smoke, and browser automation.
 
 Codex used a narrow engine test, disposable PostGIS integration and full browser workflows for different failure modes. The participant required a working, deployed build with evidence. Automated acceptance includes deterministic routing and replay, workspace isolation, account rotation, conflict and capacity invariants, a browser offline reload and the public Vercel/Render protocols. [Testing report](../../testing.md) · [Recorded test decisions D2, D4–D7](../MODEL_DECISION_LOG.md)

@@ -1,5 +1,42 @@
 # Codex capability matrix
 
+## 3.0 capability reconciliation (4 December 2026)
+
+This page distinguishes **recorded Codex actions** from **repository engineering artifacts**. Historical actual capability records below remain unchanged. New PRs and successful checks do not, by themselves, prove which Codex tool, model, or agent produced them.
+
+| Capability / engineering method | Evidence and fit | Evidence status |
+| --- | --- | --- |
+| Persistent repository instructions | [AGENTS.md](../../AGENTS.md) establishes commands, scope, evidence and release boundaries; useful across multi-layer changes | Public source; historical usage recorded below |
+| Repository inspection and planning | [PR #41](https://github.com/Manu577228/HydroGrid/pull/41) roadmap and [roadmap](../../HYDROGRID_ROADMAP.md) establish sequencing and constraints | Public artifact; new session actions unverified |
+| Scoped implementation | [PR #21](https://github.com/Manu577228/HydroGrid/pull/21), [PR #44](https://github.com/Manu577228/HydroGrid/pull/44), [PR #49](https://github.com/Manu577228/HydroGrid/pull/49), [PR #55](https://github.com/Manu577228/HydroGrid/pull/55) separate Copilot, event consistency and fleet work | Merged artifacts; no inference of new agent delegation |
+| Terminal / test workflows | [recovery script](../../deploy/check-replica-recovery.mjs), [k6 smoke](../../deploy/k6-smoke.js), [CI 47225483839](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839) | Reproducible artifacts; developer-reported local execution distinguished |
+| Review and diagnosis | [PR #23](https://github.com/Manu577228/HydroGrid/pull/23), [PR #32](https://github.com/Manu577228/HydroGrid/pull/32), [PR #43](https://github.com/Manu577228/HydroGrid/pull/43), [PR #50](https://github.com/Manu577228/HydroGrid/pull/50), [PR #58](https://github.com/Manu577228/HydroGrid/pull/58) show scoped fixes and regression/audit work | Public changes; independent Codex review method requires session evidence |
+| GitHub and CI | [PR #47](https://github.com/Manu577228/HydroGrid/pull/47), [PR #58](https://github.com/Manu577228/HydroGrid/pull/58), [PR #60](https://github.com/Manu577228/HydroGrid/pull/60), [CI 47228526230](https://github.com/Manu577228/HydroGrid/actions/runs/47228526230) | Public PR and workflow outcomes |
+| Documentation | [PR #57](https://github.com/Manu577228/HydroGrid/pull/57), [PR #59](https://github.com/Manu577228/HydroGrid/pull/59) and this evidence update | Public artifacts; this update is a ChatGPT/GitHub connector documentation pass, not a Codex execution |
+| Skills, MCP, parallel agents, ImageGen, browser | Historical records below demonstrate specific original uses | No newly verified 3.0 local activity; do not label app Copilot providers as Codex models |
+| Automation | Transactional relay, CI, management exposure, load smoke and audit | Application and CI automation, not evidence of a scheduled Codex agent |
+
+### Why the methods fit
+
+- Use persistent instructions to protect workspace and credential boundaries across repeated edits.
+- Split tasks by subsystem contract only when independent scopes can be verified together. Do not infer separate agents from separate PRs.
+- Use deterministic replay and test fixtures to evaluate allocation changes instead of accepting a generated narrative about superiority.
+- Use a physical process-failure exercise for recovery claims, not just a mocked unit test. Treat local outputs as local evidence.
+- Use public CI and PRs as corroboration, not as substitutes for original Codex transcripts.
+- Preserve human authorization of deployment and dispatch; neither Codex tooling nor the operational Copilot grants authority to bypass it.
+
+### Local session evidence to add before claiming additional Codex usage
+
+- Record date, stage, task, tool/skill/MCP name, observable action and output reference.
+- Identify root versus subagent and whether settings were inherited or overridden.
+- Include a short actual participant prompt excerpt, approved for publication, plus a commit/PR/test artifact.
+- Mark missing records as unavailable. Never publish raw credentials, local paths containing secrets, full private chats or hidden reasoning.
+- Cross-check exact session model/effort with [decision log](MODEL_DECISION_LOG.md).
+
+---
+
+## Historical capability records (26–27 November)
+
 These entries document capabilities used on HydroGrid and the evidence each produced. The [model decision log](MODEL_DECISION_LOG.md) records the selected and inherited settings.
 
 | Capability and type | Actual task and stage | Why it fit and result | Evidence | Oversight and limits |

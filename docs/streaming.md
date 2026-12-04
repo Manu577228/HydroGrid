@@ -27,3 +27,21 @@ The streaming CI job runs `bash deploy/benchmark-streaming.sh` after smoke check
 ## Relay tuning experiment
 
 The follow-up relay uses batches of up to 100, a 250 ms fixed delay, asynchronous submission followed by bounded acknowledgement waits, and marks only acknowledged events. Failed or uncertain sends remain pending and may be replayed. The 12-second shared acknowledgement budget starts after submission; producer submission itself can block. Database locks remain held during publication. The previous measured results above are the baseline, not evidence for this tuning. Re-run the same CI benchmark to evaluate the change.
+
+### Optimized streaming benchmark (2026-12-04)
+
+[Verified CI run 47291816563](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563), revision `c5f9b2b3df0a074e3ff9e1c6b20d3ac3073a5210`: all three jobs passed.
+
+| Synthetic burst metric | Baseline | Tuned relay |
+|---|---:|---:|
+| Receipts | 200/200 | 200/200 |
+| Observed drain throughput | 17.37 events/s | 81.71 events/s |
+| Mean receipt latency | 5.57 s | 1.12 s |
+| P95 receipt latency | 10.27 s | 1.73 s |
+| Observed drain time | 11.52 s | 2.45 s |
+
+Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tuned health probes measured mean/p95 2.913/3.410 ms disabled and 2.999/3.461 ms enabled (200 requests per mode). Separate CI runs, synthetic bursts and sequential probes limit causal and production-capacity conclusions. Redis cache acceleration remains unmeasured.
+
+## Streaming architecture review
+
+PostgreSQL is authoritative; the optional Kafka relay publishes committed outbox IDs and the audit consumer deduplicates receipts. Scoped STOMP remains independent. Redis caches public traffic snapshots only; account throttling stays in PostgreSQL. The local overlay is not production-ready HA: use authenticated encrypted broker/cache connections, restricted topic access, retention and monitoring before enabling in production. Concurrent relays do not guarantee strict session ordering; acknowledged messages can replay after a database failure. Relay locks span broker operations, and mixed enabled/disabled replicas can expire pending rows. Audit receipt retention, actual cache-outage fallback integration testing and sustained load testing remain open. Default-off deployment preserves the existing architecture; enabling streaming in production requires separate approval and configuration.

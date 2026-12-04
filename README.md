@@ -678,3 +678,17 @@ The opt-in streaming overlay adds an at-least-once Kafka outbox relay, idempoten
 ## Observed streaming benchmark (2026-12-04)
 
 [CI run 47291219432](https://github.com/Manu577228/HydroGrid/actions/runs/47291219432), revision `a13c6f8506f23d09b3f23409a213bc0df3d0c078`: all three jobs passed. The 200-event synthetic burst delivered 200 receipts in 11.52 seconds (17.37 events/s observed drain throughput); mean receipt latency 5.57 s, p95 10.27 s. Sequential health probes (200 per mode) measured mean/p95 3.073/3.678 ms disabled and 3.671/4.311 ms enabled. This is a single CI runner observation, not a production capacity or dispatch latency claim. Redis cache speed was not measured. The relay's batch size and polling delay limit burst drain rate; the existing scoped PostgreSQL/STOMP path remains independent.
+
+### Optimized streaming benchmark (2026-12-04)
+
+[Verified CI run 47291816563](https://github.com/Manu577228/HydroGrid/actions/runs/47291816563), revision `c5f9b2b3df0a074e3ff9e1c6b20d3ac3073a5210`: all three jobs passed.
+
+| Synthetic burst metric | Baseline | Tuned relay |
+|---|---:|---:|
+| Receipts | 200/200 | 200/200 |
+| Observed drain throughput | 17.37 events/s | 81.71 events/s |
+| Mean receipt latency | 5.57 s | 1.12 s |
+| P95 receipt latency | 10.27 s | 1.73 s |
+| Observed drain time | 11.52 s | 2.45 s |
+
+Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tuned health probes measured mean/p95 2.913/3.410 ms disabled and 2.999/3.461 ms enabled (200 requests per mode). Separate CI runs, synthetic bursts and sequential probes limit causal and production-capacity conclusions. Redis cache acceleration remains unmeasured.

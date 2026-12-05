@@ -635,10 +635,12 @@ The project contribution is the integration of those decisions into a small, rep
 
 ## Disaster response intelligence loop
 
-[Historical animated illustration: A practice SOS moves from citizen report through triage and dispatch, responder milestones, and shelter check-in.](docs/assets/readme-gifs/response-workflow.gif)
+![response workflow — illustrated execution trace](docs/assets/readme-v3/visual-response-workflow.svg)
+
+[Original animation](docs/assets/readme-gifs/response-workflow.gif)
 
 <details>
-<summary>Detailed response workflow — monochrome vector diagram</summary>
+<summary>Detailed response workflow — complete technical diagram</summary>
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
@@ -683,7 +685,9 @@ A browser can use a manual practice location or, with permission, use GPS to sug
 
 The browser records the report and its identifier before sending. If connectivity fails before the receipt comes back, a later attempt uses the same identifier. The server can return the existing incident, and the browser records delivery once it receives that receipt.
 
-![The browser saves ID demo-42 offline, retries the same ID after reconnect, and marks the report sent after it receives a receipt.](docs/assets/readme-gifs/offline-sync.gif)
+![offline sync — illustrated execution trace](docs/assets/readme-v3/visual-offline-sync.svg)
+
+[Original animation](docs/assets/readme-gifs/offline-sync.gif)
 
 <details>
 <summary>Detailed synchronization sequence</summary>
@@ -1043,10 +1047,12 @@ flowchart TB
 
 ## System architecture
 
-[Historical animated illustration: A same-origin browser request goes through Vercel to Render, commits to Neon, and prompts the browser to refresh via a direct secure WebSocket event.](docs/assets/readme-gifs/system-architecture.gif)
+![system architecture — illustrated execution trace](docs/assets/readme-v3/visual-system-architecture.svg)
+
+[Original animation](docs/assets/readme-gifs/system-architecture.gif)
 
 <details>
-<summary>Detailed system architecture — monochrome vector diagram</summary>
+<summary>Detailed system architecture — complete technical diagram</summary>
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
@@ -1118,6 +1124,8 @@ flowchart TB
 <p align="center"><img src="docs/assets/readme-v3/note-streaming.svg" width="100%" alt="Note"></p>
 
 ### Optional streaming architecture — event and cache paths
+
+![Optional Kafka and STOMP event paths — conceptual execution trace](docs/assets/readme-v3/visual-streaming-architecture.svg)
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#111111","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#555555","signalColor":"#111111","signalTextColor":"#111111","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
@@ -1208,7 +1216,9 @@ Observed throughput increased 4.70x and P95 receipt latency decreased 83.1%. Tun
 
 ### Historical 2.0 simulation and policy comparison
 
-![Across nine paired synthetic runs, FIFO reached 92 of 141 critical reports and HydroGrid reached 135. HydroGrid reached 11 fewer reports overall.](docs/assets/readme-gifs/paired-benchmark.gif)
+![paired benchmark — illustrated execution trace](docs/assets/readme-v3/visual-paired-benchmark.svg)
+
+[Original animation](docs/assets/readme-gifs/paired-benchmark.gif)
 
 <details>
 <summary>Detailed comparison workflow</summary>
@@ -1296,7 +1306,9 @@ Open [localhost:8080](http://127.0.0.1:8080/). Use another loopback port with `H
 
 ## Complete Software Development Lifecycle — Built with Codex
 
-![The project moves through understand and plan, build and test, review and document, then ship and automate.](docs/assets/readme-gifs/development-lifecycle.gif)
+![development lifecycle — illustrated execution trace](docs/assets/readme-v3/visual-development-lifecycle.svg)
+
+[Original animation](docs/assets/readme-gifs/development-lifecycle.gif)
 
 <details>
 <summary>Static development lifecycle</summary>

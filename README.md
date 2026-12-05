@@ -467,7 +467,13 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 - **Optimization:** 4.70× observed throughput and 83.1% lower p95 receipt latency versus the original relay in separate CI runs.
 - **Verification:** [Main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852) passed. These are revision-specific local and CI measurements, not production guarantees.
 
-[**Product full demo**](https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link)
+<p align="center">
+  <a href="https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link">
+    <img src="docs/assets/readme-v3/product-full-demo.svg" width="100%" alt="HydroGrid 3.0 — Product Full Demo. Click to watch the complete video on Google Drive.">
+  </a>
+</p>
+
+<p align="center"><a href="https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link"><b>Product full demo</b></a></p>
 
 ---
 

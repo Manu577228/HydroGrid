@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">HydroGrid 3.0 — Product Full Demo</title><desc id="desc">Click to watch the full demo. Every SOS counts. Citizen SOS, dispatch, routing, shelters and analytics.</desc>
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f2f6fb"/></linearGradient>
+<linearGradient id="blue" x2=".2" y2="1"><stop stop-color="#52a7ff"/><stop offset="1" stop-color="#1356bf"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff7770"/><stop offset="1" stop-color="#e84343"/></linearGradient>
+<linearGradient id="wave"><stop stop-color="#d7e9ff"/><stop offset="1" stop-color="#f6f9ff"/></linearGradient>
+<filter id="shadow" x="-30%" y="-40%" width="160%" height="190%"><feDropShadow dx="0" dy="15" stdDeviation="20" flood-color="#304a6c" flood-opacity=".15"/></filter>
+<clipPath id="map"><rect x="474" y="367" width="577" height="280" rx="16"/></clipPath>
+</defs>
+<rect x="12" y="12" width="1576" height="876" rx="32" fill="url(#bg)" stroke="#dce4ef" stroke-width="2"/>
+<path d="M14 15H340Q224 174 14 196Z" fill="#eaf1fc"/><path d="M1586 38Q1260 160 1080 353L1586 216Z" fill="#edf2fa"/>
+<path d="M14 677Q230 708 430 888H14Z" fill="url(#wave)"/><path d="M1586 715Q1390 758 1160 888H1586Z" fill="url(#wave)"/>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+<text x="800" y="135" font-size="106" font-weight="800" letter-spacing="-5" fill="#202936">HydroGrid <tspan fill="#2375df">3.0</tspan></text>
+<rect x="485" y="166" width="630" height="70" rx="35" fill="#e1edfd"/>
+<text x="800" y="216" font-size="52" font-weight="700" fill="#273344">Product Full Demo</text>
+<path d="M445 282H541M1059 282H1155" stroke="#cbd5e2" stroke-width="3" stroke-linecap="round"/>
+<text x="800" y="300" font-size="45" font-style="italic" fill="#263445">Every <tspan fill="#ed514f" font-weight="700">SOS</tspan> counts</text>
+</g>
+<g filter="url(#shadow)">
+<g transform="rotate(-6 360 522)"><rect x="165" y="428" width="330" height="195" rx="25" fill="#f9fbff" stroke="#fff" stroke-width="3"/><path d="M192 464H299" stroke="#becde1" stroke-width="9" stroke-linecap="round"/><path d="M190 586Q230 536 263 551T335 520T407 477V600H190Z" fill="#c5dfff"/><path d="M190 586Q230 536 263 551T335 520T407 477" fill="none" stroke="#75aef5" stroke-width="5"/></g>
+<g transform="rotate(6 1230 522)"><rect x="1110" y="428" width="325" height="195" rx="25" fill="#f9fbff" stroke="#fff" stroke-width="3"/><g fill="#e5edf8"><rect x="1175" y="467" width="220" height="31" rx="8"/><rect x="1175" y="520" width="220" height="31" rx="8"/><rect x="1175" y="570" width="220" height="31" rx="8"/></g><g fill="#428ff5"><circle cx="1150" cy="482" r="10"/><circle cx="1150" cy="535" r="10"/><circle cx="1150" cy="585" r="10"/></g></g>
+<rect x="351" y="348" width="898" height="319" rx="29" fill="#f9fbff" stroke="#fff" stroke-width="4"/>
+<rect x="365" y="363" width="97" height="289" rx="14" fill="#eef3fa"/>
+<g fill="#a9bcd4"><circle cx="382" cy="381" r="5"/><circle cx="399" cy="381" r="5"/><circle cx="416" cy="381" r="5"/></g>
+<rect x="378" y="402" width="70" height="47" rx="11" fill="#d6e6ff"/>
+<path d="M393 426l20-17 20 17h-8v15h-24v-15Z" fill="#347fe2"/>
+<g fill="none" stroke="#8294aa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M400 483h25l-4-6v-8a9 9 0 0 0-18 0v8Z"/><path d="M405 486h7"/><path d="M397 519h32v14h-32z M402 519l5-9h12l5 9"/><circle cx="404" cy="535" r="3"/><circle cx="422" cy="535" r="3"/><path d="M396 567v18m0-8h34v8m-28-15h10v7m0-7h17v7"/><path d="M400 626v-13m12 13v-22m12 22v-30"/></g>
+<g clip-path="url(#map)">
+<rect x="474" y="367" width="577" height="280" fill="#eaf0f6"/>
+<path d="M474 593Q556 552 633 607T785 645L858 647Q757 580 682 570T474 565Z" fill="#b9dafa"/>
+<g fill="#d1e9df"><path d="M530 376l67 13-20 51-61-17Z"/><path d="M869 435l75-13 30 63-66 25Z"/><path d="M967 574l84-35v108h-46Z"/><path d="M687 399l50-31 28 42-47 35Z"/></g>
+<g stroke="#fff" stroke-width="11" fill="none"><path d="M490 367L905 647M474 476L745 647M611 367L1010 647M800 367L1051 553M474 584L842 367M603 647L1051 400M474 425L1051 523M747 647L1051 471"/></g>
+<path d="M555 511L608 543 655 582 715 557 778 510 839 520 914 468 1004 452" stroke="#3089f5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#3089f5" stroke-width="3" fill="#fff"><circle cx="608" cy="543" r="5"/><circle cx="655" cy="582" r="5"/><circle cx="914" cy="468" r="5"/></g>
+<g transform="translate(555 493)"><circle r="52" fill="#ff6b65" opacity=".12"/><circle r="35" fill="#ff6b65" opacity=".12"/><path d="M0 36C-12 22-29 4-29-12a29 29 0 0 1 58 0C29 4 12 22 0 36Z" fill="#ef514e" stroke="#fff" stroke-width="3"/><text y="-5" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">SOS</text></g>
+<g transform="translate(1004 435)"><path d="M0 29C-10 16-21 3-21-10a21 21 0 0 1 42 0C21 3 10 16 0 29Z" fill="#267dec" stroke="#fff" stroke-width="2"/><circle cy="-10" r="9" fill="#fff"/></g>
+</g>
+<rect x="1065" y="367" width="168" height="153" rx="13" fill="#fff" stroke="#edf1f7"/>
+<rect x="1084" y="388" width="130" height="10" rx="5" fill="#ccd9e9"/><rect x="1084" y="407" width="77" height="8" rx="4" fill="#dbe5f1"/>
+<g fill="#69a7f7"><rect x="1085" y="482" width="14" height="20" rx="3"/><rect x="1107" y="471" width="14" height="31" rx="3"/><rect x="1129" y="459" width="14" height="43" rx="3"/><rect x="1151" y="465" width="14" height="37" rx="3"/><rect x="1173" y="444" width="14" height="58" rx="3"/><rect x="1195" y="430" width="14" height="72" rx="3"/></g>
+<rect x="1065" y="530" width="168" height="117" rx="13" fill="#fff" stroke="#edf1f7"/><circle cx="1115" cy="589" r="27" fill="none" stroke="#d9e9ff" stroke-width="15"/><circle cx="1115" cy="589" r="27" fill="none" stroke="#448ef1" stroke-width="15" stroke-dasharray="107 170" transform="rotate(-90 1115 589)"/><path d="M1160 579h53m-53 16h40" stroke="#ccd9e9" stroke-width="8" stroke-linecap="round"/>
+</g>
+<g filter="url(#shadow)"><circle cx="795" cy="509" r="105" fill="#fff"/><circle cx="795" cy="509" r="94" fill="url(#blue)"/><path d="M769 471Q765 466 765 477V541Q765 550 774 545L828 515Q838 509 828 503Z" fill="#fff"/></g>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+<rect x="440" y="707" width="720" height="77" rx="38.5" fill="url(#red)" stroke="#fff" stroke-width="2"/>
+<path d="M485 729v33l29-16.5Z" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="4"/>
+<text x="825" y="756" fill="#fff" font-size="36" font-weight="700">Click to watch the full demo</text>
+<text x="800" y="838" fill="#48566a" font-size="28">Citizen SOS <tspan fill="#2375df"> · </tspan> Dispatch <tspan fill="#2375df"> · </tspan> Routing <tspan fill="#2375df"> · </tspan> Shelters <tspan fill="#2375df"> · </tspan> Analytics</text>
+</g>
+</svg>

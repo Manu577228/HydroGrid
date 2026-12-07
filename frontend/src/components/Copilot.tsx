@@ -1,3 +1,24 @@
+/*
+ * ╔═════════════════════════════════════════════════════════════════════════════════════╗
+ * ║                                                                                     ║
+ * ║  █   █  ███  █   █ █   █     ████  █   █  ███  ████   ███  ████  █   █  ███    ███  ║
+ * ║  ██ ██ █   █ ██  █ █   █     █   █ █   █ █   █ █   █ █   █ █   █ █   █ █   █     █  ║
+ * ║  █ █ █ █████ █ █ █ █   █     ████  █████ █████ ████  █████ █   █ █ █ █ █████     █  ║
+ * ║  █   █ █   █ █  ██ █   █     █   █ █   █ █   █ █  █  █   █ █   █ ██ ██ █   █ █   █  ║
+ * ║  █   █ █   █ █   █  ███      ████  █   █ █   █ █   █ █   █ ████  █   █ █   █  ███   ║
+ * ║                                                                                     ║
+ * ║  HYDROGRID    — Designed & Developed                                                ║
+ * ║                                                                                     ║
+ * ║  AUTHOR    : Manu Bharadwaj                                                         ║
+ * ║  GITHUB    : https://github.com/Manu577228                                          ║
+ * ║  YOUTUBE   : https://www.youtube.com/@code-with-Bharadwaj                           ║
+ * ║  PORTFOLIO : https://manu-bharadwaj-portfolio.vercel.app/                           ║
+ * ║                                                                                     ║
+ * ║  © 2026 Manu Bharadwaj. All rights reserved.                                        ║
+ * ║                                                                                     ║
+ * ╚═════════════════════════════════════════════════════════════════════════════════════╝
+ */
+
 import { useState, useEffect, useId, useRef, type Ref } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowUpRight, Bot, ChevronDown, ChevronUp, LoaderCircle, RefreshCw, Send, ShieldCheck, Sparkles, X } from 'lucide-react'

@@ -1,3 +1,24 @@
+/*
+ * ╔═════════════════════════════════════════════════════════════════════════════════════╗
+ * ║                                                                                     ║
+ * ║  █   █  ███  █   █ █   █     ████  █   █  ███  ████   ███  ████  █   █  ███    ███  ║
+ * ║  ██ ██ █   █ ██  █ █   █     █   █ █   █ █   █ █   █ █   █ █   █ █   █ █   █     █  ║
+ * ║  █ █ █ █████ █ █ █ █   █     ████  █████ █████ ████  █████ █   █ █ █ █ █████     █  ║
+ * ║  █   █ █   █ █  ██ █   █     █   █ █   █ █   █ █  █  █   █ █   █ ██ ██ █   █ █   █  ║
+ * ║  █   █ █   █ █   █  ███      ████  █   █ █   █ █   █ █   █ ████  █   █ █   █  ███   ║
+ * ║                                                                                     ║
+ * ║  HYDROGRID    — Designed & Developed                                                ║
+ * ║                                                                                     ║
+ * ║  AUTHOR    : Manu Bharadwaj                                                         ║
+ * ║  GITHUB    : https://github.com/Manu577228                                          ║
+ * ║  YOUTUBE   : https://www.youtube.com/@code-with-Bharadwaj                           ║
+ * ║  PORTFOLIO : https://manu-bharadwaj-portfolio.vercel.app/                           ║
+ * ║                                                                                     ║
+ * ║  © 2026 Manu Bharadwaj. All rights reserved.                                        ║
+ * ║                                                                                     ║
+ * ╚═════════════════════════════════════════════════════════════════════════════════════╝
+ */
+
 .responder-workspace { display: grid; gap: 16px; min-width: 0; }
 .responder-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 .responder-overview > div { min-width: 0; padding: clamp(10px, 1.5vw, 17px); }

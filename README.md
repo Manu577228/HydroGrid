@@ -126,9 +126,21 @@ The route tool is a browser distance/speed calculation, not the Java dispatch en
 
 The hosted graph had zero blocked roads, so the identical results are expected. The assistant's earlier broad answer estimated 4–5 minutes for this pair, inconsistent with the deterministic result; the exact follow-up corrects that estimate. Raw LLM tool-call traces, behavior under nonzero hosted closures, independent signed-out access and external peer interoperability remain unverified. Screenshots show the actual developer session, not proof of every runtime behavior.
 
-### Screenshot evidence
+### Screenshot evidence — real browser session
 
-Three developer captures document the real-model connection, initial graph response and exact route result. See [screenshot evidence notes](docs/evidence/cognizant/README.md) for the capture list and verification scope.
+Developer captures from 10 December 2026 (IST), showing the deployed Cognizant edition with a real model and its connected tools. [Original captures and evidence notes](docs/evidence/cognizant/README.md).
+
+<p align="center"><img src="docs/evidence/cognizant/01-real-llm-road-status.webp" width="100%" alt="Real LLM connection and exercise road-status response"></p>
+
+<p align="center"><em>Figure 1 — Real LLM connection and exercise road-status response.</em></p>
+
+<p align="center"><img src="docs/evidence/cognizant/02-browser-interface.webp" width="100%" alt="Agentic Desk browser interface and connected website actions"></p>
+
+<p align="center"><em>Figure 2 — Agentic Desk browser interface and connected website actions.</em></p>
+
+<p align="center"><img src="docs/evidence/cognizant/03-exact-route-result.webp" width="100%" alt="Exact N01 to N08 route comparison — 7.76 minutes in both scenarios"></p>
+
+<p align="center"><em>Figure 3 — Exact N01 to N08 route comparison — 7.76 minutes in both scenarios.</em></p>
 
 ### Competition scope
 

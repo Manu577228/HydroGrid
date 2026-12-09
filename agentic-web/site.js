@@ -1,0 +1,4 @@
+import { exerciseGraph,evidence } from "./site-actions.js";
+const result=document.querySelector("#result");
+for(const [id,read] of [["graph",exerciseGraph],["evidence",evidence]])document.querySelector("#"+id).addEventListener("click",async()=>{result.textContent="Reading…";try{result.textContent=JSON.stringify(await read(),null,2);}catch(e){result.textContent="Unavailable: "+e.message;}});
+try{const {boot}=await import("./runtime/index.js");const siteBase=new URL("./",import.meta.url).href;await boot("#agent-app",{originUrl:siteBase,sandboxWorkerUrl:new URL("runtime/sandbox-worker.js",siteBase).href});document.querySelector("#assistant-status").textContent="Assistant loaded. Configure your model provider in settings.";}catch(e){document.querySelector("#assistant-status").textContent="Assistant unavailable. Public data buttons remain usable.";console.error(e);}

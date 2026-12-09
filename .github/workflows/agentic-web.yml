@@ -1,0 +1,27 @@
+name: Open Agentic Web verification
+on:
+  pull_request:
+    paths: ['agentic-web/**', '.github/workflows/agentic-web.yml']
+  push:
+    branches: ['feature/hydrogrid-open-agentic-web']
+    paths: ['agentic-web/**', '.github/workflows/agentic-web.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agentic-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydrogrid-agentic-web
+          path: agentic-web/dist

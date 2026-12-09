@@ -1,0 +1,79 @@
+{
+  "brand": "HydroGrid | Open Agentic Desk",
+  "networks": [
+    {
+      "name": "hydrogrid",
+      "front_man": "hydrogrid_assistant",
+      "hocon": "./hydrogrid.network.json",
+      "description": "Read public synthetic HydroGrid graph data, compare modeled routes and inspect dispatch evidence. No real emergency operations.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Is HydroGrid ready for a synthetic exercise?",
+        "Which exercise roads are blocked?",
+        "Compare routes between two exercise nodes.",
+        "What does the dispatch benchmark demonstrate?",
+        "Can you dispatch a real rescue unit?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No outgoing peers; read-only public exercise data."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hydrogrid",
+    "front_man": "hydrogrid_assistant",
+    "available": false,
+    "reason": "Static browser bundle; no public MCP facade."
+  },
+  "theme": {
+    "primary": "#075985"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hydrogrid",
+        "front_man": "hydrogrid_assistant",
+        "aliases": [
+          "hydrogrid",
+          "hydrogrid_assistant"
+        ],
+        "url": "hydrogrid"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_exercise_status",
+      "get_exercise_graph",
+      "compare_exercise_routes",
+      "get_dispatch_evidence"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+import test from "node:test";import assert from "node:assert/strict";import {projectGraph,shortest,compareRoutes,readPublic,definitions,evidence} from "../site-actions.js";
+const raw={nodes:[{id:"A",label:"A"},{id:"B",label:"B"},{id:"C",label:"C"}],roads:[{id:"AB",from:"A",to:"B",distanceKm:1,speedKph:60},{id:"BC",from:"B",to:"C",distanceKm:1,speedKph:60},{id:"AC",from:"A",to:"C",distanceKm:5,speedKph:60}],blockedRoadIds:["AB"],intensity:40,private:"do not return"};
+test("projection strips private fields",()=>{assert.equal(projectGraph(raw).private,undefined);assert.equal(projectGraph(raw).synthetic,true);});
+test("closure-aware route",()=>{const g=projectGraph(raw);assert.equal(shortest(g,"A","C",false).minutes,2);assert.equal(shortest(g,"A","C",true).minutes,5);});
+test("unreachable",()=>{const g=projectGraph({...raw,blockedRoadIds:["AB","AC"]});assert.equal(shortest(g,"A","C").reachable,false);});
+test("invalid endpoint and invalid road",()=>{assert.throws(()=>shortest(projectGraph(raw),"X","A"));assert.throws(()=>projectGraph({...raw,roads:[{...raw.roads[0],speedKph:0}]}));});
+test("read allowlist and credential omission",async()=>{await assert.rejects(readPublic("incidents"));await readPublic("health",async(url,options)=>{assert.equal(options.credentials,"omit");assert.equal(options.method,"GET");return {ok:true,json:async()=>({status:"UP"})};});});
+test("HTTP failure",async()=>{await assert.rejects(readPublic("graph",async()=>({ok:false,status:503})));});
+test("comparison uses one shared graph snapshot",async()=>{let calls=0;const r=await compareRoutes({from:"A",to:"C"},async()=>{calls++;return {ok:true,json:async()=>raw};});assert.equal(calls,1);assert.equal(r.closureAware.minutes,5);});
+test("all tools read-only and benchmark tradeoff disclosed",()=>{assert.equal(definitions().length,4);assert.ok(definitions().every(x=>x.effect==="read"));assert.equal(evidence().policies[2].criticalServed,138);assert.ok(evidence().limitations.includes("reduces total"));});

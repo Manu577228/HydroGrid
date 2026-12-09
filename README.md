@@ -49,6 +49,10 @@ All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fo
 
 <p align="center"><img src="docs/assets/readme-v3/sec-01.svg" width="100%" alt="Section 1 of 22 — Technology stack — what powers HydroGrid 3.0"></p>
 
+## Open Agentic Web — Cognizant integration candidate
+
+HydroGrid's original disaster-response application and Build with Codex evidence remain intact. A separate [Open Agentic Desk](agentic-web/README.md) adds a portable agent-network definition, the pinned Cognizant browser runtime build, visitor-configurable inference and four read-only synthetic exercise tools. It uses public HydroGrid graph and health endpoints, compares modeled routes in the browser and reports recorded benchmark tradeoffs. No operational writes or private workspace data are exposed. Official validator, separate HTTPS deployment and live model acceptance are release gates; this is not a claim of competition eligibility or live integration yet.
+
 ## Technology stack — what powers HydroGrid 3.0
 
 The stack below distinguishes application dependencies, infrastructure, external data and engineering tools. Kafka and Redis are optional extensions, not requirements for the ordinary exercise.

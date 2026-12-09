@@ -49,9 +49,68 @@ All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fo
 
 <p align="center"><img src="docs/assets/readme-v3/sec-01.svg" width="100%" alt="Section 1 of 22 — Technology stack — what powers HydroGrid 3.0"></p>
 
-## Open Agentic Web — Cognizant integration candidate
+## Open Agentic Web — Cognizant Open Agentic Web Challenge
 
-HydroGrid's original disaster-response application and Build with Codex evidence remain intact. A separate [Open Agentic Desk](agentic-web/README.md) adds a portable agent-network definition, the pinned Cognizant browser runtime build, visitor-configurable inference and four read-only synthetic exercise tools. It uses public HydroGrid graph and health endpoints, compares modeled routes in the browser and reports recorded benchmark tradeoffs. No operational writes or private workspace data are exposed. Official validator, separate HTTPS deployment and live model acceptance are release gates; this is not a claim of competition eligibility or live integration yet.
+**HydroGrid Open Agentic Desk** is a dedicated, deployed extension of HydroGrid 3.0 for the [Cognizant Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). It preserves the original GFG / Build with Codex application and evidence, adding a portable, browser-executed, read-only agent that grounds disaster exercise questions in public HydroGrid data.
+
+**[Launch Agentic Desk](https://hydrogrid-agentic-desk.vercel.app/)** · [Original HydroGrid 3.0](https://hydrogrid-response.vercel.app/) · [Agent manifest](https://hydrogrid-agentic-desk.vercel.app/agent-manifest.json) · [Portable network JSON](https://hydrogrid-agentic-desk.vercel.app/hydrogrid.network.json) · [Source and setup](agentic-web/README.md) · [Official MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+
+### Architecture and implementation
+
+```mermaid
+flowchart LR
+    U[Visitor] --> R[Cognizant browser runtime]
+    N[Portable Neuro SAN network JSON] --> R
+    R --> L[Visitor-selected LLM / BYOK]
+    R --> T[Four typed read-only site actions]
+    T --> P[Public health and exercise graph APIs]
+    T --> D[Deterministic browser route comparison]
+    T --> E[Historical dispatch benchmark]
+    P --> H[Existing HydroGrid Java / PostGIS backend]
+```
+
+- Official Cognizant reference runtime and validator pinned to [upstream revision 349b090](https://github.com/cognizant-ai-labs/agentic-web/commit/349b090563e414c23acffd620d690e30dfa60952), with upstream license notices preserved.
+- Data-only Neuro SAN network, public manifest, generated discovery and bridge artifacts, browser orchestration and visitor-controlled inference.
+- Real model exercised by the developer: `openai/gpt-oss-120b`, on 10 December 2026 (IST); no mock inference in that session.
+- Dedicated HTTPS Vercel deployment from [merge commit 7fc6d40](https://github.com/Manu577228/HydroGrid/commit/7fc6d40c4f4f01bb9054baff403b145179e864c9). Production and original HydroGrid are separate projects.
+
+| Website action | Grounded capability |
+| --- | --- |
+| `get_exercise_status` | Public readiness and synthetic-exercise flag |
+| `get_exercise_graph` | Public modeled road network, labels and closure IDs |
+| `compare_exercise_routes` | Baseline versus closure-aware Dijkstra travel-time estimates on one graph snapshot |
+| `get_dispatch_evidence` | Historical paired synthetic simulation results and tradeoffs |
+
+The route tool is a browser distance/speed calculation, not the Java dispatch engine or real navigation advice. No private incidents, GPS, account tokens, dispatch, SOS submissions or shelter writes are exposed. The chosen inference provider receives chat messages and public tool data; users should not put private information into chat. External peer interoperability is not demonstrated; outgoing peers are disabled and bridge reads are restricted to same origin.
+
+### Live acceptance evidence — 10 December 2026 (IST)
+
+| Verification | Observed result |
+| --- | --- |
+| [Agentic CI](https://github.com/Manu577228/HydroGrid/actions/runs/48399097769) | Eight automated tests, official network build and validator check passed |
+| [Original application post-merge CI](https://github.com/Manu577228/HydroGrid/actions/runs/48400087730) | Backend, release and streaming jobs passed |
+| Production hosting | Vercel READY; deployed Git revision verified |
+| Website, manifest, network and runtime entry | HTTP 200 through Vercel fetch |
+| Public API | Health UP, synthetic true; graph endpoint HTTP 200 |
+| Real browser interaction | Developer screenshots and transcript show real GPT-OSS-120B and four registered actions |
+| Exact route comparison | Independently recomputed from the hosted graph; matches the developer's second response |
+
+**Reproducible route test:** Ask “Compare the route from N01 to N08 using website_compare_exercise_routes. Return the exact tool results, including baseline and closure-aware travel times. Do not estimate.”
+
+| Scenario | Reachable | Minutes | Nodes | Roads |
+| --- | --- | ---: | --- | --- |
+| Baseline | Yes | 7.76 | N01 → N02 → N03 → N08 | R01, R02, R30 |
+| Closure-aware | Yes | 7.76 | N01 → N02 → N03 → N08 | R01, R02, R30 |
+
+The hosted graph had zero blocked roads, so the identical results are expected. The assistant's earlier broad answer estimated 4–5 minutes for this pair, inconsistent with the deterministic result; the exact follow-up corrects that estimate. Raw LLM tool-call traces, behavior under nonzero hosted closures, independent signed-out access and external peer interoperability remain unverified. Screenshots show the actual developer session, not proof of every runtime behavior.
+
+### Screenshot evidence
+
+Three developer captures document the real-model connection, initial graph response and exact route result. See [screenshot evidence notes](docs/evidence/cognizant/README.md) for the capture list and verification scope.
+
+### Competition scope
+
+This integration was added separately on 10 December 2026 with ChatGPT assistance; it is not represented as historical Codex CLI evidence. The original HydroGrid implementation, demo and GFG evidence remain distinct. Official validator success and the live test support the technical submission, but organizer eligibility, licensing requirements, cross-event originality rules and final judging are not independently certified.
 
 ## Technology stack — what powers HydroGrid 3.0
 

@@ -57,17 +57,39 @@ All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fo
 
 ### Architecture and implementation
 
+![Open Agentic Web — illustrated execution trace](docs/assets/readme-v3/visual-agentic-architecture.svg)
+
+<details>
+<summary>Detailed agentic architecture — complete technical diagram</summary>
+
 ```mermaid
-flowchart LR
-    U[Visitor] --> R[Cognizant browser runtime]
-    N[Portable Neuro SAN network JSON] --> R
-    R --> L[Visitor-selected LLM / BYOK]
-    R --> T[Four typed read-only site actions]
-    T --> P[Public health and exercise graph APIs]
-    T --> D[Deterministic browser route comparison]
-    T --> E[Historical dispatch benchmark]
-    P --> H[Existing HydroGrid Java / PostGIS backend]
+%%{init: {"theme":"base","themeVariables":{"darkMode":false,"background":"#ffffff","mainBkg":"#ffffff","primaryColor":"#ffffff","primaryTextColor":"#111111","primaryBorderColor":"#111111","secondaryColor":"#eeeeee","tertiaryColor":"#f5f5f5","lineColor":"#e05252","textColor":"#111111","fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","clusterBkg":"#f5f5f5","clusterBorder":"#333333","edgeLabelBackground":"#ffffff","actorBkg":"#ffffff","actorBorder":"#111111","actorTextColor":"#111111","actorLineColor":"#b77777","signalColor":"#e05252","signalTextColor":"#e05252","labelBoxBkgColor":"#ffffff","labelBoxBorderColor":"#111111","labelTextColor":"#111111","noteBkgColor":"#eeeeee","noteBorderColor":"#333333","noteTextColor":"#111111","activationBkgColor":"#eeeeee","activationBorderColor":"#111111","sequenceNumberColor":"#ffffff","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#eeeeee"}}}%%
+flowchart TB
+    User["Visitor · synthetic exercise only"]
+    subgraph Browser["Cognizant browser runtime · separate Vercel site"]
+        direction TB
+        UI["Agentic Desk · chat and provider settings"]
+        Runtime["Reference runtime · portable Neuro SAN network"]
+        Tools["Four typed read-only website actions"]
+        UI --> Runtime --> Tools
+        Manifest["Public manifest and network JSON"] --> Runtime
+        Tools --> Graph["Public health and graph reads"]
+        Tools --> Route["Browser Dijkstra · baseline vs closures"]
+        Graph --> Route
+        Tools --> Evidence["Historical synthetic benchmark"]
+    end
+    User --> UI
+    Runtime <-->|"Visitor-selected inference"| Model["LLM provider · BYOK"]
+    Graph -->|"Anonymous GET only"| Proxy["Vercel API rewrites"]
+    Proxy --> API["Existing HydroGrid Spring Boot API"]
+    API --> Store["PostGIS · exercise graph"]
+    Git["GitHub · pinned official runtime"] --> CI["Eight tests and official validator"] --> Browser
+    classDef mono fill:#f5f5f5,stroke:#111111,color:#111111,stroke-width:2px
+    class User,UI,Runtime,Tools,Manifest,Graph,Route,Evidence,Model,Proxy,API,Store,Git,CI mono
+    linkStyle default stroke:#e05252,stroke-width:3px
 ```
+
+</details>
 
 - Official Cognizant reference runtime and validator pinned to [upstream revision 349b090](https://github.com/cognizant-ai-labs/agentic-web/commit/349b090563e414c23acffd620d690e30dfa60952), with upstream license notices preserved.
 - Data-only Neuro SAN network, public manifest, generated discovery and bridge artifacts, browser orchestration and visitor-controlled inference.

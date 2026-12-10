@@ -55,6 +55,27 @@ All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fo
 
 **[Launch Agentic Desk](https://hydrogrid-agentic-desk.vercel.app/)** · [Original HydroGrid 3.0](https://hydrogrid-response.vercel.app/) · [Agent manifest](https://hydrogrid-agentic-desk.vercel.app/agent-manifest.json) · [Portable network JSON](https://hydrogrid-agentic-desk.vercel.app/hydrogrid.network.json) · [Source and setup](agentic-web/README.md) · [Official MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
 
+
+### Public navigation and judge access — 11 December 2026 (IST)
+
+The original [HydroGrid production website](https://hydrogrid-response.vercel.app/) now includes an **Agentic AI Desk** link in its desktop public navigation and the Intelligence section of its workspace sidebar and mobile navigation drawer. It opens the independent Agentic Desk in a new tab, without changing existing exercise workflows, backend authorization, database configuration or adding frontend dependencies.
+
+1. Open HydroGrid and select **Agentic AI Desk** (on mobile: open the navigation menu, then Intelligence).
+2. In the Agentic Desk provider settings, configure your own Groq API key and select the supported model (the developer used `openai/gpt-oss-120b`).
+3. Ask the reproducible route question below or query exercise status, road closures and historical dispatch evidence.
+
+**Access and credentials:** Both website interfaces are publicly deployed, but AI inference currently uses bring-your-own-key (BYOK). Each visitor must supply a compatible provider key; the developer's key is not shared with visitors. Public keyless inference, a server-side Groq proxy and associated usage controls have not been implemented. Do not enter private incident or account information in the agent.
+
+| Release check | Recorded result |
+| --- | --- |
+| Navigation integration | [PR #67](https://github.com/Manu577228/HydroGrid/pull/67), merged at [b07a3d6](https://github.com/Manu577228/HydroGrid/commit/b07a3d66e64663f9fdde78c1ddb7b5e9b36d4d5b) |
+| Production domain | Vercel production READY and public alias independently matched to the merge commit after an explicit production deployment |
+| Mobile access | Developer confirmed the navigation works on iPhone |
+| Repeat agent test | Developer supplied a Groq key and reported matching N01 → N08 results: 7.76 minutes in both scenarios, N01 → N02 → N03 → N08, roads R01, R02, R30 |
+| [Post-merge CI #434](https://github.com/Manu577228/HydroGrid/actions/runs/48634519896) | Final outcome not recorded in this navigation update |
+
+The repeated route response matches the earlier documented deterministic reference; it is a developer-reported functional check, not independent inspection of raw model tool calls or proof of keyless public inference.
+
 ### Architecture and implementation
 
 ![Open Agentic Web — illustrated execution trace](docs/assets/readme-v3/visual-agentic-architecture.svg)

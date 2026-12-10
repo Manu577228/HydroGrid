@@ -1391,6 +1391,24 @@ The historical 2.0 split release passed **25 backend tests**, **17 local browser
 
 The integrated 3.0 code at `4f5e1d6` passed [CI #332](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839): **54 backend tests and 28 browser/API checks**. The [final audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) recorded **160 accessibility scans with zero detected issues**, zero frontend runtime and Playwright dependency advisories, and three Java packages with remaining advisory matches. The full frontend dependency tree retains six findings, including one critical. Scanner completion does not establish vulnerability-free software or full WCAG compliance. HydroGrid 3.0 is live at the [production application](https://hydrogrid-response.vercel.app/), with working operation confirmed by the developer on 10 December 2026. The exact hosted commit has not been independently matched to the CI revision above.
 
+### Security assessment — methodology and coverage (10 December 2026)
+
+A read-only, AI-assisted manual source-code review was performed using **OpenAI ChatGPT (GPT-6.2)** and the authenticated **GitHub connector** to retrieve the repository inventory and selected security-sensitive files at [revision `21e0355`](https://github.com/Manu577228/HydroGrid/tree/21e03555718ef52a371824644d64e3e968e141fb). The review covered authentication, JWT handling, authorization entry points, WebSocket isolation, browser token storage, deployment defaults and CI/CD configuration. It was a reporting-only assessment, not a penetration test or automated SAST scan.
+
+| Tool / method | Purpose | Evidence / status |
+| --- | --- | --- |
+| ChatGPT + GitHub connector | Manual static review of selected source and configuration files | Performed on 10 December 2026 |
+| `npm audit` | Frontend and end-to-end dependency advisories | Historical [release audit](https://github.com/Manu577228/HydroGrid/actions/runs/47225519517) |
+| Maven `dependency:list` + [OSV API](https://osv.dev/) | Resolved Java runtime dependency advisory matching | Historical [release audit workflow](.github/workflows/release-audit.yml) |
+| Maven verification + Playwright | Backend and browser/API regression checks | Historical [CI evidence](https://github.com/Manu577228/HydroGrid/actions/runs/47225483839) |
+| [CodeQL](https://github.com/github/codeql), [Semgrep CE](https://github.com/semgrep/semgrep) | Automated static security analysis | Recommended; not executed in this review |
+| [Trivy](https://github.com/aquasecurity/trivy), [Gitleaks](https://github.com/gitleaks/gitleaks), [OSV-Scanner](https://github.com/google/osv-scanner) | Dependencies, configuration and secret scanning | Recommended; not executed in this review |
+| [OWASP ZAP](https://www.zaproxy.org/) | Dynamic web application security testing | Recommended for authorized isolated environments; not executed |
+
+**Preliminary manual review results:** 7 observations (4 medium, 3 low; no critical or high findings established in the reviewed code). These are provisional security and hardening observations, not validated CVSS scores or confirmed exploits. Detailed findings are retained privately for maintainer review. This result is separate from, and does not supersede, the historical dependency advisories documented above, including the critical advisory in the full frontend dependency tree.
+
+**Limitations:** Full repository-wide data-flow analysis, fresh dependency advisory scanning, Git-history secret scanning, fuzzing and dynamic exploitation testing were not performed. No application code, configuration or dependencies were changed during the assessment. No certification or guarantee of security is implied. See [security documentation](docs/security.md) and [testing evidence](docs/testing.md) for existing controls and residual risks.
+
 <p align="center"><img src="docs/assets/readme-v3/sec-17.svg" width="100%" alt="Section 17 of 22 — Run the demo"></p>
 
 ## Run the demo

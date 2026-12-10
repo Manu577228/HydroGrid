@@ -19,35 +19,89 @@
   <a href="docs/evidence/CODEX_EVIDENCE_PACK.md"><b>Codex Evidence Pack</b></a>
 </p>
 
-### HydroGrid in six languages
+## Judge quick start — five-minute review
 
-| Language | *Every SOS counts* | *What it is* | *What it is not* |
-| --- | --- | --- | --- |
-| **English** | Every SOS counts | Real-time disaster response and rescue coordination | A practice exercise — not a real emergency service |
-| **ಕನ್ನಡ** | ಪ್ರತಿ SOS ಮುಖ್ಯ | ನೈಜ-ಸಮಯದ ವಿಪತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ರಕ್ಷಣಾ ಸಮನ್ವಯ | ಅಭ್ಯಾಸ ಮಾತ್ರ — ನಿಜವಾದ ತುರ್ತು ಸೇವೆಯಲ್ಲ |
-| **हिन्दी** | हर SOS मायने रखता है | रीयल-टाइम आपदा प्रतिक्रिया और बचाव समन्वय | केवल अभ्यास — वास्तविक आपातकालीन सेवा नहीं |
-| **తెలుగు** | ప్రతి SOS ముఖ్యమే | రియల్-టైమ్ విపత్తు ప్రతిస్పందన & రక్షణ సమన్వయం | కేవలం అభ్యాసం — నిజమైన అత్యవసర సేవ కాదు |
-| **தமிழ்** | ஒவ்வொரு SOS-ம் முக்கியம் | நிகழ்நேர பேரிடர் மீட்பு ஒருங்கிணைப்பு | பயிற்சி மட்டுமே — உண்மையான அவசர சேவை அல்ல |
-| **മലയാളം** | ഓരോ SOS-ഉം പ്രധാനം | തത്സമയ ദുരന്ത പ്രതികരണവും രക്ഷാ ഏകോപനവും | പരിശീലനം മാത്രം — യഥാർത്ഥ അടിയന്തര സേവനമല്ല |
+**HydroGrid is a synthetic disaster-response practice platform, not an emergency service.** For actual emergencies in India, call [112](https://112.gov.in/).
 
-> **In an emergency in India, call [112](https://112.gov.in/).** · ತುರ್ತು: 112 · आपातकाल: 112 · అత్యవసరం: 112 · அவசரம்: 112 · അടിയന്തരം: 112
+| Review priority | Open directly |
+| --- | --- |
+| Try the product | [Live exercise](https://hydrogrid-response.vercel.app/) · [90-second walkthrough](#experience-hydrogrid-in-90-seconds) |
+| Watch the demo | [Full product video](https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link) · [Judge guide](docs/demo.md) |
+| Test the agent | [Agentic AI Desk](https://hydrogrid-agentic-desk.vercel.app/) · [Access instructions](#public-navigation-and-judge-access--11-december-2026-ist) (visitor's own Groq API key required) |
+| Review technical depth | [12 animated algorithms](#algorithmic-engineering-and-decision-intelligence) · [Architecture](#system-architecture) |
+| Check measured results | [Scientific benchmark](#scientific-benchmark) · [Security and tests](#security-privacy-and-test-evidence) |
+| Review competition evidence | [Codex Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) · [Cognizant Agentic Web](#open-agentic-web--cognizant-open-agentic-web-challenge) |
+| Reproduce locally | [Complete setup](#complete-setup--from-zero-to-a-working-application) |
 
-<details>
-<summary><b>Typography system used in this README's graphics</b></summary>
+The full original documentation follows. Existing illustrated section numbers are retained as artwork identifiers, not the reading order.
 
-| Role | Typeface | Where you see it |
+<p align="center"><img src="docs/assets/readme-v3/sec-03.svg" width="100%" alt="Section 3 of 22 — Start here — project at a glance"></p>
+
+## Start here — project at a glance
+
+- **What:** A full-stack disaster-response practice platform that connects a citizen's SOS to human-confirmed rescue dispatch, responder milestones and shelter admission.
+- **Why:** Connectivity failures, competing rescue requests, limited fleet capacity and blocked roads make coordination difficult.
+- **Who:** Citizens, coordinators, responders and shelter operators, with separately authorized private field and agency workflows.
+- **How:** Durable browser outboxes, deterministic triage and graph algorithms, transactional state changes, scoped real-time updates and reproducible simulations.
+- **What is new in 3.0:** Fleet-wide advisory, multi-instance real-time delivery, observability, optional Kafka event streaming and Redis public-data caching.
+- **What it is not:** An operational emergency dispatch service. Exercise incidents and rescue outcomes are synthetic. Use [112](https://112.gov.in/) for real emergencies in India.
+
+### Quick navigation
+
+- [Product demonstrations](#product-demo--video-showcase)
+- [Try the exercise](#experience-hydrogrid-in-90-seconds)
+- [Step-by-step role guide](#step-by-step-role-guide)
+- [Algorithms and worked examples](#algorithmic-engineering-and-decision-intelligence)
+- [System architecture](#system-architecture)
+- [Kafka and Redis](#optional-kafka-and-redis-infrastructure)
+- [Scientific benchmarks](#scientific-benchmark)
+- [Security and tests](#security-privacy-and-test-evidence)
+- [Local setup](#run-the-demo)
+- [Codex lifecycle](#complete-software-development-lifecycle--built-with-codex)
+- [Competition evidence](#built-with-codex--competition-evidence)
+- [Limitations](#limitations-and-responsible-use)
+
+### Verified engineering highlights
+
+- **Dispatch:** 138/141 critical reports reached in the experimental 3.0 beam advisory, compared with 92/141 under FIFO; overall coverage trade-offs are documented below.
+- **Load:** 76,209 local HTTP requests with zero failures in the recorded load study.
+- **Streaming:** 200/200 synthetic event receipts, 81.71 events/s observed burst drain throughput, 1.73 s p95 receipt latency.
+- **Optimization:** 4.70× observed throughput and 83.1% lower p95 receipt latency versus the original relay in separate CI runs.
+- **Verification:** [Main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852) passed. These are revision-specific local and CI measurements, not production guarantees.
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link">
+    <img src="docs/assets/readme-v3/product-full-demo.svg" width="100%" alt="HydroGrid 3.0 — Product Full Demo. Click to watch the complete video on Google Drive.">
+  </a>
+</p>
+
+<p align="center"><a href="https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link"><b>Product full demo</b></a></p>
+
+---
+
+**Every SOS Counts.** Practice the path from a citizen’s offline SOS to triage, dispatch, responder updates, and shelter admission. Then replay the same flood scenario under multiple dispatch policies and inspect the trade-offs.
+
+[![HydroGrid checks on main](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Amain)
+
+[Live Vercel app](https://hydrogrid-response.vercel.app/) · [Render fallback](https://hydrogrid-demo-7v9f.onrender.com/) · [Backend health](https://hydrogrid-demo-7v9f.onrender.com/api/health) · [Judge walkthrough](docs/demo.md)
+
+[Codex Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) · [Architecture](docs/architecture/README.md) · [Latest CI](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Amain) · [Benchmark results](docs/benchmarks.md) · [Documentation index](docs/README.md)
+
+HydroGrid is an accountable disaster-response prototype for citizens, coordinators, responders, and shelter operators. A practice report survives interrupted connectivity. A coordinator can inspect its priority, compare equipped units and open routes, then approve a dispatch. Responders and shelter operators record separate milestones, which the dashboard and audit history reflect after commit. **Rescue operations in the exercise are synthetic.** Live Bengaluru shows independently sourced geographic and environmental information. For an emergency in India, use the official 112 service. [Emergency Response Support System](https://112.gov.in/)
+
+**On this page** · [Try the exercise](#experience-hydrogrid-in-90-seconds) · [See the product](#product-showcase) · [Follow its workflows](#disaster-response-intelligence-loop) · [Understand the system](#system-architecture) · [Compare policies](#scientific-benchmark) · [Run locally](#run-the-demo) · [Review the full lifecycle](#complete-software-development-lifecycle--built-with-codex)
+
+<p align="center"><img src="docs/assets/readme-v3/sec-06.svg" width="100%" alt="Section 6 of 22 — Experience HydroGrid in 90 Seconds"></p>
+
+## Experience HydroGrid in 90 Seconds
+
+| Time after load | Try this | Look for |
 | --- | --- | --- |
-| **Headings** | ***Isometra*** | Hero, all 22 section banners, every algorithm GIF title |
-| **Body and translations** | *Playwrite NG Modern* | Sub-titles, GIF trace panels, English captions |
-| **Notes** | *Indie Flower* | Note cards and handwritten annotations inside GIFs |
-| **Signature** | *Mr De Haviland* | Hero, banners, GIF footers and the closing signature |
-| **Symbols** | *Noto Sans Symbols* | Section icons, ① – ⑫ step markers |
-| **Indian scripts** | *Noto Sans Kannada · Devanagari · Telugu · Tamil · Malayalam* | Six-language captions |
+| 0:00–0:20 | Open the [live demo](https://hydrogrid-response.vercel.app/) and choose **Start interactive demo**. Open **Citizen SOS**, select a map location or landmark, and send a fictional report. | The isolated practice workspace opens without registration. The SOS gets a delivery receipt. |
+| 0:20–0:55 | Open **Command center**, select the new report, and inspect its priority, unit recommendation, and route. Choose a compatible report or seeded incident if a recommendation is unavailable. Review and confirm dispatch, then open **Responder console**. | Coordinator approval creates an assignment. The responder can mark departure, arrival, and completion. |
+| 0:55–1:30 | Open **Shelters** to see capacity, **Analytics & audit** to see committed events, and **Simulation lab** to compare the included dispatch policies. | Reservations and admissions have separate counts. The compared policies replay the same scenario inputs. |
 
-All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fonts), and baked into the GIFs, so the typography renders identically everywhere. Fonts are from Google Fonts under the SIL Open Font License.
-</details>
-
-<p align="center"><img src="docs/assets/readme-v3/sec-01.svg" width="100%" alt="Section 1 of 22 — Technology stack — what powers HydroGrid 3.0"></p>
+Free hosting may need about a minute to wake before the first step. The extended walkthrough covers a real browser outage, reconnect and deduplication, an exercise flood detour, and a linked shelter check-in. Use Docker if the hosted service is unavailable. [Verified judge walkthrough](docs/demo.md) · [Two-minute demo storyboard](docs/demo-script.md) · [Local quick start](#run-the-demo)
 
 ## Open Agentic Web — Cognizant Open Agentic Web Challenge
 
@@ -166,6 +220,36 @@ Developer captures from 10 December 2026 (IST), showing the deployed Cognizant e
 ### Competition scope
 
 This integration was added separately on 10 December 2026 with ChatGPT assistance; it is not represented as historical Codex CLI evidence. The original HydroGrid implementation, demo and GFG evidence remain distinct. Official validator success and the live test support the technical submission, but organizer eligibility, licensing requirements, cross-event originality rules and final judging are not independently certified.
+
+### HydroGrid in six languages
+
+| Language | *Every SOS counts* | *What it is* | *What it is not* |
+| --- | --- | --- | --- |
+| **English** | Every SOS counts | Real-time disaster response and rescue coordination | A practice exercise — not a real emergency service |
+| **ಕನ್ನಡ** | ಪ್ರತಿ SOS ಮುಖ್ಯ | ನೈಜ-ಸಮಯದ ವಿಪತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಮತ್ತು ರಕ್ಷಣಾ ಸಮನ್ವಯ | ಅಭ್ಯಾಸ ಮಾತ್ರ — ನಿಜವಾದ ತುರ್ತು ಸೇವೆಯಲ್ಲ |
+| **हिन्दी** | हर SOS मायने रखता है | रीयल-टाइम आपदा प्रतिक्रिया और बचाव समन्वय | केवल अभ्यास — वास्तविक आपातकालीन सेवा नहीं |
+| **తెలుగు** | ప్రతి SOS ముఖ్యమే | రియల్-టైమ్ విపత్తు ప్రతిస్పందన & రక్షణ సమన్వయం | కేవలం అభ్యాసం — నిజమైన అత్యవసర సేవ కాదు |
+| **தமிழ்** | ஒவ்வொரு SOS-ம் முக்கியம் | நிகழ்நேர பேரிடர் மீட்பு ஒருங்கிணைப்பு | பயிற்சி மட்டுமே — உண்மையான அவசர சேவை அல்ல |
+| **മലയാളം** | ഓരോ SOS-ഉം പ്രധാനം | തത്സമയ ദുരന്ത പ്രതികരണവും രക്ഷാ ഏകോപനവും | പരിശീലനം മാത്രം — യഥാർത്ഥ അടിയന്തര സേവനമല്ല |
+
+> **In an emergency in India, call [112](https://112.gov.in/).** · ತುರ್ತು: 112 · आपातकाल: 112 · అత్యవసరం: 112 · அவசரம்: 112 · അടിയന്തരം: 112
+
+<details>
+<summary><b>Typography system used in this README's graphics</b></summary>
+
+| Role | Typeface | Where you see it |
+| --- | --- | --- |
+| **Headings** | ***Isometra*** | Hero, all 22 section banners, every algorithm GIF title |
+| **Body and translations** | *Playwrite NG Modern* | Sub-titles, GIF trace panels, English captions |
+| **Notes** | *Indie Flower* | Note cards and handwritten annotations inside GIFs |
+| **Signature** | *Mr De Haviland* | Hero, banners, GIF footers and the closing signature |
+| **Symbols** | *Noto Sans Symbols* | Section icons, ① – ⑫ step markers |
+| **Indian scripts** | *Noto Sans Kannada · Devanagari · Telugu · Tamil · Malayalam* | Six-language captions |
+
+All fonts are embedded as subsets inside the SVGs (GitHub blocks external web fonts), and baked into the GIFs, so the typography renders identically everywhere. Fonts are from Google Fonts under the SIL Open Font License.
+</details>
+
+<p align="center"><img src="docs/assets/readme-v3/sec-01.svg" width="100%" alt="Section 1 of 22 — Technology stack — what powers HydroGrid 3.0"></p>
 
 ## Technology stack — what powers HydroGrid 3.0
 
@@ -556,62 +640,6 @@ docker compose -p hydrogrid-monitor -f compose.yaml -f compose.monitoring.yaml d
 
 ---
 
-<p align="center"><img src="docs/assets/readme-v3/sec-03.svg" width="100%" alt="Section 3 of 22 — Start here — project at a glance"></p>
-
-## Start here — project at a glance
-
-- **What:** A full-stack disaster-response practice platform that connects a citizen's SOS to human-confirmed rescue dispatch, responder milestones and shelter admission.
-- **Why:** Connectivity failures, competing rescue requests, limited fleet capacity and blocked roads make coordination difficult.
-- **Who:** Citizens, coordinators, responders and shelter operators, with separately authorized private field and agency workflows.
-- **How:** Durable browser outboxes, deterministic triage and graph algorithms, transactional state changes, scoped real-time updates and reproducible simulations.
-- **What is new in 3.0:** Fleet-wide advisory, multi-instance real-time delivery, observability, optional Kafka event streaming and Redis public-data caching.
-- **What it is not:** An operational emergency dispatch service. Exercise incidents and rescue outcomes are synthetic. Use [112](https://112.gov.in/) for real emergencies in India.
-
-### Quick navigation
-
-- [Product demonstrations](#product-demo--video-showcase)
-- [Try the exercise](#experience-hydrogrid-in-90-seconds)
-- [Step-by-step role guide](#step-by-step-role-guide)
-- [Algorithms and worked examples](#algorithmic-engineering-and-decision-intelligence)
-- [System architecture](#system-architecture)
-- [Kafka and Redis](#optional-kafka-and-redis-infrastructure)
-- [Scientific benchmarks](#scientific-benchmark)
-- [Security and tests](#security-privacy-and-test-evidence)
-- [Local setup](#run-the-demo)
-- [Codex lifecycle](#complete-software-development-lifecycle--built-with-codex)
-- [Competition evidence](#built-with-codex--competition-evidence)
-- [Limitations](#limitations-and-responsible-use)
-
-### Verified engineering highlights
-
-- **Dispatch:** 138/141 critical reports reached in the experimental 3.0 beam advisory, compared with 92/141 under FIFO; overall coverage trade-offs are documented below.
-- **Load:** 76,209 local HTTP requests with zero failures in the recorded load study.
-- **Streaming:** 200/200 synthetic event receipts, 81.71 events/s observed burst drain throughput, 1.73 s p95 receipt latency.
-- **Optimization:** 4.70× observed throughput and 83.1% lower p95 receipt latency versus the original relay in separate CI runs.
-- **Verification:** [Main CI](https://github.com/Manu577228/HydroGrid/actions/runs/47293114852) passed. These are revision-specific local and CI measurements, not production guarantees.
-
-<p align="center">
-  <a href="https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link">
-    <img src="docs/assets/readme-v3/product-full-demo.svg" width="100%" alt="HydroGrid 3.0 — Product Full Demo. Click to watch the complete video on Google Drive.">
-  </a>
-</p>
-
-<p align="center"><a href="https://drive.google.com/file/d/1FmsFFsrT8vD9kF-BMhG-OohGTDQN_t1L/view?usp=drive_link"><b>Product full demo</b></a></p>
-
----
-
-**Every SOS Counts.** Practice the path from a citizen’s offline SOS to triage, dispatch, responder updates, and shelter admission. Then replay the same flood scenario under multiple dispatch policies and inspect the trade-offs.
-
-[![HydroGrid checks on main](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Amain)
-
-[Live Vercel app](https://hydrogrid-response.vercel.app/) · [Render fallback](https://hydrogrid-demo-7v9f.onrender.com/) · [Backend health](https://hydrogrid-demo-7v9f.onrender.com/api/health) · [Judge walkthrough](docs/demo.md)
-
-[Codex Evidence Pack](docs/evidence/CODEX_EVIDENCE_PACK.md) · [Architecture](docs/architecture/README.md) · [Latest CI](https://github.com/Manu577228/HydroGrid/actions/workflows/ci.yml?query=branch%3Amain) · [Benchmark results](docs/benchmarks.md) · [Documentation index](docs/README.md)
-
-HydroGrid is an accountable disaster-response prototype for citizens, coordinators, responders, and shelter operators. A practice report survives interrupted connectivity. A coordinator can inspect its priority, compare equipped units and open routes, then approve a dispatch. Responders and shelter operators record separate milestones, which the dashboard and audit history reflect after commit. **Rescue operations in the exercise are synthetic.** Live Bengaluru shows independently sourced geographic and environmental information. For an emergency in India, use the official 112 service. [Emergency Response Support System](https://112.gov.in/)
-
-**On this page** · [Try the exercise](#experience-hydrogrid-in-90-seconds) · [See the product](#product-showcase) · [Follow its workflows](#disaster-response-intelligence-loop) · [Understand the system](#system-architecture) · [Compare policies](#scientific-benchmark) · [Run locally](#run-the-demo) · [Review the full lifecycle](#complete-software-development-lifecycle--built-with-codex)
-
 <p align="center"><img src="docs/assets/readme-v3/sec-05.svg" width="100%" alt="Section 5 of 22 — HydroGrid 3.0 — engineering upgrade"></p>
 
 ## HydroGrid 3.0 — engineering upgrade
@@ -658,18 +686,6 @@ flowchart LR
     linkStyle default stroke:#e05252,stroke-width:3px
 ```
 
-
-<p align="center"><img src="docs/assets/readme-v3/sec-06.svg" width="100%" alt="Section 6 of 22 — Experience HydroGrid in 90 Seconds"></p>
-
-## Experience HydroGrid in 90 Seconds
-
-| Time after load | Try this | Look for |
-| --- | --- | --- |
-| 0:00–0:20 | Open the [live demo](https://hydrogrid-response.vercel.app/) and choose **Start interactive demo**. Open **Citizen SOS**, select a map location or landmark, and send a fictional report. | The isolated practice workspace opens without registration. The SOS gets a delivery receipt. |
-| 0:20–0:55 | Open **Command center**, select the new report, and inspect its priority, unit recommendation, and route. Choose a compatible report or seeded incident if a recommendation is unavailable. Review and confirm dispatch, then open **Responder console**. | Coordinator approval creates an assignment. The responder can mark departure, arrival, and completion. |
-| 0:55–1:30 | Open **Shelters** to see capacity, **Analytics & audit** to see committed events, and **Simulation lab** to compare the included dispatch policies. | Reservations and admissions have separate counts. The compared policies replay the same scenario inputs. |
-
-Free hosting may need about a minute to wake before the first step. The extended walkthrough covers a real browser outage, reconnect and deduplication, an exercise flood detour, and a linked shelter check-in. Use Docker if the hosted service is unavailable. [Verified judge walkthrough](docs/demo.md) · [Two-minute demo storyboard](docs/demo-script.md) · [Local quick start](#run-the-demo)
 
 <p align="center"><img src="docs/assets/readme-v3/sec-07.svg" width="100%" alt="Section 7 of 22 — Step-by-step role guide"></p>
 

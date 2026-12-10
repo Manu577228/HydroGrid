@@ -46,9 +46,9 @@
 
 import * as Dialog from '@radix-ui/react-dialog'
 import {
-  Activity, ArrowRight, ChevronDown, ChevronRight, ClipboardList, CloudUpload, Command, Droplets, FlaskConical, Home,
+  Activity, ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, ClipboardList, CloudUpload, Command, Droplets, FlaskConical, Home,
   HousePlus, LayoutDashboard, LogOut, MapPinned, Maximize2, Menu, Minimize2, Monitor, Moon, PanelLeftClose, PanelLeftOpen,
-  Radio, Search, Settings, ShieldCheck, Siren, SquareActivity, Sun, SunMoon, Truck, UserRound, Wifi, WifiOff, X, type LucideIcon,
+  Radio, Search, Settings, ShieldCheck, Siren, Sparkles, SquareActivity, Sun, SunMoon, Truck, UserRound, Wifi, WifiOff, X, type LucideIcon,
 } from 'lucide-react'
 import { lazy, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type PropsWithChildren, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -64,6 +64,17 @@ const CommandPalette = lazy(() => import('./CommandPalette').then((module) => ({
 const NotificationCenter = lazy(() => import('./NotificationCenter').then((module) => ({ default: module.NotificationCenter })))
 
 type NavigationGroup = { label: string; links: SearchPage[] }
+
+const agenticDeskUrl = 'https://hydrogrid-agentic-desk.vercel.app/'
+
+function AgenticDeskLink({ sidebar = false, onClick }: { sidebar?: boolean; onClick?: () => void }) {
+  return <a href={agenticDeskUrl} target="_blank" rel="noopener noreferrer"
+    className={sidebar ? 'platform-nav-link' : 'inline-flex items-center gap-1 whitespace-nowrap'}
+    aria-label="Agentic AI Desk (opens in a new tab)" title="Explore public exercise data with Agentic AI (opens in a new tab)" onClick={onClick}>
+    <Sparkles size={sidebar ? 16 : 14} strokeWidth={1.9} aria-hidden="true" />
+    <span className="inline-flex items-center gap-1">Agentic AI Desk <ArrowUpRight size={12} aria-hidden="true" /></span>
+  </a>
+}
 
 const overview: SearchPage = { href: '/', label: 'Overview', icon: Home }
 const dashboard: SearchPage = { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }
@@ -124,6 +135,7 @@ function Navigation({ close }: { close?: () => void }) {
           <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
           <span>{label}</span>
         </NavLink>)}
+        {group.label === 'Intelligence' && <AgenticDeskLink sidebar onClick={close} />}
       </div>
     </div>)}
   </nav>
@@ -346,6 +358,7 @@ export function Shell({ children }: PropsWithChildren) {
             <NavLink end to="/live">Live Bengaluru</NavLink>
             <NavLink end to="/operations">City operations</NavLink>
             <Link to="/sos">Practice SOS</Link>
+            <AgenticDeskLink />
           </nav>
           <div className="platform-tools">
             <ThemeSwitch {...theme} />

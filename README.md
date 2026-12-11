@@ -20,11 +20,11 @@
 </p>
 
 
-<p align="center"><a href="docs/ARIA.md"><img src="docs/assets/readme-v3/aria-ambassador.svg" width="100%" alt="ARIA — HydroGrid technical guide. Explore all twelve algorithms, architecture and evidence. Voice activation pending."></a></p>
+<p align="center"><a href="https://hydrogrid-agentic-desk.vercel.app/aria/"><img src="docs/assets/readme-v3/aria-ambassador.svg" width="100%" alt="ARIA — HydroGrid technical guide. Explore all twelve algorithms, architecture and evidence. Voice activation pending."></a></p>
 
 ## Meet ARIA — HydroGrid intelligence ambassador
 
-[**Explore ARIA's source-linked guide**](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
+[**Open ARIA's interactive text guide**](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Setup and voice status](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
 
 - Ask about beam search, the twelve algorithms, the architecture and the recorded synthetic benchmarks.
 - The curated text guide is implemented in the separate Agentic Desk build. Anvi-powered ElevenLabs voice integration is prepared; public voice activation is pending. No API key is embedded in the repository.

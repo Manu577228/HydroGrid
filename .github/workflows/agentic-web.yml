@@ -3,7 +3,7 @@ on:
   pull_request:
     paths: ['agentic-web/**', '.github/workflows/agentic-web.yml']
   push:
-    branches: ['feature/hydrogrid-open-agentic-web']
+    branches: ['main', 'feature/hydrogrid-open-agentic-web']
     paths: ['agentic-web/**', '.github/workflows/agentic-web.yml']
   workflow_dispatch:
 permissions:

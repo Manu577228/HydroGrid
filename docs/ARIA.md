@@ -4,6 +4,7 @@ ARIA is an optional, read-only documentation guide. It does not alter the rescue
 
 ## Explore
 
+- [Open ARIA on the Agentic Desk](https://hydrogrid-agentic-desk.vercel.app/aria/) — Vercel reported the ARIA implementation commit ready in production on December 11, 2026; live browser interaction has not yet been independently checked.
 - [Guide source](../agentic-web/aria/index.html) — interactive static guide, served through the Agentic Desk build.
 - [Complete original documentation](https://github.com/Manu577228/HydroGrid/blob/01d58fc5b84eb51305862153c1e616dbd0f9dc46/README.md) — pinned snapshot of all 1,572 lines.
 - [Curated question answers](../agentic-web/aria/knowledge.mjs) — source-linked content covering twelve algorithms, beam search, architecture, benchmarks, offline reliability and setup.

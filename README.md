@@ -20,15 +20,15 @@
 </p>
 
 
-<p align="center"><a href="https://hydrogrid-agentic-desk.vercel.app/aria/"><img src="docs/assets/readme-v3/aria-ambassador.svg" width="100%" alt="ARIA — HydroGrid technical guide. Explore all twelve algorithms, architecture and evidence. Independent spoken technical guide."></a></p>
+<p align="center"><a href="https://hydrogrid-voice-guide.vercel.app/"><img src="docs/assets/aria-voice-guide.svg" width="100%" alt="ARIA — HydroGrid monochrome technical voice guide"></a></p>
 
 ## Meet ARIA — HydroGrid intelligence ambassador
 
-[**Talk to ARIA — live neural voice**](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Setup and voice status](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
+[**Talk to ARIA — fast Google-preferred voice**](https://hydrogrid-voice-guide.vercel.app/) · [Setup and boundaries](docs/VOICE_GUIDE.md) · [Source](ambassador/index.html)
 
-- Ask about beam search, the twelve algorithms, the architecture and the recorded synthetic benchmarks.
-- The curated text guide is implemented in the separate Agentic Desk build. ARIA uses source-linked topic retrieval and live, on-device Kokoro neural speech (Bella by default; Heart, Sarah and Emma selectable). No ElevenLabs dependency or visitor API key. The first voice request downloads model files; device speech is an explicit fallback only. Typed questions remain available. Do not share private data.
-- All existing documentation remains available. ARIA is read-only and cannot perform dispatch or emergency operations.
+Explore 24 curated answers, 124 public documentation passages and seven spoken chapters. Browser speech prefers Google Indian English Female, then Google US English; optional Heart neural speech is slower. No visitor API key or paid TTS integration. ARIA is read-only and cannot dispatch rescue or access private incidents. HydroGrid is a synthetic practice application, not an emergency service.
+
+[Original ARIA neural guide](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Agent configuration](docs/aria/agent-config.json) · [Original technical answers](agentic-web/aria/knowledge.mjs)
 
 ## Judge quick start — five-minute review
 

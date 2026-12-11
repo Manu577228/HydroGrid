@@ -20,14 +20,14 @@
 </p>
 
 
-<p align="center"><a href="https://hydrogrid-agentic-desk.vercel.app/aria/"><img src="docs/assets/readme-v3/aria-ambassador.svg" width="100%" alt="ARIA — HydroGrid technical guide. Explore all twelve algorithms, architecture and evidence. Voice activation pending."></a></p>
+<p align="center"><a href="https://hydrogrid-agentic-desk.vercel.app/aria/"><img src="docs/assets/readme-v3/aria-ambassador.svg" width="100%" alt="ARIA — HydroGrid technical guide. Explore all twelve algorithms, architecture and evidence. Anvi voice and source-linked technical guide."></a></p>
 
 ## Meet ARIA — HydroGrid intelligence ambassador
 
-[**Open ARIA's interactive text guide**](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Setup and voice status](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
+[**Talk to ARIA — Anvi voice**](https://elevenlabs.io/app/talk-to?agent_id=agent_4501m9hxw3taf9qsa94pw397p1kw) · [Open ARIA's interactive guide](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Setup and voice status](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
 
 - Ask about beam search, the twelve algorithms, the architecture and the recorded synthetic benchmarks.
-- The curated text guide is implemented in the separate Agentic Desk build. Anvi-powered ElevenLabs voice integration is prepared; public voice activation is pending. No API key is embedded in the repository.
+- The curated text guide is implemented in the separate Agentic Desk build. Anvi-powered ElevenLabs voice is configured, and a completed 64-second call is recorded. The guide also offers a click-to-load voice widget. No visitor API key is required. Public calls consume the owner's ElevenLabs allowance; do not share private data.
 - All existing documentation remains available. ARIA is read-only and cannot perform dispatch or emergency operations.
 
 ## Judge quick start — five-minute review

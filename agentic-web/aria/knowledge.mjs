@@ -110,12 +110,6 @@ export const topics = [
   }
 ];
 export const sourceRevision = "01d58fc5b84eb51305862153c1e616dbd0f9dc46";
-export function findTopic(query) {
-  const text=String(query).toLowerCase().trim();
-  if (!text) return null;
-  const words=[...new Set(text.match(/[a-z0-9]+/g)||[])].filter(w=>w.length>2&&!['the','how','what','does','can','you','about','please','explain','tell','with','and','for','hydrogrid'].includes(w));
-  if(/\b(actual|real|urgent)\b.*\b(emergency|rescue|dispatch)\b|\b(call|dial)\s+112\b|\bdispatch\s+(a|an|the|me|my)\b/.test(text)) return topics.find(t=>t.id==='safety');
-  let winner=null,best=0;
-  for(const t of topics){const vocabulary=new Set((t.title+' '+t.keywords).toLowerCase().match(/[a-z0-9]+/g)||[]);const score=words.reduce((s,w)=>s+(vocabulary.has(w)?1:0),0);if(score>best){winner=t;best=score;}}
-  return winner;
-}
+export {matchTopic} from './speech-core.mjs';
+import {matchTopic} from './speech-core.mjs';
+export function findTopic(query){return matchTopic(topics,query,'hydrogrid');}

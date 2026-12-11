@@ -10,6 +10,7 @@ rm -rf dist
 mkdir -p dist/bridge
 cp index.html desk.css site.js site-actions.js agent-manifest.json hydrogrid.hocon dist/
 cp bridge/bridge-actions.js dist/bridge/
+cp -R aria dist/aria
 cp -R "$skill/runtime" dist/runtime
 cp "$skill/templates/assistant.css" dist/assistant.css
 cp "$work/agentic-web-349b090563e414c23acffd620d690e30dfa60952/LICENSE" dist/UPSTREAM-LICENSE

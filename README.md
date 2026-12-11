@@ -19,6 +19,17 @@
   <a href="docs/evidence/CODEX_EVIDENCE_PACK.md"><b>Codex Evidence Pack</b></a>
 </p>
 
+
+<p align="center"><a href="docs/ARIA.md"><img src="docs/assets/readme-v3/aria-ambassador.svg" width="100%" alt="ARIA — HydroGrid technical guide. Explore all twelve algorithms, architecture and evidence. Voice activation pending."></a></p>
+
+## Meet ARIA — HydroGrid intelligence ambassador
+
+[**Explore ARIA's source-linked guide**](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
+
+- Ask about beam search, the twelve algorithms, the architecture and the recorded synthetic benchmarks.
+- The curated text guide is implemented in the separate Agentic Desk build. Anvi-powered ElevenLabs voice integration is prepared; public voice activation is pending. No API key is embedded in the repository.
+- All existing documentation remains available. ARIA is read-only and cannot perform dispatch or emergency operations.
+
 ## Judge quick start — five-minute review
 
 **HydroGrid is a synthetic disaster-response practice platform, not an emergency service.** For actual emergencies in India, call [112](https://112.gov.in/).

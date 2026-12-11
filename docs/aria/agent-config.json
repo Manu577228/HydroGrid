@@ -1,0 +1,22 @@
+{
+  "name": "ARIA — HydroGrid Research & Intelligence Ambassador",
+  "language": "en",
+  "voice": {
+    "name": "Anvi - Warm, Emotional Girlfriend",
+    "id": "dVTC43Yewy5fAIcmsISI"
+  },
+  "first_message": "Hello! I'm ARIA, HydroGrid's AI technical guide. Ask me about the twelve algorithms, beam search, the architecture, or the recorded benchmarks. HydroGrid is a synthetic exercise, not an emergency service.",
+  "model": "gpt-4o-mini",
+  "temperature": 0.1,
+  "max_duration_seconds": 180,
+  "source_attribution": true,
+  "file_uploads": false,
+  "public_voice_enabled": false,
+  "knowledge_sources": [
+    "https://github.com/Manu577228/HydroGrid/blob/01d58fc5b84eb51305862153c1e616dbd0f9dc46/README.md",
+    "https://github.com/Manu577228/HydroGrid/blob/01d58fc5b84eb51305862153c1e616dbd0f9dc46/docs/3.0-release-evidence.md",
+    "https://github.com/Manu577228/HydroGrid/blob/01d58fc5b84eb51305862153c1e616dbd0f9dc46/backend/src/main/java/com/hydrogrid/engine/FleetBatchPlanner.java"
+  ],
+  "prompt_file": "prompt.md",
+  "status": "Prepared configuration; not provisioned in ElevenLabs until owner selects billing workspace."
+}

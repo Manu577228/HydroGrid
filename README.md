@@ -24,10 +24,10 @@
 
 ## Meet ARIA — HydroGrid intelligence ambassador
 
-[**Talk to ARIA — independent voice guide**](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Setup and voice status](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
+[**Talk to ARIA — live neural voice**](https://hydrogrid-agentic-desk.vercel.app/aria/) · [Setup and voice status](docs/ARIA.md) · [Agent configuration](docs/aria/agent-config.json) · [Technical answers](agentic-web/aria/knowledge.mjs)
 
 - Ask about beam search, the twelve algorithms, the architecture and the recorded synthetic benchmarks.
-- The curated text guide is implemented in the separate Agentic Desk build. ARIA uses source-linked topic retrieval and browser speech, with optional open-weight Kokoro Heart neural speech. No ElevenLabs dependency or visitor API key. Voice and microphone availability vary by device; typed questions always remain available. Do not share private data.
+- The curated text guide is implemented in the separate Agentic Desk build. ARIA uses source-linked topic retrieval and live, on-device Kokoro neural speech (Bella by default; Heart, Sarah and Emma selectable). No ElevenLabs dependency or visitor API key. The first voice request downloads model files; device speech is an explicit fallback only. Typed questions remain available. Do not share private data.
 - All existing documentation remains available. ARIA is read-only and cannot perform dispatch or emergency operations.
 
 ## Judge quick start — five-minute review

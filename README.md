@@ -189,7 +189,38 @@ flowchart TB
 | `compare_exercise_routes` | Baseline versus closure-aware Dijkstra travel-time estimates on one graph snapshot |
 | `get_dispatch_evidence` | Historical paired synthetic simulation results and tradeoffs |
 
-The route tool is a browser distance/speed calculation, not the Java dispatch engine or real navigation advice. No private incidents, GPS, account tokens, dispatch, SOS submissions or shelter writes are exposed. The chosen inference provider receives chat messages and public tool data; users should not put private information into chat. External peer interoperability is not demonstrated; outgoing peers are disabled and bridge reads are restricted to same origin.
+The route tool is a browser distance/speed calculation, not the Java dispatch engine or real navigation advice. No private incidents, GPS, account tokens, dispatch, SOS submissions or shelter writes are exposed. The chosen inference provider receives chat messages and public tool data; users should not put private information into chat. External peer interoperability was not demonstrated in the original December 10 deployment. The December 12 candidate below adds an outbound declarative peer; bridge reads remain restricted to same origin.
+
+### Cross-origin evidence review — 12 December 2026 (candidate PR)
+
+[Interoperability PR #68](https://github.com/Manu577228/HydroGrid/pull/68) · [Peer network source](agentic-web/peer/exercise_review.network.json) · [Peer manifest](agentic-web/peer/agent-manifest.json) · [Trust-boundary tests](agentic-web/tests/peer.test.mjs)
+
+The Cognizant edition adds a consent-gated, declarative **Exercise Evidence Reviewer** hosted on a separate HTTPS origin (GitHub raw), pinned to an immutable commit. HydroGrid retrieves public synthetic evidence locally and can ask this peer to review a short summary for unsupported claims and missing assumptions. The peer runs in the caller's browser using the caller-selected inference provider; it is not an independent organization or an independent source of factual verification.
+
+```mermaid
+flowchart LR
+    A["HydroGrid Agentic Desk"] --> B["Public exercise evidence"]
+    B --> C{"Visitor consents?"}
+    C -->|Approve| D["Pinned peer manifest and network"]
+    D --> E["Caller browser executes reviewer"]
+    E --> F["Advisory evidence checklist"]
+    C -->|Decline| G["No peer review"]
+```
+
+| Mechanism | Candidate implementation |
+| --- | --- |
+| Cross-origin composition | Fixed HTTPS peer network URL and public manifest, network definition and links file |
+| Origin policy | Closed allowlist; only the designated peer hosting origin |
+| Consent and privacy | Reference runtime consent; instructions restrict requests to brief public synthetic summaries |
+| Peer capabilities | Declarative review only; no downstream tools, private-context fields, site actions or writes |
+| Build verification | Pinned official partner checker checks public artifacts and CORS; new regression tests check peer configuration |
+| Inference | Existing visitor-provided key; no additional paid service introduced |
+
+**Judge acceptance prompt:** “Read the public dispatch benchmark and ask the exercise review peer to identify unsupported claims in a short synthetic summary. Show the peer's findings separately from HydroGrid's original results.”
+
+Approve the named peer if desired, inspect the developer log for invocation and result, and repeat with consent declined. No real emergency or private incident data should be supplied.
+
+**Verification boundary:** This is a committed candidate in PR #68, not a verified production release. CI, official partner-checker results, deployment, real-model peer invocation and consent-denial behavior must be confirmed before claiming successful live interoperability. Cross-origin site-action bridges remain restricted to same origin; independent third-party peer interoperability and comprehensive specification conformance are not established. The original GFG / Build with Codex application is unchanged.
 
 ### Live acceptance evidence — 10 December 2026 (IST)
 

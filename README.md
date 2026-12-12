@@ -189,7 +189,7 @@ flowchart TB
 | `compare_exercise_routes` | Baseline versus closure-aware Dijkstra travel-time estimates on one graph snapshot |
 | `get_dispatch_evidence` | Historical paired synthetic simulation results and tradeoffs |
 
-The route tool is a browser distance/speed calculation, not the Java dispatch engine or real navigation advice. No private incidents, GPS, account tokens, dispatch, SOS submissions or shelter writes are exposed. The chosen inference provider receives chat messages and public tool data; users should not put private information into chat. The December 12 release adds an outbound declarative evidence-review peer; live peer execution remains unverified and bridge reads remain restricted to same origin.
+The route tool is a browser distance/speed calculation, not the Java dispatch engine or real navigation advice. No private incidents, GPS, account tokens, dispatch, SOS submissions or shelter writes are exposed. The chosen inference provider receives chat messages and public tool data; users should not put private information into chat. The December 12 release adds an outbound declarative evidence-review peer; approved peer interaction is evidenced by the developer session below, and bridge reads remain restricted to same origin.
 
 ### Cross-origin evidence review — 12 December 2026 (merged and deployed)
 
@@ -220,7 +220,22 @@ flowchart LR
 
 Approve the named peer if desired, inspect the developer log for invocation and result, and repeat with consent declined. No real emergency or private incident data should be supplied.
 
-**Verified release:** PR #68 merged at [82786e6](https://github.com/Manu577228/HydroGrid/commit/82786e686e3072a116127a00923aad15167c66b9). Pre-merge [Agentic Web CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974431250) and [HydroGrid CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974431235) passed, including npm test and npm run build (official network validator and partner checker). Post-merge [Agentic Web CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974758751) and [HydroGrid CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974758652) also passed. Vercel production deployment dpl_FQZT43S5jxCEAb878n16Ac9kD8WA was independently checked via the Vercel deployment API: READY, Git SHA 82786e6, public alias hydrogrid-agentic-desk.vercel.app assigned. Real-model peer invocation and consent-denial behavior remain unverified; deployment readiness is not proof of successful browser interoperability. Cross-origin site-action bridges remain restricted to same origin; independent third-party peer interoperability and comprehensive specification conformance are not established. The original GFG / Build with Codex application is unchanged.
+**Verified release:** PR #68 merged at [82786e6](https://github.com/Manu577228/HydroGrid/commit/82786e686e3072a116127a00923aad15167c66b9). Pre-merge [Agentic Web CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974431250) and [HydroGrid CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974431235) passed, including npm test and npm run build (official network validator and partner checker). Post-merge [Agentic Web CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974758751) and [HydroGrid CI](https://github.com/Manu577228/HydroGrid/actions/runs/48974758652) also passed. Vercel production deployment dpl_FQZT43S5jxCEAb878n16Ac9kD8WA was independently checked via the Vercel deployment API: READY, Git SHA 82786e6, public alias hydrogrid-agentic-desk.vercel.app assigned. Developer-supplied live browser evidence of approved real-model peer interaction is recorded below; consent denial and independent raw-trace verification remain outstanding. Cross-origin site-action bridges remain restricted to same origin; independent third-party peer interoperability and comprehensive specification conformance are not established. The original GFG / Build with Codex application is unchanged.
+
+#### Live cross-origin browser acceptance — 12 December 2026, approximately 18:20 IST
+
+Developer-supplied browser transcript and three screenshots show the deployed Agentic Desk using **real LLM (openai/gpt-oss-120b)**, four connected website actions, the HydroGrid concierge and the separately hosted Exercise Evidence Reviewer partner network. The transcript records the runtime consent card for `raw.githubusercontent.com`, explicit approval ("Allowed"), and a separate peer-review findings table. The partner panel shows the pinned network at revision `5156cc37742a64674f47815929648df100a1f522`.
+
+| Acceptance check | Observed result |
+| --- | --- |
+| Real-model session and public benchmark response | Observed in developer screenshots and transcript |
+| Named cross-origin partner and runtime consent | Observed; approved in transcript |
+| Separate peer-review response | Observed in screenshots and transcript |
+| Consent rejection | Not yet tested |
+| Raw runtime tool-call trace | Not independently inspected |
+| Peer reasoning accuracy | Partial; one methodological error identified |
+
+**Paired simulation caveat:** The peer correctly identified the critical-priority versus total-served trade-off, but incorrectly treated the policy rows as disjoint populations and summed their served counts (503 critical, 2,631 total). All four alternative policies are evaluated on the same 930 synthetic reports, including 141 critical reports, across nine scenarios. Counts must be compared per policy, not added across policies. This is a peer interpretation error, not evidence of inconsistent benchmark data. The reviewer is advisory and does not independently validate the benchmark or real-world rescue outcomes. Future acceptance should explicitly communicate shared denominators and test refusal/denial behavior.
 
 ### Live acceptance evidence — 10 December 2026 (IST)
 

@@ -16,3 +16,6 @@ cp "$skill/templates/assistant.css" dist/assistant.css
 cp "$work/agentic-web-349b090563e414c23acffd620d690e30dfa60952/LICENSE" dist/UPSTREAM-LICENSE
 node "$skill/scripts/build_network.mjs" dist/hydrogrid.hocon --manifest dist/agent-manifest.json
 node "$skill/scripts/build_network.mjs" dist/hydrogrid.hocon --manifest dist/agent-manifest.json --check
+# Verify cross-origin public artifacts and CORS with the pinned official checker.
+peer=$(node -p 'JSON.parse(require("node:fs").readFileSync("hydrogrid.hocon","utf8")).tools[0].tools[0]')
+node "$skill/scripts/check_partner.mjs" "$peer" --origin https://hydrogrid-agentic-desk.vercel.app

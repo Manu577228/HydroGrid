@@ -1,0 +1,37 @@
+{
+  "brand": "HydroGrid Exercise Evidence Reviewer",
+  "networks": [
+    {
+      "name": "exercise_review",
+      "front_man": "exercise_evidence_reviewer",
+      "hocon": "exercise_review.network.json",
+      "description": "Independent read-only reviewer of synthetic disaster exercise reports. Checks whether a report distinguishes simulation, assumptions and measured evidence."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "exercise_review",
+        "front_man": "exercise_evidence_reviewer",
+        "aliases": [
+          "exercise_review"
+        ],
+        "url": "exercise_review"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  }
+}

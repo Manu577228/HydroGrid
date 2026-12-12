@@ -23,11 +23,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://raw.githubusercontent.com"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "No outgoing peers; read-only public exercise data."
+    "note": "Closed policy: one pinned, data-only exercise review network on GitHub raw, subject to visitor consent. No external site actions or writes."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
